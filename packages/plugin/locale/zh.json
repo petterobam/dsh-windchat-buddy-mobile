@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DS Harness Remote",
-    "description": "基于 P2P 网络，使用端到端加密远程访问 DeepSeek Harness、CodeX、Claude Code、Pi 等工作区，支持Web和移动端。",
+    "title": "有风 Buddy 移动端",
+    "description": "连接有风 Buddy Mobile 客户端的远程访问插件。",
     "detail": "locale/README.zh.md"
   }
 }

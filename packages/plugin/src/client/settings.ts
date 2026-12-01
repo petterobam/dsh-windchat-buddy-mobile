@@ -130,7 +130,7 @@ export function createRemotePluginOptions(React: ClientReact) {
     const [signInOpen, setSignInOpen] = React.useState(false)
     const [loginEmail, setLoginEmail] = React.useState('')
     const [loginPassword, setLoginPassword] = React.useState('')
-    const [loginMethod, setLoginMethod] = React.useState<SettingsLoginMethod>('password')
+    const [loginMethod, setLoginMethod] = React.useState<SettingsLoginMethod>('device_pairing')
     const [oauthProviders, setOAuthProviders] = React.useState<OAuthProviderInfo[]>([])
     const [providersLoading, setProvidersLoading] = React.useState(false)
     const [providersFailed, setProvidersFailed] = React.useState(false)

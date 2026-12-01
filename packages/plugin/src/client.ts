@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
     // section, so this jumps straight to the Remote card instead of requiring a
     // scroll through the whole document.
     function RemotePluginSettingsAction(props: { t: Translate; subject?: unknown }): unknown {
-      if (pluginSubjectPackageName(props.subject) !== 'ds-harness-remote') return null
+      if (pluginSubjectPackageName(props.subject) !== 'dsh-windchat-buddy-mobile') return null
       const label = props.t('openPluginSettings')
       return React.createElement('button', {
         type: 'button',

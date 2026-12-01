@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DS Harness Remote",
-    "description": "P2P とエンドツーエンド暗号化で、ブラウザーやモバイル端末から DeepSeek Harness、CodeX、Claude Code、Pi などのワークスペースにリモート接続します。",
+    "title": "有风 Buddy 移动端",
+    "description": "连接有风 Buddy Mobile 客户端的远程访问插件。",
     "detail": "locale/README.ja.md"
   }
 }

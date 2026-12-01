@@ -1,7 +1,7 @@
 {
-  "name": "ds-harness-remote",
-  "version": "0.6.9",
-  "description": "P2P-based, end-to-end encrypted remote access to DeepSeek Harness, CodeX, Claude Code, Pi, and other workspaces from web and mobile clients.",
+  "name": "dsh-windchat-buddy-mobile",
+  "version": "0.1.0",
+  "description": "有风 Buddy Mobile 客户端配套的远程连接插件。",
   "keywords": [
     "deepseek",
     "deepseek-harness",
@@ -74,6 +74,11 @@
         "@deepseek-ai/dsh-client-ui-plugin-manager"
       ],
       "platform": "web"
+    },
+    "wind": {
+      "pluginId": "windchat-buddy-mobile",
+      "pluginType": "tool",
+      "pluginLabel": "有风 Buddy 移动端"
     }
   },
   "scripts": {
