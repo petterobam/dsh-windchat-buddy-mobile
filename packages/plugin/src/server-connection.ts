@@ -746,7 +746,7 @@ export class HostServerConnection {
       return
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId)
-    if (this.identities.isPeerRevoked(descriptor.deviceId)) {
+    if (this.identities.isPeerRevoked?.(descriptor.deviceId) === true) {
       this.sendControl('connect.rejected', { connectionId: payload.connectionId })
       this.logger.warn('connection rejected by local device revocation', {
         clientDeviceId: shortId(descriptor.deviceId),

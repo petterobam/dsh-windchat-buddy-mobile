@@ -75311,7 +75311,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.1.7";
+var PLUGIN_VERSION = "0.1.8";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -116432,7 +116432,7 @@ var HostServerConnection = class {
       return;
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId);
-    if (this.identities.isPeerRevoked(descriptor.deviceId)) {
+    if (this.identities.isPeerRevoked?.(descriptor.deviceId) === true) {
       this.sendControl("connect.rejected", { connectionId: payload.connectionId });
       this.logger.warn("connection rejected by local device revocation", {
         clientDeviceId: shortId3(descriptor.deviceId)
