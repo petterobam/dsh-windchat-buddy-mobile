@@ -173,6 +173,34 @@ describe('ConnectionController', () => {
     ])
   }, 20000)
 
+  it('revokes every active connection and stream for one Client device only', async () => {
+    const routers = new Map<string, { closePeerStreams: ReturnType<typeof vi.fn> }>()
+    const controller = new ConnectionController(
+      { isTrusted: () => true } as unknown as IdentityStore,
+      (context) => {
+        const router = {
+          handle: vi.fn(),
+          closePeerStreams: vi.fn(async () => undefined),
+        }
+        routers.set(context.connectionId, router)
+        return router as unknown as RpcRouter
+      },
+    )
+    const phone = fakeChannel('phone-connection-1', 'client-phone')
+    const desktop = fakeChannel('desktop-connection', 'client-desktop')
+    await controller.accept(phone)
+    await controller.accept(desktop)
+
+    await controller.revoke('client-phone')
+
+    expect(phone.close).toHaveBeenCalledWith('DEVICE_REVOKED')
+    expect(routers.get('phone-connection-1')!.closePeerStreams).toHaveBeenCalledOnce()
+    expect(desktop.close).not.toHaveBeenCalled()
+    expect(routers.get('desktop-connection')!.closePeerStreams).not.toHaveBeenCalled()
+    expect(controller.connectionCount()).toBe(1)
+    expect(controller.peerDeviceIds()).toEqual(['client-desktop'])
+  })
+
   it('returns a small RPC error instead of silently dropping an oversized response', async () => {
     const oversized = createRpcResponse('request-1', { value: 'x'.repeat(MAX_SECURE_MESSAGE_BYTES) })
     const logger = new SafeLogger({ warn: vi.fn(), info: vi.fn(), debug: vi.fn(), error: vi.fn() })
