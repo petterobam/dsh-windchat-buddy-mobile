@@ -5,7 +5,7 @@
 ## 下载
 
 - **Android（官网 APK）**：<https://aigc-oss.huacemedia.com/upload/wind-chat/install/mobile/windchat-buddy-mobile.apk>
-- **产品页与扫码下载**：<https://chat.huacemedia.com/product#mobile-downloads>
+- **产品页与扫码下载**：<https://chat.huacemedia.com/product#buddy-downloads>
 - **iOS（TestFlight 内测）**：产品页会展示当前邀请链接。
 
 ![Android 下载二维码](https://aigc-oss.huacemedia.com/upload/wind-chat/install/mobile/download-qr.png)
