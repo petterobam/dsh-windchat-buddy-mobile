@@ -3,7 +3,7 @@ import { compareVersions } from './version-compare.js'
 import type { PluginUpdateSnapshot } from './update-check.js'
 
 /** npm package name the official plugin manager uses for this bundle. */
-export const REMOTE_PLUGIN_PACKAGE = 'ds-harness-remote'
+export const REMOTE_PLUGIN_PACKAGE = 'dsh-windchat-buddy-mobile'
 
 /**
  * Result of asking the local Host to replace this plugin.

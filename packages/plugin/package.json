@@ -1,6 +1,6 @@
 {
   "name": "dsh-windchat-buddy-mobile",
-  "version": "0.1.2",
+  "version": "0.1.7",
   "description": "有风 Buddy Mobile 客户端配套的远程连接插件。",
   "keywords": [
     "deepseek",
@@ -12,14 +12,14 @@
     "end-to-end-encryption",
     "webrtc"
   ],
-  "homepage": "https://github.com/liguobao/ds-harness-remote#readme",
+  "homepage": "https://github.com/petterobam/dsh-windchat-buddy-mobile#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liguobao/ds-harness-remote.git",
+    "url": "git+https://github.com/petterobam/dsh-windchat-buddy-mobile.git",
     "directory": "packages/plugin"
   },
   "bugs": {
-    "url": "https://github.com/liguobao/ds-harness-remote/issues"
+    "url": "https://github.com/petterobam/dsh-windchat-buddy-mobile/issues"
   },
   "author": "liguobao <lgb835485368@gmail.com>",
   "license": "MIT",
@@ -30,7 +30,7 @@
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
-    "ds-harness-remote": "./bin/ds-harness-remote.js"
+    "dsh-windchat-buddy-mobile": "./bin/ds-harness-remote.js"
   },
   "types": "./public.d.ts",
   "exports": {

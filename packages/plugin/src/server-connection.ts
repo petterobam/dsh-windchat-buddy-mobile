@@ -746,6 +746,13 @@ export class HostServerConnection {
       return
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId)
+    if (this.identities.isPeerRevoked(descriptor.deviceId)) {
+      this.sendControl('connect.rejected', { connectionId: payload.connectionId })
+      this.logger.warn('connection rejected by local device revocation', {
+        clientDeviceId: shortId(descriptor.deviceId),
+      })
+      return
+    }
     const stalePin = existing !== undefined && existing.publicKey !== descriptor.identityKey
     // A stale pin means the peer re-authorized with the account and obtained a new
     // identity key. descriptor.identityKey has already been validated against the

@@ -133,6 +133,7 @@ export interface HostAuthorizationControl {
   setTerminalEnabled?(enabled: boolean): void
   setLoopbackPorts?(ports: readonly number[]): void
   pairingControl?(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string }): Promise<import('./pairing-contract.js').HostPairingView | undefined>
+  revokePeer?(deviceId: string): Promise<boolean>
   hostStatus(): {
     deviceId?: string
     configured: boolean

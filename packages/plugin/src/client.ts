@@ -45,7 +45,7 @@ declare const DSH_REMOTE_CLIENT_MODULE_ID: string | undefined
 
 const clientModuleId = typeof DSH_REMOTE_CLIENT_MODULE_ID === 'string'
   ? DSH_REMOTE_CLIENT_MODULE_ID
-  : 'ds-harness-remote'
+  : 'dsh-windchat-buddy-mobile'
 const controlRouteBackoffStepsMs = [1_000, 2_000, 5_000, 10_000, 30_000] as const
 
 // Install before ModuleLoader activation and React rendering: other plugins may
@@ -660,10 +660,10 @@ window.__ModuleLoader__.load({
       // reads as an official plugin) — a bundle's configuration belongs in the
       // two config slots below instead.
       // Row-scoped: keyed `<package>#<row id>` from the bundle's own patch
-      // (`cordis.patch.yml` row `ds-harness-remote`).
+      // (`cordis.patch.yml` row `dsh-windchat-buddy-mobile`).
       ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
         name: 'plugins.row.config',
-        key: 'ds-harness-remote#ds-harness-remote',
+        key: 'dsh-windchat-buddy-mobile#dsh-windchat-buddy-mobile',
         locale: localeNamespace,
         inject: () => ({
           control,

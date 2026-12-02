@@ -34,6 +34,29 @@ afterEach(async () => {
 })
 
 describe('IdentityStore', () => {
+  it('persists a peer revocation across restarts until the peer pairs again', async () => {
+    const directory = await temporaryDirectory()
+    const store = new IdentityStore({ directory })
+    const identity = await store.loadOrCreate('Host')
+    const peer = {
+      deviceId: identity.deviceId,
+      name: 'Phone',
+      platform: 'android',
+      publicKey: identity.publicKey,
+    }
+    await store.trustPeer(peer)
+
+    await expect(store.revokePeer(peer.deviceId)).resolves.toBe(true)
+    const reopened = new IdentityStore({ directory })
+    expect(await reopened.loadOrCreate('Host')).toEqual(identity)
+    expect(reopened.trustedPeer(peer.deviceId)).toBeUndefined()
+    expect(reopened.isPeerRevoked(peer.deviceId)).toBe(true)
+    await expect(reopened.trustPeer(peer)).rejects.toBeInstanceOf(IdentityInvalidError)
+
+    await reopened.clearPeerRevocation(peer.deviceId)
+    await expect(reopened.trustPeer(peer)).resolves.toMatchObject({ deviceId: peer.deviceId })
+  })
+
   it('moves all Server roles without changing identities, trust or credential bytes, and serializes repeated migration', async () => {
     const home = await temporaryDirectory()
     const env = { DSH_HOME: home }

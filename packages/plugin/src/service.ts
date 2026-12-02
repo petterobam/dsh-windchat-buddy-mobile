@@ -442,7 +442,13 @@ export class HostPluginRuntime {
     if (action === 'start') return this.pairing.start()
     if (action === 'status') return this.pairing.status()
     if (typeof input.sessionId !== 'string') throw new ServerApiError('INVALID_MESSAGE', 'A specific pairing session is required.', false)
-    return action === 'confirm' ? this.pairing.confirm(input.sessionId, input.verificationCode) : this.pairing.cancel(input.sessionId)
+    if (action !== 'confirm') return this.pairing.cancel(input.sessionId)
+    const confirmed = await this.pairing.confirm(input.sessionId, input.verificationCode)
+    if (confirmed.state === 'completed' && confirmed.mobile !== undefined) {
+      await this.identities.clearPeerRevocation(confirmed.mobile.deviceId)
+      if (!this.closed) this.serverConnection?.reconnect()
+    }
+    return confirmed
   }
 
   async hasStoredAuthorization(): Promise<boolean> {

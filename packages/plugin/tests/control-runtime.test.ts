@@ -50,6 +50,28 @@ describe('PluginControlRuntime settings setup', () => {
     await expect(handler('settings.configure', { role: 'client', serverUrl: 'https://dsh.r2049.cn', email: 'test@example.test', password: 'password' }, signal())).resolves.toMatchObject({ ok: false })
   })
 
+  it('revokes a connected peer through local Host control', async () => {
+    const directory = await temporaryDirectory()
+    const settings = settingsBinding({ serverUrl: 'https://dsh.r2049.cn' })
+    const revokePeer = vi.fn(async (deviceId: string) => deviceId === 'phone-device')
+    const host = {
+      hostStatus: () => ({ pairingHostOnly: true, connectedClients: [{ deviceId: 'phone-device', name: 'DSH App (Android)' }] }),
+      revokePeer,
+    } as unknown as HostAuthorizationControl
+    const handler = register(new PluginControlRuntime(resolveConfig(settings.get()), directory, settings, undefined, host))
+
+    await expect(handler('host.device.revoke', {}, signal())).resolves.toMatchObject({ ok: false })
+    await expect(handler('host.device.revoke', { deviceId: 'phone-device' }, signal())).resolves.toMatchObject({
+      ok: true,
+      value: { revoked: true },
+    })
+    expect(revokePeer).toHaveBeenCalledWith('phone-device')
+    await expect(handler('host.device.revoke', { deviceId: 'missing-device' }, signal())).resolves.toMatchObject({
+      ok: true,
+      value: { revoked: false },
+    })
+  })
+
   it('holds login discovery until Server replacement settles and rejects overlapping saves', async () => {
     await runScenarios([false, true].map(fails => ({ name: fails ? 'replacement fails' : 'replacement succeeds', run: async () => {
       const directory = await temporaryDirectory()

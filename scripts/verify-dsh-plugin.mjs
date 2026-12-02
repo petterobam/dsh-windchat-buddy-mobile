@@ -11,7 +11,7 @@ const pluginManifest = JSON.parse(readFileSync(join(root, 'packages/plugin/packa
 const componentManifest = JSON.parse(readFileSync(join(root, 'dsh-plugin.json'), 'utf8'))
 const pluginComponentManifest = JSON.parse(readFileSync(join(root, 'packages/plugin/dsh-plugin.json'), 'utf8'))
 
-assert.equal(manifest.name, 'ds-harness-remote', 'root package must use the canonical DSH installation id')
+assert.equal(manifest.name, 'dsh-windchat-buddy-mobile', 'root package must use the canonical DSH installation id')
 assert.equal(pluginManifest.name, manifest.name, 'root and npm plugin package ids must stay unified')
 assert.equal(pluginManifest.version, manifest.version, 'root and npm plugin versions must stay unified')
 assert.equal(componentManifest.name, manifest.name, 'root Component manifest must use the canonical plugin id')
@@ -73,13 +73,13 @@ assert.ok(
 )
 assert.equal(manifest.main, './index.js', 'root package must expose a prebuilt Host entry at package root')
 assert.equal(
-  manifest.bin?.['ds-harness-remote'],
+  manifest.bin?.[manifest.name],
   './packages/plugin/bin/ds-harness-remote.js',
   'root package must expose the Remote CLI',
 )
 assert.equal(manifest.bin?.remote, undefined, 'root package must not install a standalone remote executable')
 assert.equal(
-  pluginManifest.bin?.['ds-harness-remote'],
+  pluginManifest.bin?.[pluginManifest.name],
   './bin/ds-harness-remote.js',
   'npm plugin package must expose the Remote CLI',
 )
@@ -137,7 +137,7 @@ assert.deepEqual(
 )
 
 const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
-assert.match(patch, /^\s*- id:\s*ds-harness-remote\s*$/m, 'root patch must use the canonical Cordis instance id')
+assert.match(patch, /^\s*- id:\s*dsh-windchat-buddy-mobile\s*$/m, 'root patch must use a package-scoped Cordis instance id')
 assert.match(
   patch,
   new RegExp(`name:\\s*['"]?${manifest.name.replaceAll('-', '\\-')}['"]?`),
@@ -153,6 +153,12 @@ assert.doesNotMatch(patch, /ds-harness-remote-tui/, 'root patch must not insert 
 assert.doesNotMatch(patch, /!!js/, 'root patch must stay static while dsh-TUI integration is deferred')
 
 const npmPatch = readFileSync(join(root, 'packages/plugin/cordis.patch.yml'), 'utf8')
+assert.match(npmPatch, /^\s*- id:\s*dsh-windchat-buddy-mobile\s*$/m, 'npm patch must use a package-scoped Cordis instance id')
+assert.match(
+  npmPatch,
+  new RegExp(`name:\\s*['"]?${pluginManifest.name.replaceAll('-', '\\-')}['"]?`),
+  'npm patch must load the nested package',
+)
 assert.match(npmPatch, /inject:\s*(?:-\s*webServer|\[.*?webServer.*?\])/, 'npm patch must declare the webServer service for host control')
 assert.doesNotMatch(npmPatch, /ds-harness-remote-tui/, 'npm patch must not insert the retired dsh-TUI Host entry')
 assert.doesNotMatch(npmPatch, /!!js/, 'npm patch must stay static while dsh-TUI integration is deferred')
@@ -226,8 +232,9 @@ assert.doesNotMatch(
   'browser client must not target the settings.plugin.item slot retired in DSH 0.1.7-rc.1',
 )
 assert.ok(
-  clientBundle.includes('DeepSeek 远程连接') || clientBundle.includes('DeepSeek \\u8FDC\\u7A0B\\u8FDE\\u63A5'),
-  'browser client must expose the Chinese plugin name',
+  clientBundle.includes('有风 Buddy 移动端')
+    || clientBundle.includes('\\u6709\\u98CE Buddy \\u79FB\\u52A8\\u7AEF'),
+  'browser client must expose the Chinese mobile plugin name',
 )
 assert.doesNotMatch(clientBundle, /settings\.plugins\.tab/, 'browser client must not create a separate plugin settings tab')
 assert.doesNotMatch(clientBundle, /require\(["']qrcode["']\)/, 'browser client must inline its QR encoder')

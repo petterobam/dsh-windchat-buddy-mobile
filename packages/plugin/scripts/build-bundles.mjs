@@ -1,11 +1,13 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = join(root, 'dist')
 const expectedDistEntries = new Set(['index.js', 'index.js.map', 'client.js', 'client.github.js'])
+const rootPackage = JSON.parse(await readFile(join(root, '../../package.json'), 'utf8'))
+const pluginPackage = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 
 async function buildBundle(options) {
   const result = await build({ ...options, write: false })
@@ -55,8 +57,8 @@ await buildBundle({
 })
 
 for (const [moduleId, outfile] of [
-  ['ds-harness-remote', 'client.js'],
-  ['ds-harness-remote', 'client.github.js'],
+  [pluginPackage.name, 'client.js'],
+  [rootPackage.name, 'client.github.js'],
 ]) {
   await buildBundle({
     entryPoints: [join(root, 'src/client.ts')],

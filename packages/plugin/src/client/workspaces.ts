@@ -142,6 +142,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
     const [showAllWorkspaces, setShowAllWorkspaces] = React.useState(false)
     const [showAllCodexWorkspaces, setShowAllCodexWorkspaces] = React.useState(false)
     const [devicesOpen, setDevicesOpen] = React.useState(false)
+    const [revokingDeviceId, setRevokingDeviceId] = React.useState<string | undefined>(undefined)
     const [upgradePhase, setUpgradePhase] = React.useState<'idle' | 'running' | 'verifying' | 'started' | 'failed' | 'unknown'>('idle')
     const [upgradeError, setUpgradeError] = React.useState<string | undefined>(undefined)
     const [showAllCursorWorkspaces, setShowAllCursorWorkspaces] = React.useState(false)
@@ -1271,6 +1272,21 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
     const connectedClients = status?.host?.connectedClients ?? []
     const connectedCount = connectedClients.length
     const connectedCountLabel = t('connectedClientCount', { count: connectedCount })
+    const revokeConnectedDevice = async (deviceId: string): Promise<void> => {
+      if (!window.confirm(t('revokeDeviceConfirm'))) return
+      setRevokingDeviceId(deviceId)
+      setError(undefined)
+      try {
+        const result = await props.control<{ revoked: boolean }>('host.device.revoke', { deviceId })
+        if (!result.revoked) throw new Error(t('revokeDeviceMissing'))
+        setStatus(await props.control<RemoteStatus>('status'))
+        setNotice(t('deviceRevoked'))
+      } catch (reason) {
+        setError(messageOf(reason, t))
+      } finally {
+        setRevokingDeviceId(undefined)
+      }
+    }
     const connectedMenu = !needsAuthorization && status?.hostAuthorizationAvailable === true
       ? React.createElement('div', {
         className: `dshRemoteConnectedMenu${devicesOpen ? ' isOpen' : ''}`,
@@ -1317,7 +1333,14 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
                     client.platform === undefined ? undefined : formatPlatform(client.platform),
                     connectedClientModeLabel(client.mode, t),
                   ].filter(Boolean).join(' · '))),
-                React.createElement('small', { className: 'dshRemoteClientOnline' }, t('connected')))),
+                React.createElement('span', { className: 'dshRemoteClientActions' },
+                  React.createElement('small', { className: 'dshRemoteClientOnline' }, t('connected')),
+                  React.createElement('button', {
+                    type: 'button',
+                    className: 'dshRemoteClientRevoke',
+                    disabled: revokingDeviceId !== undefined,
+                    onClick: () => { void revokeConnectedDevice(client.deviceId) },
+                  }, revokingDeviceId === client.deviceId ? t('revokingDevice') : t('revokeDevice'))))),
             ))
           : null)
       : null

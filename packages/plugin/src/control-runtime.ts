@@ -256,6 +256,16 @@ export class PluginControlRuntime {
         await this.persistHostControlEnabled(true, { onlyIfChanged: true })
         return ok(authorization)
       }
+      if (endpoint === 'host.device.revoke') {
+        if (this.host === undefined || this.host.revokePeer === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This host does not expose peer revocation.')
+        }
+        const deviceId = record(payload).deviceId
+        if (typeof deviceId !== 'string' || deviceId.trim() === '') {
+          throw new ClientModeError('INVALID_MESSAGE', 'A device ID is required.')
+        }
+        return ok({ revoked: await this.host.revokePeer(deviceId) })
+      }
       if (this.client !== undefined) return this.client.handleControl(endpoint, payload, signal)
 
       if (endpoint === 'devices') return ok([])

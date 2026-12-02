@@ -75311,7 +75311,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.1.2";
+var PLUGIN_VERSION = "0.1.7";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -94871,6 +94871,7 @@ var IdentityStore = class {
   }
   identity;
   peers = /* @__PURE__ */ new Map();
+  revokedPeers = /* @__PURE__ */ new Set();
   peerSaveChain = Promise.resolve();
   defaultOptions;
   role;
@@ -94969,6 +94970,7 @@ var IdentityStore = class {
       }
       this.identity = { ...record13, privateKey, fingerprint: fingerprint2(record13.publicKey) };
       await this.loadPeers();
+      await this.loadRevokedPeers();
       return this.identity;
     } catch (error62) {
       if (error62 instanceof IdentityInvalidError) throw error62;
@@ -95013,11 +95015,17 @@ var IdentityStore = class {
     const peer = this.peers.get(deviceId);
     return peer === void 0 ? void 0 : { ...peer };
   }
+  isPeerRevoked(deviceId) {
+    return this.revokedPeers.has(deviceId);
+  }
   isTrusted(deviceId, publicKey) {
     return this.peers.get(deviceId)?.publicKey === publicKey;
   }
   async trustPeer(input4) {
     this.current();
+    if (this.revokedPeers.has(input4.deviceId)) {
+      throw new IdentityInvalidError(`trusted peer ${input4.deviceId} has been revoked`);
+    }
     const peer = {
       ...input4,
       fingerprint: fingerprint2(input4.publicKey),
@@ -95029,8 +95037,13 @@ var IdentityStore = class {
   }
   async revokePeer(deviceId) {
     const removed = this.peers.delete(deviceId);
-    if (removed) await this.savePeers();
+    this.revokedPeers.add(deviceId);
+    await Promise.all([removed ? this.savePeers() : void 0, this.saveRevokedPeers()]);
     return removed;
+  }
+  async clearPeerRevocation(deviceId) {
+    if (!this.revokedPeers.delete(deviceId)) return;
+    await this.saveRevokedPeers();
   }
   async loadPeers() {
     const path = join6(this.directory, "trusted-peers.json");
@@ -95057,6 +95070,24 @@ var IdentityStore = class {
     );
     this.peerSaveChain = next;
     return next;
+  }
+  async loadRevokedPeers() {
+    const path = join6(this.directory, "revoked-peers.json");
+    if (!await exists2(path)) {
+      this.revokedPeers.clear();
+      return;
+    }
+    const parsed = JSON.parse(await readFile4(path, "utf8"));
+    if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.deviceIds) || parsed.deviceIds.some((value) => typeof value !== "string" || value.length === 0 || value.length > 128)) {
+      throw new IdentityInvalidError("revoked peer record is invalid");
+    }
+    this.revokedPeers = new Set(parsed.deviceIds);
+  }
+  saveRevokedPeers() {
+    return atomicJsonWrite(join6(this.directory, "revoked-peers.json"), {
+      schemaVersion: 1,
+      deviceIds: [...this.revokedPeers].sort()
+    }, 384);
   }
 };
 var statIdSchema = external_exports.union([
@@ -110831,6 +110862,16 @@ var PluginControlRuntime = class {
         await this.persistHostControlEnabled(true, { onlyIfChanged: true });
         return ok3(authorization);
       }
+      if (endpoint === "host.device.revoke") {
+        if (this.host === void 0 || this.host.revokePeer === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This host does not expose peer revocation.");
+        }
+        const deviceId = record10(payload).deviceId;
+        if (typeof deviceId !== "string" || deviceId.trim() === "") {
+          throw new ClientModeError("INVALID_MESSAGE", "A device ID is required.");
+        }
+        return ok3({ revoked: await this.host.revokePeer(deviceId) });
+      }
       if (this.client !== void 0) return this.client.handleControl(endpoint, payload, signal);
       if (endpoint === "devices") return ok3([]);
       if (endpoint === "mode.set" && record10(payload).mode === "local") {
@@ -116391,6 +116432,13 @@ var HostServerConnection = class {
       return;
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId);
+    if (this.identities.isPeerRevoked(descriptor.deviceId)) {
+      this.sendControl("connect.rejected", { connectionId: payload.connectionId });
+      this.logger.warn("connection rejected by local device revocation", {
+        clientDeviceId: shortId3(descriptor.deviceId)
+      });
+      return;
+    }
     const stalePin = existing !== void 0 && existing.publicKey !== descriptor.identityKey;
     const rotateStalePin = stalePin && this.config.rotatePinnedPeerKey && existing.membershipId === descriptor.membershipId;
     if (stalePin && !rotateStalePin) {
@@ -120302,7 +120350,13 @@ var HostPluginRuntime = class {
     if (action === "start") return this.pairing.start();
     if (action === "status") return this.pairing.status();
     if (typeof input4.sessionId !== "string") throw new ServerApiError("INVALID_MESSAGE", "A specific pairing session is required.", false);
-    return action === "confirm" ? this.pairing.confirm(input4.sessionId, input4.verificationCode) : this.pairing.cancel(input4.sessionId);
+    if (action !== "confirm") return this.pairing.cancel(input4.sessionId);
+    const confirmed = await this.pairing.confirm(input4.sessionId, input4.verificationCode);
+    if (confirmed.state === "completed" && confirmed.mobile !== void 0) {
+      await this.identities.clearPeerRevocation(confirmed.mobile.deviceId);
+      if (!this.closed) this.serverConnection?.reconnect();
+    }
+    return confirmed;
   }
   async hasStoredAuthorization() {
     return this.serverApi?.hasStoredAuthorization() ?? false;
@@ -121040,8 +121094,8 @@ function runHmrSafe(run2, hmr) {
 
 // packages/plugin/src/update-check.ts
 var DIST_TAG_URLS = [
-  "https://registry.npmjs.org/-/package/ds-harness-remote/dist-tags",
-  "https://registry.npmmirror.com/-/package/ds-harness-remote/dist-tags"
+  "https://registry.npmjs.org/-/package/dsh-windchat-buddy-mobile/dist-tags",
+  "https://registry.npmmirror.com/-/package/dsh-windchat-buddy-mobile/dist-tags"
 ];
 var FETCH_TIMEOUT_MS = 1e4;
 var RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1e3;
@@ -121142,7 +121196,7 @@ var PluginUpdateChecker = class {
 
 // packages/plugin/src/plugin-self-update.ts
 import { randomUUID as randomUUID21 } from "node:crypto";
-var REMOTE_PLUGIN_PACKAGE = "ds-harness-remote";
+var REMOTE_PLUGIN_PACKAGE = "dsh-windchat-buddy-mobile";
 var LocalPluginUpgrade = class {
   constructor(checker, manager, subscribe, requestId2 = randomUUID21) {
     this.checker = checker;

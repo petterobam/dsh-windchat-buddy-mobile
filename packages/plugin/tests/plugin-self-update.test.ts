@@ -28,7 +28,7 @@ describe('local plugin online upgrade', () => {
           const upgrade = new LocalPluginUpgrade(checker(), () => ({
             listBundles: async () => [
               { name: 'another-package', update: 'registry', updatable: true },
-              { name: 'ds-harness-remote', ...fields },
+              { name: 'dsh-windchat-buddy-mobile', ...fields },
             ],
             updateBundle,
           }), () => () => undefined)
@@ -45,7 +45,7 @@ describe('local plugin online upgrade', () => {
         name: 'registry bundle becomes ready after listBundles',
         async run() {
           const manager: PluginManagerUpdate = {
-            listBundles: async () => [{ name: 'ds-harness-remote', updatable: true }],
+            listBundles: async () => [{ name: 'dsh-windchat-buddy-mobile', updatable: true }],
             updateBundle: vi.fn(),
           }
           const upgrade = new LocalPluginUpgrade(checker(), () => manager, () => () => undefined)
@@ -58,7 +58,7 @@ describe('local plugin online upgrade', () => {
         async run() {
           const updateBundle = vi.fn()
           const manager: PluginManagerUpdate = {
-            listBundles: async () => [{ name: 'ds-harness-remote', updatable: false }],
+            listBundles: async () => [{ name: 'dsh-windchat-buddy-mobile', updatable: false }],
             updateBundle,
           }
           const upgrade = new LocalPluginUpgrade(checker(), () => manager, () => () => undefined)
@@ -73,7 +73,7 @@ describe('local plugin online upgrade', () => {
         async run() {
           const updateBundle = vi.fn()
           const upgrade = new LocalPluginUpgrade(checker(), () => ({
-            listBundles: async () => [{ name: 'ds-harness-remote', updatable: true }],
+            listBundles: async () => [{ name: 'dsh-windchat-buddy-mobile', updatable: true }],
             updateBundle,
           }), () => () => undefined)
           expect(await upgrade.start('9.9.9')).toEqual({ status: 'rejected' })
@@ -89,7 +89,7 @@ describe('local plugin online upgrade', () => {
             result: { application: 'failed', error: { code: 'incompatible-version', diagnostic: 'needs a newer Harness' } },
           }))
           const upgrade = new LocalPluginUpgrade(checker(), () => ({
-            listBundles: async () => [{ name: 'ds-harness-remote', updatable: true }],
+            listBundles: async () => [{ name: 'dsh-windchat-buddy-mobile', updatable: true }],
             updateBundle,
           }), () => () => undefined)
           expect(await upgrade.start(LATEST)).toEqual({
@@ -110,7 +110,7 @@ describe('local plugin online upgrade', () => {
             return pending
           })
           const upgrade = new LocalPluginUpgrade(checker(), () => ({
-            listBundles: async () => [{ name: 'ds-harness-remote', updatable: true }],
+            listBundles: async () => [{ name: 'dsh-windchat-buddy-mobile', updatable: true }],
             updateBundle,
           }), listener => {
             listeners.push(listener)
@@ -121,7 +121,7 @@ describe('local plugin online upgrade', () => {
           await expect(first).resolves.toEqual({ status: 'started' })
           await expect(second).resolves.toEqual({ status: 'started' })
           expect(updateBundle).toHaveBeenCalledTimes(1)
-          expect(updateBundle.mock.calls[0]?.[0]).toBe('ds-harness-remote')
+          expect(updateBundle.mock.calls[0]?.[0]).toBe('dsh-windchat-buddy-mobile')
           expect(updateBundle.mock.calls[0]?.[1]).toBe(LATEST)
           expect(listeners).toEqual([])
           release({})

@@ -102,6 +102,7 @@ export class IdentityStore {
   get directory(): string { return this.storageDirectory }
   private identity?: HostIdentity
   private peers = new Map<string, TrustedPeer>()
+  private revokedPeers = new Set<string>()
   private peerSaveChain: Promise<void> = Promise.resolve()
   private readonly defaultOptions?: IdentityStoreOptions
   readonly role?: RemoteDeviceRole
@@ -224,6 +225,7 @@ export class IdentityStore {
       }
       this.identity = { ...record, privateKey, fingerprint: fingerprint(record.publicKey) }
       await this.loadPeers()
+      await this.loadRevokedPeers()
       return this.identity
     } catch (error: unknown) {
       if (error instanceof IdentityInvalidError) throw error
@@ -273,12 +275,19 @@ export class IdentityStore {
     return peer === undefined ? undefined : { ...peer }
   }
 
+  isPeerRevoked(deviceId: string): boolean {
+    return this.revokedPeers.has(deviceId)
+  }
+
   isTrusted(deviceId: string, publicKey: string): boolean {
     return this.peers.get(deviceId)?.publicKey === publicKey
   }
 
   async trustPeer(input: Omit<TrustedPeer, 'fingerprint' | 'trustedAt'>): Promise<TrustedPeer> {
     this.current()
+    if (this.revokedPeers.has(input.deviceId)) {
+      throw new IdentityInvalidError(`trusted peer ${input.deviceId} has been revoked`)
+    }
     const peer: TrustedPeer = {
       ...input,
       fingerprint: fingerprint(input.publicKey),
@@ -291,8 +300,14 @@ export class IdentityStore {
 
   async revokePeer(deviceId: string): Promise<boolean> {
     const removed = this.peers.delete(deviceId)
-    if (removed) await this.savePeers()
+    this.revokedPeers.add(deviceId)
+    await Promise.all([removed ? this.savePeers() : undefined, this.saveRevokedPeers()])
     return removed
+  }
+
+  async clearPeerRevocation(deviceId: string): Promise<void> {
+    if (!this.revokedPeers.delete(deviceId)) return
+    await this.saveRevokedPeers()
   }
 
   private async loadPeers(): Promise<void> {
@@ -321,6 +336,27 @@ export class IdentityStore {
     )
     this.peerSaveChain = next
     return next
+  }
+
+  private async loadRevokedPeers(): Promise<void> {
+    const path = join(this.directory, 'revoked-peers.json')
+    if (!(await exists(path))) {
+      this.revokedPeers.clear()
+      return
+    }
+    const parsed = JSON.parse(await readFile(path, 'utf8')) as { schemaVersion?: unknown; deviceIds?: unknown }
+    if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.deviceIds)
+      || parsed.deviceIds.some(value => typeof value !== 'string' || value.length === 0 || value.length > 128)) {
+      throw new IdentityInvalidError('revoked peer record is invalid')
+    }
+    this.revokedPeers = new Set(parsed.deviceIds as string[])
+  }
+
+  private saveRevokedPeers(): Promise<void> {
+    return atomicJsonWrite(join(this.directory, 'revoked-peers.json'), {
+      schemaVersion: 1,
+      deviceIds: [...this.revokedPeers].sort(),
+    }, 0o600)
   }
 }
 

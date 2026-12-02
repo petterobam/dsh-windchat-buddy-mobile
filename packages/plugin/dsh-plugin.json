@@ -1,8 +1,8 @@
 {
   "$schema": "https://dsh.community/schemas/dsh-plugin-0.15.json",
-  "id": "com.r2049.ds-harness-remote",
-  "name": "ds-harness-remote",
-  "version": "0.6.9",
+  "id": "com.huacemedia.windchat-buddy-mobile",
+  "name": "dsh-windchat-buddy-mobile",
+  "version": "0.1.7",
   "manifestVersion": "0.15",
   "facets": {
     "host": {
@@ -13,6 +13,6 @@
   "subscriptions": [],
   "license": "MIT",
   "source": {
-    "repository": "https://github.com/liguobao/ds-harness-remote"
+    "repository": "https://github.com/petterobam/dsh-windchat-buddy-mobile"
   }
 }
