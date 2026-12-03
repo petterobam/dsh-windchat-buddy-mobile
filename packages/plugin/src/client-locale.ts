@@ -72,7 +72,7 @@ export const en = {
   hostReferenceInvocation: 'Invocation',
   settings: 'Settings',
 
-  pluginTitle: '有风 Buddy 移动端',
+  pluginTitle: 'Mobile',
   pluginDescription: '连接有风 Buddy Mobile 客户端，使用端到端加密通道访问当前电脑上的会话和工作区。',
   openPluginSettings: '移动端设置',
   expandSettings: 'Show settings: {name}',
@@ -490,7 +490,7 @@ export const zh: Record<keyof typeof en, string> = {
   hostReferenceInvocation: '调用内容',
   settings: '设置',
 
-  pluginTitle: '有风 Buddy 移动端',
+  pluginTitle: '移动端',
   pluginDescription: '连接有风 Buddy Mobile 客户端，使用端到端加密通道访问当前电脑上的会话和工作区。',
   openPluginSettings: '移动端设置',
   expandSettings: '展开设置：{name}',
@@ -908,7 +908,7 @@ export const ru: Record<keyof typeof en, string> = {
   hostReferenceInvocation: 'Вызов',
   settings: 'Настройки',
 
-  pluginTitle: '有风 Buddy 移动端',
+  pluginTitle: 'Мобильный',
   pluginDescription: 'Удалённый доступ к DeepSeek Harness, CodeX, Claude Code, Pi и другим рабочим областям из веб- и мобильных клиентов через P2P со сквозным шифрованием.',
   openPluginSettings: 'Настройки Remote',
   expandSettings: 'Показать настройки: {name}',
@@ -1326,7 +1326,7 @@ export const uk: Record<keyof typeof en, string> = {
   hostReferenceInvocation: 'Виклик',
   settings: 'Налаштування',
 
-  pluginTitle: '有风 Buddy 移动端',
+  pluginTitle: 'Мобільний',
   pluginDescription: 'Віддалений доступ на основі P2P із наскрізним шифруванням до DeepSeek Harness, CodeX, Claude Code, Pi та інших робочих просторів із вебу й мобільних пристроїв.',
   openPluginSettings: 'Налаштування Remote',
   expandSettings: 'Показати налаштування: {name}',

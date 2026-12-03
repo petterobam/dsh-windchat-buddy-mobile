@@ -417,6 +417,33 @@ describe('compact sidebar entry rendering', () => {
     }])
   })
 
+  it('renders no sidebar or account entry for an entryless mount', async () => {
+    await runScenarios([{
+      name: 'entryless settings-only mount paints no footer or account row button',
+      run: () => {
+        setup()
+        const shim = createReactShim()
+        const { React, unmount } = shim
+        const Action = createRemoteWorkspaceAction(React, undefined) as any
+        const tree = Action({
+          wide: true,
+          control: vi.fn(async (endpoint: string) =>
+            endpoint === 'settings.get' ? { config: { sidebar: { entry: 'standard' } } } : {}),
+          statusFeed: { subscribe: () => () => undefined, getSnapshot: () => undefined },
+          subscribeOpen: () => () => undefined,
+          preferredQrProvider: 'github',
+          sidebarEntry: { read: () => 'standard', subscribe: () => () => undefined, publish: () => undefined },
+          t: (key: string) => key,
+          entryless: true,
+        })
+
+        expect(findElement(tree, node => String(node?.props?.className ?? '').includes('dshRemoteSidebarEntry'))).toBeNull()
+        expect(findElement(tree, node => String(node?.props?.className ?? '').includes('dshRemoteAccountEntry'))).toBeNull()
+        unmount()
+      },
+    }])
+  })
+
   it('keeps the remote Host label and Exit action in compact mode without measuring the account row as a footer lane', async () => {
     await runScenarios([{
       name: 'active remote entry portalled into the account row stays labelled and does not bind the footer lane ref',

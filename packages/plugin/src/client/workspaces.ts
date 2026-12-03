@@ -97,6 +97,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
     portal?: PortalRenderer
     t: Translate
     openSettings?: () => void
+    entryless?: boolean
   }): unknown {
     const { t } = props
     const [attachEntry, entryForm] = useFooterLane(props.wide)
@@ -1416,11 +1417,14 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
         onClick: () => void (remoteActive && !reauth ? openLocalWorkspaces() : show()),
       }, computerIcon, updateDot))
     const compact = sidebarEntry === 'compact' && props.wide && props.portal !== undefined
+    const visibleEntry = props.entryless === true
+      ? null
+      : compact
+        ? React.createElement(RemoteAccountEntry, { portal: props.portal, fallback: entry }, accountEntry)
+        : entry
 
     return React.createElement(React.Fragment, null,
-      compact
-        ? React.createElement(RemoteAccountEntry, { portal: props.portal, fallback: entry }, accountEntry)
-        : entry,
+      visibleEntry,
       !open ? null : renderBodyPortal(portal, React.createElement('div', {
         className: 'dshRemoteBackdrop',
         role: 'presentation',
