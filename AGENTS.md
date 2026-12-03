@@ -39,6 +39,7 @@ docs/        README.md、protocol.md、compatibility*.md、TODO.md、CHANGELOG.m
 - **根包边界**：
   - 根 `package.json` 与 `dsh-plugin.json` 为 DSH Desktop GitHub 安装边界，须留 `dsh.bundle.patch`、Host/Client `exports`、CLI `bin` 与根 `cordis.patch.yml`。
   - **根 `package.json` 严禁设 `scripts`、`private: true` 或 `repository.directory`**。
+  - **Marketplace ZIP**：发布包只能用 `node scripts/package-dsh-plugin.mjs` 生成；脚本只写普通文件条目并校验根清单。严禁用 `zip -r`，目录条目（如 `locale/`）会被 Desktop 判为 `plugin archive contains an unsafe path`。
 - **npm 发布**：仅由 Release 在 `packages/plugin` 执行（校验五处版本及 `versionCode === buildNumber` 一致），禁根目录 `npm publish`。
 - **提交产物**：
   - Git 仅允许提交 `packages/plugin/dist/{index,client.github}.js`（另留 `index.js`、`packages/plugin/bin/ds-harness-remote.js`；`client.js` 忽略但 `verify-dsh-plugin.mjs` 会校验）。
