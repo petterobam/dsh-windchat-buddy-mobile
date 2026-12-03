@@ -12,6 +12,15 @@
 
 Android 与桌面端使用同一条 OSS 分发链路；iOS 首版只走 TestFlight 内测。
 
+
+## 产品截图
+
+截图来自 Android 客户端，展示首次启动、账号与电脑连接、设置入口。
+
+| 欢迎与登录 | 账号与连接电脑 | 设置入口 |
+| :---: | :---: | :---: |
+| <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/welcome-zh.png" alt="有风 Buddy Mobile 欢迎页" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/connection-zh.png" alt="有风 Buddy 账号与连接电脑页面" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/settings-zh.png" alt="有风 Buddy 移动端设置入口" width="240"> |
+
 ## 连接手机
 
 1. 在电脑端打开 **设置 → 有风 Buddy 移动端**。
