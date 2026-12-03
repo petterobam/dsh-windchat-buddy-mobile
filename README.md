@@ -1,6 +1,6 @@
 > 有风 Buddy 官方工具插件分支：`dsh-windchat-buddy-mobile`。
 > 基于上游 [`liguobao/ds-harness-remote`](https://github.com/liguobao/ds-harness-remote)（MIT）二次开发，保留上游协议与许可证。
-> 安装后，在 Desktop 的“设置 → 有风 Buddy 移动端”中生成配对二维码，供 `windchat-buddy-mobile` 客户端连接。
+> 安装后，在 Desktop 的“设置 → 移动端”中生成配对二维码，供 `windchat-buddy-mobile` 客户端连接。
 
 <p align="center">
   <img src="docs/images/hero-en.png" alt="DeepSeek Harness Remote — Connect once. Ready everywhere." width="100%">
