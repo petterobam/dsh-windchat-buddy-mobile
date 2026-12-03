@@ -636,12 +636,12 @@ window.__ModuleLoader__.load({
         locale: localeNamespace,
         inject: () => ({ control, statusFeed, onSignIn: openRemote, inline: !nativeTitlebar }),
       }, RemoteSessionHeaderAction))
+      // Keep the workspace dialog mountable for existing in-session entry
+      // points, but do not paint a sidebar footer action. The visible entry is
+      // owned by the Settings section below.
       ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
         name: 'sidebar.footer.action',
         id: 'ds-harness-remote-workspace',
-        // Shared footer ordering: integrations (chat import 20) and device
-        // entries (mobile 40) sort after this workspace entry, which stays the
-        // leftmost seat of the row.
         order: 0,
         locale: localeNamespace,
         inject: () => ({
@@ -651,9 +651,25 @@ window.__ModuleLoader__.load({
           openSettings: undefined,
           preferredQrProvider: ctx.locale.getLocale().active === 'zh' ? 'zhihu' : 'github',
           sidebarEntry,
+          entryless: true,
           portal,
         }),
       }, RemoteWorkspaceAction))
+      ctx.slots.inject('settings.section', () => ctx.slots.register({
+        name: 'settings.section',
+        id: 'windchat-buddy-mobile',
+        order: 45,
+        label: () => t('pluginTitle'),
+        locale: localeNamespace,
+        inject: () => ({
+          control,
+          statusFeed,
+          onSignIn: openRemote,
+          preferredQrProvider: ctx.locale.getLocale().active === 'zh' ? 'zhihu' : 'github',
+          sidebarEntry,
+          view: 'page',
+        }),
+      }, RemotePluginOptions))
       // rc.1 Plugins-page configuration surfaces. `plugins.item` is reserved
       // for the official settings companion packages (the Plugins page renders
       // its registrants inside the Official group, so a third-party card there

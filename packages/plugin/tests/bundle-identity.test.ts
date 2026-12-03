@@ -22,4 +22,12 @@ describe('Desktop bundle identity', () => {
     expect(client).toContain("key: 'dsh-windchat-buddy-mobile#dsh-windchat-buddy-mobile'")
     expect(client).not.toContain("key: 'ds-harness-remote#ds-harness-remote'")
   })
+
+  it('moves the visible entry into Settings and keeps the footer mount entryless', () => {
+    const client = readFileSync(join(repositoryRoot, 'packages/plugin/src/client.ts'), 'utf8')
+
+    expect(client).toContain("ctx.slots.inject('settings.section'")
+    expect(client).toContain("id: 'windchat-buddy-mobile'")
+    expect(client).toContain('entryless: true')
+  })
 })

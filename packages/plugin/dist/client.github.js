@@ -1785,16 +1785,14 @@ Minimum version required to store current data is: ` + bestVersion + `.
     saveServerBeforeLogin: "Save the Server address before continuing sign-in or pairing.",
     pairingLoginTab: "\u6709\u98CE Buddy Mobile",
     pairingTitle: "\u8FDE\u63A5\u6709\u98CE Buddy Mobile",
-    pairingHint: `\u70B9\u51FB\u4E0B\u65B9\u751F\u6210\u914D\u5BF9\u4E8C\u7EF4\u7801\uFF0C\u7136\u540E\u4F7F\u7528\u6709\u98CE Buddy Mobile \u626B\u7801\u3002
-\u6B64\u7535\u8111\u53EA\u63A5\u53D7\u8FDE\u63A5\uFF1B\u5982\u9700\u63A7\u5236\u5176\u4ED6\u8BBE\u5907\uFF0C\u8BF7\u4F7F\u7528\u8D26\u53F7\u767B\u5F55\u3002`,
+    pairingHint: "\u70B9\u51FB\u4E0B\u65B9\u751F\u6210\u914D\u5BF9\u4E8C\u7EF4\u7801\uFF0C\u7136\u540E\u4F7F\u7528\u6709\u98CE Buddy Mobile \u626B\u7801\u3002",
     pairingHostOnly: "New Hosts accept connections only. Pairing does not enable control of other devices.",
-    pairingHostOnlyDetail: "\u6709\u98CE Buddy Mobile \u914D\u5BF9\u4E00\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF0C\u6B64\u7535\u8111\u53EA\u63A5\u53D7\u8FDE\u63A5\u3002\u5207\u6362\u8BBE\u5907\u6216\u63A7\u5236\u5176\u4ED6\u7535\u8111\u65F6\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\uFF0C\u6216\u4F7F\u7528\u8D26\u53F7\u767B\u5F55\u3002",
+    pairingHostOnlyDetail: "\u6709\u98CE Buddy Mobile \u914D\u5BF9\u4E00\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF0C\u6B64\u7535\u8111\u53EA\u63A5\u53D7\u5DF2\u914D\u5BF9\u624B\u673A\u7684\u8FDE\u63A5\u3002\u5207\u6362\u8BBE\u5907\u65F6\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\u3002",
     pairingSaveServer: "Save the Server address before pairing.",
-    pairingScan: `\u4F7F\u7528\u6709\u98CE Buddy Mobile \u626B\u63CF\u4E8C\u7EF4\u7801\uFF0C\u5E76\u5728\u624B\u673A\u4E0A\u786E\u8BA4\u3002
-\u6B64\u7535\u8111\u53EA\u63A5\u53D7\u8FDE\u63A5\uFF1B\u5982\u9700\u63A7\u5236\u5176\u4ED6\u8BBE\u5907\uFF0C\u8BF7\u4F7F\u7528\u8D26\u53F7\u767B\u5F55\u3002`,
+    pairingScan: "\u4F7F\u7528\u6709\u98CE Buddy Mobile \u626B\u63CF\u4E8C\u7EF4\u7801\uFF0C\u5E76\u5728\u624B\u673A\u4E0A\u786E\u8BA4\u3002",
     pairingEnter: "Check the requesting phone, then enter its code.",
     pairingComplete: `\u914D\u5BF9\u5B8C\u6210\uFF0C\u6709\u98CE Buddy Mobile \u73B0\u5728\u53EF\u4EE5\u8FDE\u63A5\u6B64\u7535\u8111\u3002
-\u6BCF\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF1B\u5207\u6362\u8BBE\u5907\u6216\u63A7\u5236\u5176\u4ED6\u7535\u8111\u65F6\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\uFF0C\u6216\u4F7F\u7528\u8D26\u53F7\u767B\u5F55\u3002`,
+\u6BCF\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF1B\u5207\u6362\u8BBE\u5907\u65F6\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\u3002`,
     pairingPending: "Recover the original submission without changing the code.",
     pairingClosed: "Pairing ended. Generate a new QR code to start again.",
     pairingQr: "One-time \u6709\u98CE Buddy Mobile pairing QR code",
@@ -2203,16 +2201,14 @@ If a code was sent, recover the original submission without changing it.`,
     saveServerBeforeLogin: "\u8BF7\u5148\u4FDD\u5B58\u670D\u52A1\u5668\u5730\u5740\uFF0C\u518D\u7EE7\u7EED\u767B\u5F55\u6216\u914D\u5BF9\u3002",
     pairingLoginTab: "\u6709\u98CE Buddy Mobile",
     pairingTitle: "\u4E0E \u6709\u98CE Buddy Mobile \u914D\u5BF9",
-    pairingHint: `\u70B9\u51FB\u4E0B\u65B9\u751F\u6210\u914D\u5BF9\u4E8C\u7EF4\u7801\uFF0C\u518D\u7528 \u6709\u98CE Buddy Mobile \u626B\u7801\u5E76\u786E\u8BA4\u3002
-\u5F53\u524D\u4E3B\u673A\u4EC5\u88AB\u63A7\uFF0C\u5982\u9700\u63A7\u5236\u5176\u4ED6\u8BBE\u5907\u8BF7\u4F7F\u7528\u5176\u4ED6\u767B\u5F55\u65B9\u5F0F\u3002`,
+    pairingHint: "\u70B9\u51FB\u4E0B\u65B9\u751F\u6210\u914D\u5BF9\u4E8C\u7EF4\u7801\uFF0C\u518D\u7528 \u6709\u98CE Buddy Mobile \u626B\u7801\u5E76\u786E\u8BA4\u3002",
     pairingHostOnly: "\u6B64\u6388\u6743\u4E3B\u673A\u53EA\u5141\u8BB8\u88AB\u63A7\uFF0C\u65E0\u6CD5\u63A7\u5236\u5176\u4ED6\u8BBE\u5907\u3002",
-    pairingHostOnlyDetail: "\u6709\u98CE Buddy Mobile \u626B\u7801\u6682\u4E0D\u652F\u6301\u591A\u53F0\u8BBE\u5907\u63A7\u5236\uFF0C\u5F53\u524D\u4E3B\u673A\u4EC5\u63A5\u53D7\u5DF2\u914D\u5BF9\u624B\u673A\u63A5\u5165\u3002\u5982\u9700\u66F4\u6362\u8BBE\u5907\u6216\u63A7\u5236\u5176\u4ED6\u4E3B\u673A\uFF0C\u8BF7\u70B9\u51FB\u53F3\u4E0B\u89D2\u300C\u9000\u51FA\u8D26\u53F7\u300D\u540E\u91CD\u65B0\u914D\u5BF9\u6216\u6539\u7528\u6388\u6743\u767B\u5F55\u3002",
+    pairingHostOnlyDetail: "\u6709\u98CE Buddy Mobile \u626B\u7801\u6BCF\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF0C\u5F53\u524D\u4E3B\u673A\u4EC5\u63A5\u53D7\u5DF2\u914D\u5BF9\u624B\u673A\u63A5\u5165\u3002\u5982\u9700\u66F4\u6362\u8BBE\u5907\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\u3002",
     pairingSaveServer: "\u8BF7\u5148\u4FDD\u5B58\u670D\u52A1\u5668\u5730\u5740\uFF0C\u518D\u5F00\u59CB\u914D\u5BF9\u3002",
-    pairingScan: `\u8BF7\u4F7F\u7528 \u6709\u98CE Buddy Mobile \u626B\u63CF\u6B64\u4E8C\u7EF4\u7801\u5E76\u5728\u624B\u673A\u4E0A\u786E\u8BA4\u3002
-\u5F53\u524D\u4E3B\u673A\u4EC5\u88AB\u63A7\uFF0C\u5982\u9700\u63A7\u5236\u5176\u4ED6\u8BBE\u5907\u8BF7\u4F7F\u7528\u5176\u4ED6\u767B\u5F55\u65B9\u5F0F\u3002`,
+    pairingScan: "\u8BF7\u4F7F\u7528 \u6709\u98CE Buddy Mobile \u626B\u63CF\u6B64\u4E8C\u7EF4\u7801\u5E76\u5728\u624B\u673A\u4E0A\u786E\u8BA4\u3002",
     pairingEnter: "\u8BF7\u6838\u5B9E\u7533\u8BF7\u624B\u673A",
     pairingComplete: `\u914D\u5BF9\u5B8C\u6210\uFF0C\u6709\u98CE Buddy Mobile \u73B0\u5728\u53EF\u4EE5\u8FDE\u63A5\u6B64 Host\u3002
-\u6709\u98CE Buddy Mobile \u626B\u7801\u6682\u4E0D\u652F\u6301\u591A\u53F0\u8BBE\u5907\u63A7\u5236\uFF1B\u5982\u9700\u66F4\u6362\u8BBE\u5907\u6216\u63A7\u5236\u5176\u4ED6\u4E3B\u673A\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\u6216\u6539\u7528\u8D26\u53F7\u6388\u6743\u767B\u5F55\u3002`,
+\u6709\u98CE Buddy Mobile \u626B\u7801\u6BCF\u6B21\u53EA\u7ED1\u5B9A\u4E00\u53F0\u8BBE\u5907\uFF1B\u5982\u9700\u66F4\u6362\u8BBE\u5907\uFF0C\u8BF7\u9000\u51FA\u540E\u91CD\u65B0\u914D\u5BF9\u3002`,
     pairingPending: "\u8BF7\u6062\u590D\u539F\u63D0\u4EA4\u7ED3\u679C\uFF0C\u4E0D\u8981\u66F4\u6362\u9A8C\u8BC1\u7801\u3002",
     pairingClosed: "\u914D\u5BF9\u5DF2\u7ED3\u675F\uFF0C\u8BF7\u91CD\u65B0\u751F\u6210\u4E8C\u7EF4\u7801\u3002",
     pairingQr: "\u6709\u98CE Buddy Mobile \u4E00\u6B21\u6027\u914D\u5BF9\u4E8C\u7EF4\u7801",
@@ -2621,16 +2617,14 @@ If a code was sent, recover the original submission without changing it.`,
     saveServerBeforeLogin: "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0430\u0434\u0440\u0435\u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430, \u043F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0432\u0445\u043E\u0434 \u0438\u043B\u0438 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435.",
     pairingLoginTab: "\u6709\u98CE Buddy Mobile",
     pairingTitle: "\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0441 \u6709\u98CE Buddy Mobile",
-    pairingHint: `\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0438\u0436\u0435, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0437\u0434\u0430\u0442\u044C QR-\u043A\u043E\u0434 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u044F, \u0437\u0430\u0442\u0435\u043C \u043E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u0435\u0433\u043E \u0432 \u6709\u98CE Buddy Mobile.
-\u042D\u0442\u043E\u0442 \u0445\u043E\u0441\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F; \u0434\u043B\u044F \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u0440\u0443\u0433\u0438\u043C\u0438 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u043C\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u0432\u0445\u043E\u0434\u0430.`,
+    pairingHint: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0438\u0436\u0435, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0437\u0434\u0430\u0442\u044C QR-\u043A\u043E\u0434 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u044F, \u0437\u0430\u0442\u0435\u043C \u043E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u0435\u0433\u043E \u0432 \u6709\u98CE Buddy Mobile.",
     pairingHostOnly: "\u041D\u043E\u0432\u044B\u0435 \u0445\u043E\u0441\u0442\u044B \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u044E\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F. \u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u043D\u0435 \u0434\u0430\u0451\u0442 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u0434\u0440\u0443\u0433\u0438\u043C\u0438 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u043C\u0438.",
-    pairingHostOnlyDetail: "\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u043F\u043E QR-\u043A\u043E\u0434\u0443 \u6709\u98CE Buddy Mobile \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u043D\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0438 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F. \u0427\u0442\u043E\u0431\u044B \u0441\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0438\u043B\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u0434\u0440\u0443\u0433\u0438\u043C\u0438 \u0445\u043E\u0441\u0442\u0430\u043C\u0438, \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0412\u044B\u0439\u0442\u0438\xBB \u043D\u0438\u0436\u0435 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0438\u043B\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442.",
+    pairingHostOnlyDetail: "\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u043F\u043E QR-\u043A\u043E\u0434\u0443 \u6709\u98CE Buddy Mobile \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u043D\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0438 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F. \u0427\u0442\u043E\u0431\u044B \u0441\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E, \u0432\u044B\u0439\u0434\u0438\u0442\u0435 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435.",
     pairingSaveServer: "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0430\u0434\u0440\u0435\u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u0430 \u043F\u0435\u0440\u0435\u0434 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435\u043C.",
-    pairingScan: `\u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u044D\u0442\u043E\u0442 QR-\u043A\u043E\u0434 \u0432 \u6709\u98CE Buddy Mobile \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435.
-\u042D\u0442\u043E\u0442 \u0445\u043E\u0441\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F; \u0434\u043B\u044F \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u0440\u0443\u0433\u0438\u043C\u0438 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u043C\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u0432\u0445\u043E\u0434\u0430.`,
+    pairingScan: "\u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u044D\u0442\u043E\u0442 QR-\u043A\u043E\u0434 \u0432 \u6709\u98CE Buddy Mobile \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435.",
     pairingEnter: "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0442\u0435\u043B\u0435\u0444\u043E\u043D, \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0432\u0448\u0438\u0439 \u0437\u0430\u043F\u0440\u043E\u0441, \u0438 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0435\u0433\u043E \u043A\u043E\u0434.",
     pairingComplete: `\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043E. \u0422\u0435\u043F\u0435\u0440\u044C \u6709\u98CE Buddy Mobile \u043C\u043E\u0436\u0435\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u044C\u0441\u044F \u043A \u044D\u0442\u043E\u043C\u0443 \u0445\u043E\u0441\u0442\u0443.
-\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u043F\u043E QR-\u043A\u043E\u0434\u0443 \u6709\u98CE Buddy Mobile \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u043D\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E; \u0447\u0442\u043E\u0431\u044B \u0441\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0438\u043B\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u0434\u0440\u0443\u0433\u0438\u043C\u0438 \u0445\u043E\u0441\u0442\u0430\u043C\u0438, \u0432\u044B\u0439\u0434\u0438\u0442\u0435 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0438\u043B\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442.`,
+\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u043F\u043E QR-\u043A\u043E\u0434\u0443 \u6709\u98CE Buddy Mobile \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u043D\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E; \u0447\u0442\u043E\u0431\u044B \u0441\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E, \u0432\u044B\u0439\u0434\u0438\u0442\u0435 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435.`,
     pairingPending: "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u043D\u0435 \u043C\u0435\u043D\u044F\u044F \u043A\u043E\u0434.",
     pairingClosed: "\u0421\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043D\u043E\u0432\u043E, \u0441\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 QR-\u043A\u043E\u0434.",
     pairingQr: "\u041E\u0434\u043D\u043E\u0440\u0430\u0437\u043E\u0432\u044B\u0439 QR-\u043A\u043E\u0434 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u044F \u6709\u98CE Buddy Mobile",
@@ -3039,16 +3033,14 @@ If a code was sent, recover the original submission without changing it.`,
     saveServerBeforeLogin: "\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u0443 \u0441\u0435\u0440\u0432\u0435\u0440\u0430, \u043F\u0435\u0440\u0448 \u043D\u0456\u0436 \u043F\u0440\u043E\u0434\u043E\u0432\u0436\u0438\u0442\u0438 \u0432\u0445\u0456\u0434 \u0430\u0431\u043E \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F.",
     pairingLoginTab: "\u6709\u98CE Buddy Mobile",
     pairingTitle: "\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437 \u6709\u98CE Buddy Mobile",
-    pairingHint: `\u041D\u0430\u0442\u0438\u0441\u043D\u0456\u0442\u044C \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0438\u0436\u0447\u0435, \u0449\u043E\u0431 \u0437\u0433\u0435\u043D\u0435\u0440\u0443\u0432\u0430\u0442\u0438 QR-\u043A\u043E\u0434 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F, \u0430 \u043F\u043E\u0442\u0456\u043C \u0432\u0456\u0434\u0441\u043A\u0430\u043D\u0443\u0439\u0442\u0435 \u0439\u043E\u0433\u043E \u0432 \u6709\u98CE Buddy Mobile.
-\u0426\u0435\u0439 \u0445\u043E\u0441\u0442 \u043B\u0438\u0448\u0435 \u043F\u0440\u0438\u0439\u043C\u0430\u0454 \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F; \u0449\u043E\u0431 \u043A\u0435\u0440\u0443\u0432\u0430\u0442\u0438 \u0456\u043D\u0448\u0438\u043C\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u044F\u043C\u0438, \u0441\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0439\u0442\u0435\u0441\u044F \u0456\u043D\u0448\u0438\u043C \u0441\u043F\u043E\u0441\u043E\u0431\u043E\u043C \u0432\u0445\u043E\u0434\u0443.`,
+    pairingHint: "\u041D\u0430\u0442\u0438\u0441\u043D\u0456\u0442\u044C \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0438\u0436\u0447\u0435, \u0449\u043E\u0431 \u0437\u0433\u0435\u043D\u0435\u0440\u0443\u0432\u0430\u0442\u0438 QR-\u043A\u043E\u0434 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F, \u0430 \u043F\u043E\u0442\u0456\u043C \u0432\u0456\u0434\u0441\u043A\u0430\u043D\u0443\u0439\u0442\u0435 \u0439\u043E\u0433\u043E \u0432 \u6709\u98CE Buddy Mobile.",
     pairingHostOnly: "\u041D\u043E\u0432\u0456 \u0445\u043E\u0441\u0442\u0438 \u043B\u0438\u0448\u0435 \u043F\u0440\u0438\u0439\u043C\u0430\u044E\u0442\u044C \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F. \u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u043D\u0435 \u0434\u0430\u0454 \u0437\u043C\u043E\u0433\u0438 \u043A\u0435\u0440\u0443\u0432\u0430\u0442\u0438 \u0456\u043D\u0448\u0438\u043C\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u044F\u043C\u0438.",
-    pairingHostOnlyDetail: "\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437\u0430 QR-\u043A\u043E\u0434\u043E\u043C \u6709\u98CE Buddy Mobile \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u043B\u0438\u0448\u0435 \u043E\u0434\u0438\u043D \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0456 \u043F\u0440\u0438\u0439\u043C\u0430\u0454 \u043B\u0438\u0448\u0435 \u0432\u0445\u0456\u0434\u043D\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043D\u044F. \u0429\u043E\u0431 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0430\u0431\u043E \u043A\u0435\u0440\u0443\u0432\u0430\u0442\u0438 \u0456\u043D\u0448\u0438\u043C\u0438 \u0445\u043E\u0441\u0442\u0430\u043C\u0438, \u043D\u0430\u0442\u0438\u0441\u043D\u0456\u0442\u044C \xAB\u0412\u0438\u0439\u0442\u0438\xBB \u043D\u0438\u0436\u0447\u0435 \u0442\u0430 \u043F\u043E\u0432\u0442\u043E\u0440\u0456\u0442\u044C \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0430\u0431\u043E \u0443\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u0447\u0435\u0440\u0435\u0437 \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u0438\u0439 \u0437\u0430\u043F\u0438\u0441.",
+    pairingHostOnlyDetail: "\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437\u0430 QR-\u043A\u043E\u0434\u043E\u043C \u6709\u98CE Buddy Mobile \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u043B\u0438\u0448\u0435 \u043E\u0434\u0438\u043D \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0456 \u043F\u0440\u0438\u0439\u043C\u0430\u0454 \u043B\u0438\u0448\u0435 \u0432\u0445\u0456\u0434\u043D\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043D\u044F. \u0429\u043E\u0431 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439, \u0432\u0438\u0439\u0434\u0456\u0442\u044C \u0456 \u043F\u043E\u0432\u0442\u043E\u0440\u0456\u0442\u044C \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F.",
     pairingSaveServer: "\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u0443 \u0441\u0435\u0440\u0432\u0435\u0440\u0430 \u043F\u0435\u0440\u0435\u0434 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F\u043C.",
-    pairingScan: `\u0412\u0456\u0434\u0441\u043A\u0430\u043D\u0443\u0439\u0442\u0435 \u0446\u0435\u0439 QR-\u043A\u043E\u0434 \u0443 \u6709\u98CE Buddy Mobile \u0456 \u043F\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u044C\u0442\u0435 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0456.
-\u0426\u0435\u0439 \u0445\u043E\u0441\u0442 \u043B\u0438\u0448\u0435 \u043F\u0440\u0438\u0439\u043C\u0430\u0454 \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F; \u0449\u043E\u0431 \u043A\u0435\u0440\u0443\u0432\u0430\u0442\u0438 \u0456\u043D\u0448\u0438\u043C\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u044F\u043C\u0438, \u0441\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0439\u0442\u0435\u0441\u044F \u0456\u043D\u0448\u0438\u043C \u0441\u043F\u043E\u0441\u043E\u0431\u043E\u043C \u0432\u0445\u043E\u0434\u0443.`,
+    pairingScan: "\u0412\u0456\u0434\u0441\u043A\u0430\u043D\u0443\u0439\u0442\u0435 \u0446\u0435\u0439 QR-\u043A\u043E\u0434 \u0443 \u6709\u98CE Buddy Mobile \u0456 \u043F\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u044C\u0442\u0435 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0456.",
     pairingEnter: "\u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0442\u0435\u043B\u0435\u0444\u043E\u043D, \u0449\u043E \u043D\u0430\u0434\u0456\u0441\u043B\u0430\u0432 \u0437\u0430\u043F\u0438\u0442, \u0456 \u0432\u0432\u0435\u0434\u0456\u0442\u044C \u0439\u043E\u0433\u043E \u043A\u043E\u0434.",
     pairingComplete: `\u0421\u043F\u0430\u0440\u0435\u043D\u043E. \u0422\u0435\u043F\u0435\u0440 \u6709\u98CE Buddy Mobile \u043C\u043E\u0436\u0435 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u0438\u0441\u044F \u0434\u043E \u0446\u044C\u043E\u0433\u043E \u0445\u043E\u0441\u0442\u0430.
-\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437\u0430 QR-\u043A\u043E\u0434\u043E\u043C \u6709\u98CE Buddy Mobile \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u043B\u0438\u0448\u0435 \u043E\u0434\u0438\u043D \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439; \u0449\u043E\u0431 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0430\u0431\u043E \u043A\u0435\u0440\u0443\u0432\u0430\u0442\u0438 \u0456\u043D\u0448\u0438\u043C\u0438 \u0445\u043E\u0441\u0442\u0430\u043C\u0438, \u0432\u0438\u0439\u0434\u0456\u0442\u044C \u0456 \u043F\u043E\u0432\u0442\u043E\u0440\u0456\u0442\u044C \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0430\u0431\u043E \u0443\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u0447\u0435\u0440\u0435\u0437 \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u0438\u0439 \u0437\u0430\u043F\u0438\u0441.`,
+\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437\u0430 QR-\u043A\u043E\u0434\u043E\u043C \u6709\u98CE Buddy Mobile \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u043B\u0438\u0448\u0435 \u043E\u0434\u0438\u043D \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439; \u0449\u043E\u0431 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439, \u0432\u0438\u0439\u0434\u0456\u0442\u044C \u0456 \u043F\u043E\u0432\u0442\u043E\u0440\u0456\u0442\u044C \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F.`,
     pairingPending: "\u0412\u0456\u0434\u043D\u043E\u0432\u0456\u0442\u044C \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0435 \u043D\u0430\u0434\u0441\u0438\u043B\u0430\u043D\u043D\u044F, \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0447\u0438 \u043A\u043E\u0434.",
     pairingClosed: "\u0421\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E. \u0417\u0433\u0435\u043D\u0435\u0440\u0443\u0439\u0442\u0435 \u043D\u043E\u0432\u0438\u0439 QR-\u043A\u043E\u0434, \u0449\u043E\u0431 \u043F\u043E\u0447\u0430\u0442\u0438 \u0437\u043D\u043E\u0432\u0443.",
     pairingQr: "\u041E\u0434\u043D\u043E\u0440\u0430\u0437\u043E\u0432\u0438\u0439 QR-\u043A\u043E\u0434 \u0434\u043B\u044F \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u0437 \u6709\u98CE Buddy Mobile",
@@ -4269,7 +4261,7 @@ If a code was sent, recover the original submission without changing it.`,
       }, [association]);
       let savedServerUrl = settingsView?.config.serverUrl, pairingAvailable = pairingServerUrl !== void 0 && pairingServerUrl === savedServerUrl, serverDirty = savedServerUrl === void 0 || serverUrl.trim() !== savedServerUrl;
       React.useEffect(() => {
-        setPairingServerUrl(void 0), setLoginMethod((current) => current === "device_pairing" ? "password" : current);
+        setPairingServerUrl(void 0), setLoginMethod("device_pairing");
       }, [savedServerUrl]);
       let applyAssociations = (view) => {
         setAssociations(view.associations ?? (view.association === void 0 ? {} : { host: view.association }));
@@ -4337,15 +4329,9 @@ If a code was sent, recover the original submission without changing it.`,
         return qrFlowRun.current += 1, setQrSession(void 0), setQrImage(void 0), setQrExpired(!1), setQrFailed(!1), setQrBusy(!1), setQrCompleted(!1), setOAuthProviders([]), setProvidersLoading(!0), setProvidersFailed(!1), props.control("client.account.providers").then((items) => {
           if (!active || run !== providerRequestRun.current) return;
           let pairingSupported = items.some((item) => item.devicePairing === !0);
-          setPairingServerUrl(pairingSupported ? savedServerUrl : void 0);
-          let available = items.filter((item) => item.qrStartUrl != null);
-          setOAuthProviders(available), setLoginMethod((current) => {
-            if (loginMethodManuallySelected.current && (current === "password" || current === "device_pairing" && pairingSupported || available.some((item) => `oauth:${item.id}` === current))) return current;
-            let preferred = available.find((item) => item.id === props.preferredQrProvider) ?? available[0];
-            return preferred === void 0 ? "password" : `oauth:${preferred.id}`;
-          });
+          setPairingServerUrl(pairingSupported ? savedServerUrl : void 0), setOAuthProviders(items.filter((item) => item.qrStartUrl != null)), setLoginMethod("device_pairing");
         }).catch(() => {
-          !active || run !== providerRequestRun.current || (setProvidersFailed(!0), setLoginMethod((current) => loginMethodManuallySelected.current && current === "device_pairing" ? current : "password"));
+          !active || run !== providerRequestRun.current || (setProvidersFailed(!0), setLoginMethod("device_pairing"));
         }).finally(() => {
           active && run === providerRequestRun.current && setProvidersLoading(!1);
         }), () => {
@@ -5056,165 +5042,37 @@ If a code was sent, recover the original submission without changing it.`,
         React.createElement(
           "div",
           { className: "dshRemoteLoginTabs", role: "tablist", "aria-label": t("signInAccount") },
-          pairingAvailable ? React.createElement("button", {
-            type: "button",
-            role: "tab",
-            id: "dsh-remote-settings-device-pairing-tab",
-            "aria-selected": loginMethod === "device_pairing",
-            "aria-controls": "dsh-remote-settings-device-pairing-panel",
-            className: loginMethod === "device_pairing" ? "isActive" : "",
-            disabled: busy,
-            onClick: () => selectLoginMethod("device_pairing")
-          }, t("pairingLoginTab")) : null,
-          ...orderedQrProviders.map(qrLoginTab),
           React.createElement("button", {
             type: "button",
             role: "tab",
-            id: "dsh-remote-settings-password-tab",
-            "aria-selected": passwordVisible,
-            "aria-controls": "dsh-remote-settings-password-panel",
-            className: passwordVisible ? "isActive" : "",
-            disabled: busy,
-            onClick: () => selectLoginMethod("password")
-          }, t("accountPasswordLogin"))
+            id: "dsh-remote-settings-device-pairing-tab",
+            "aria-selected": !0,
+            "aria-controls": "dsh-remote-settings-device-pairing-panel",
+            className: "isActive",
+            disabled: busy
+          }, t("pairingLoginTab"))
         ),
         React.createElement(
           "div",
           { className: "dshRemoteLoginContent" },
-          providersLoading && loginMethod !== "device_pairing" ? React.createElement("p", { className: "dshRemoteSettingsState", role: "status" }, t("loadingLoginProviders")) : null,
-          providersFailed ? React.createElement(
+          providersLoading ? React.createElement("p", { className: "dshRemoteSettingsState", role: "status" }, t("loadingLoginProviders")) : providersFailed ? React.createElement(
             "p",
             { className: "dshRemoteSettingsState", role: "status" },
-            t("noLoginProviders"),
+            t("pairingUnsupported"),
             " ",
             React.createElement("button", {
               type: "button",
               disabled: busy || savingServer || serverDirty,
               onClick: () => setProviderReload((value) => value + 1)
             }, t("retryLoginProviders"))
-          ) : null,
-          loginMethod === "device_pairing" && pairingAvailable ? React.createElement(
+          ) : pairingAvailable ? React.createElement(
             "div",
             { role: "tabpanel", id: "dsh-remote-settings-device-pairing-panel", "aria-labelledby": "dsh-remote-settings-device-pairing-tab" },
             React.createElement(HostPairingPanel, { key: settingsView?.config.serverUrl ?? "", control: props.control, serverUrl: settingsView?.config.serverUrl ?? "", disabled: busy || !writable || serverDirty, t, onComplete: async () => {
               let view = await props.control("settings.get");
               applyView(view), setSignInOpen(!1), props.onSignIn?.();
             } })
-          ) : passwordVisible ? React.createElement(
-            "div",
-            {
-              className: "dshRemoteClientLogin",
-              role: "tabpanel",
-              id: "dsh-remote-settings-password-panel",
-              "aria-labelledby": "dsh-remote-settings-password-tab"
-            },
-            verification.fields(
-              t,
-              busy,
-              React.createElement("input", {
-                type: "email",
-                value: loginEmail,
-                disabled: busy,
-                autoComplete: "username",
-                placeholder: t("account"),
-                "aria-label": t("account"),
-                onChange: (event) => setLoginEmail(event.target.value)
-              }),
-              React.createElement("input", {
-                type: "password",
-                value: loginPassword,
-                disabled: busy,
-                autoComplete: "current-password",
-                placeholder: t("password"),
-                "aria-label": t("password"),
-                onChange: (event) => setLoginPassword(event.target.value)
-              })
-            ),
-            React.createElement("button", {
-              type: "button",
-              disabled: busy || (verification.pending ? !verification.ready : loginEmail.trim() === "" || loginPassword === ""),
-              onClick: () => void signInClient()
-            }, t(busy ? "signingIn" : "startSignIn")),
-            React.createElement("p", { className: "dshRemotePasswordHint" }, t("passwordHint"))
-          ) : !savingServer && !serverDirty && selectedProvider !== void 0 ? React.createElement(
-            "div",
-            {
-              className: "dshRemoteQrLogin",
-              role: "tabpanel",
-              id: `dsh-remote-settings-${loginMethod}-panel`,
-              "aria-labelledby": `dsh-remote-settings-${loginMethod}-tab`
-            },
-            qrCompleted ? React.createElement(
-              "div",
-              { className: "dshRemoteInlineSignInQrState" },
-              React.createElement(
-                "div",
-                { className: "dshRemoteLoginProgress", role: "status", "aria-live": "polite" },
-                React.createElement("span", { className: "dshRemoteLoginSpinner", "aria-hidden": !0 }),
-                t("loginLoadingSettings")
-              ),
-              React.createElement("button", {
-                type: "button",
-                className: "dshRemoteReconnect",
-                disabled: busy,
-                onClick: () => {
-                  setError(void 0), setCompletionReload((v) => v + 1);
-                }
-              }, t("retryLoginProviders"))
-            ) : qrFailed ? React.createElement(
-              "div",
-              { className: "dshRemoteInlineSignInQrState" },
-              React.createElement("p", null, t("retryLoginProviders")),
-              React.createElement("button", {
-                type: "button",
-                className: "dshRemoteReconnect",
-                disabled: qrBusy,
-                onClick: () => {
-                  setQrFailed(!1), setQrExpired(!1), setQrSession(void 0), setQrImage(void 0);
-                }
-              }, t("retryLoginProviders"))
-            ) : qrExpired ? React.createElement(
-              "div",
-              { className: "dshRemoteInlineSignInQrState" },
-              React.createElement("p", null, t("qrLoginExpired")),
-              React.createElement("button", {
-                type: "button",
-                className: "dshRemoteReconnect",
-                disabled: qrBusy,
-                onClick: () => {
-                  setQrExpired(!1), setQrFailed(!1), setQrSession(void 0), setQrImage(void 0);
-                }
-              }, t("refreshQrCode"))
-            ) : qrImage === void 0 ? React.createElement(
-              "div",
-              { className: "dshRemoteQrPlaceholder", "aria-busy": qrBusy },
-              React.createElement("span", null, t("checkingConnection"))
-            ) : qrSession !== void 0 ? React.createElement(
-              "a",
-              {
-                className: "dshRemoteQrOpen",
-                href: qrSession.scanUrl,
-                target: "_blank",
-                rel: "noopener noreferrer",
-                "aria-label": t("openInBrowser")
-              },
-              React.createElement("img", {
-                src: qrImage,
-                width: 184,
-                height: 184,
-                alt: scanLabel
-              }),
-              React.createElement("span", null, t("openInBrowser"), " \u2197")
-            ) : null,
-            React.createElement("strong", null, scanLabel),
-            React.createElement("p", null, t("scanLoginHint")),
-            !qrCompleted && !qrFailed && !qrExpired && (qrBusy || qrSession !== void 0) ? React.createElement(
-              "div",
-              { className: "dshRemoteLoginProgress", role: "status", "aria-live": "polite" },
-              React.createElement("span", { className: "dshRemoteLoginSpinner", "aria-hidden": !0 }),
-              t("loginWaitingAuthorization")
-            ) : null
-          ) : null
+          ) : React.createElement("p", { className: "dshRemoteSettingsState", role: "status" }, t("pairingUnsupported"))
         ),
         React.createElement(
           "div",
@@ -5358,7 +5216,6 @@ If a code was sent, recover the original submission without changing it.`,
             ),
             startupErrorBanner,
             developmentSetting,
-            sidebarEntrySetting,
             resetIdentitySetting,
             acpSetting,
             React.createElement(
@@ -5449,7 +5306,6 @@ If a code was sent, recover the original submission without changing it.`,
               )
             ),
             developmentSetting,
-            sidebarEntrySetting,
             resetIdentitySetting,
             acpSetting,
             React.createElement(
@@ -5851,7 +5707,7 @@ If a code was sent, recover the original submission without changing it.`,
           if (typeof code == "string") return connectionErrorMessage(code, translate);
         }
         return messageOf(reason, translate);
-      }, [open, setOpen] = React.useState(!1), [status, setStatus] = React.useState(void 0), [devices, setDevices] = React.useState([]), [discoveryUnavailable, setDiscoveryUnavailable] = React.useState(!1), [selectedHost, setSelectedHost] = React.useState(void 0), [connectingHost, setConnectingHost] = React.useState(void 0), [workspaces, setWorkspaces] = React.useState([]), [codexWorkspaces, setCodexWorkspaces] = React.useState([]), [cursorWorkspaces, setCursorWorkspaces] = React.useState([]), [antigravityWorkspaces, setAntigravityWorkspaces] = React.useState([]), [piWorkspaces, setPiWorkspaces] = React.useState([]), [opencodeWorkspaces, setOpencodeWorkspaces] = React.useState([]), [claudeWorkspaces, setClaudeWorkspaces] = React.useState([]), [hermesWorkspaces, setHermesWorkspaces] = React.useState([]), [kimiWorkspaces, setKimiWorkspaces] = React.useState([]), [customAcpWorkspaces, setCustomAcpWorkspaces] = React.useState({}), [workspaceBackend, setWorkspaceBackend] = React.useState("harness"), [codexWorkspaceId, setCodexWorkspaceId] = React.useState(void 0), [cursorWorkspaceId, setCursorWorkspaceId] = React.useState(void 0), [antigravityWorkspaceId, setAntigravityWorkspaceId] = React.useState(void 0), [piWorkspaceId, setPiWorkspaceId] = React.useState(void 0), [opencodeWorkspaceId, setOpencodeWorkspaceId] = React.useState(void 0), [claudeWorkspaceId, setClaudeWorkspaceId] = React.useState(void 0), [hermesWorkspaceId, setHermesWorkspaceId] = React.useState(void 0), [kimiWorkspaceId, setKimiWorkspaceId] = React.useState(void 0), [customAcpWorkspaceIds, setCustomAcpWorkspaceIds] = React.useState({}), [directory, setDirectory] = React.useState(void 0), [path, setPath] = React.useState(""), [previewPath, setPreviewPath] = React.useState(void 0), [addingWorkspace, setAddingWorkspace] = React.useState(!1), [showAllWorkspaces, setShowAllWorkspaces] = React.useState(!1), [showAllCodexWorkspaces, setShowAllCodexWorkspaces] = React.useState(!1), [devicesOpen, setDevicesOpen] = React.useState(!1), [revokingDeviceId, setRevokingDeviceId] = React.useState(void 0), [upgradePhase, setUpgradePhase] = React.useState("idle"), [upgradeError, setUpgradeError] = React.useState(void 0), [showAllCursorWorkspaces, setShowAllCursorWorkspaces] = React.useState(!1), [showAllAntigravityWorkspaces, setShowAllAntigravityWorkspaces] = React.useState(!1), [showAllPiWorkspaces, setShowAllPiWorkspaces] = React.useState(!1), [showAllOpencodeWorkspaces, setShowAllOpencodeWorkspaces] = React.useState(!1), [showAllClaudeWorkspaces, setShowAllClaudeWorkspaces] = React.useState(!1), [showAllHermesWorkspaces, setShowAllHermesWorkspaces] = React.useState(!1), [showAllKimiWorkspaces, setShowAllKimiWorkspaces] = React.useState(!1), [showAllCustomAcpWorkspaces, setShowAllCustomAcpWorkspaces] = React.useState({}), workspaceListId = "dsh-remote-workspace-list", codexWorkspaceHeadingId = "dsh-remote-codex-workspace-heading", codexWorkspaceListId = "dsh-remote-codex-workspace-list", cursorWorkspaceHeadingId = "dsh-remote-cursor-workspace-heading", cursorWorkspaceListId = "dsh-remote-cursor-workspace-list", antigravityWorkspaceHeadingId = "dsh-remote-antigravity-workspace-heading", piWorkspaceHeadingId = "dsh-remote-pi-workspace-heading", opencodeWorkspaceHeadingId = "dsh-remote-opencode-workspace-heading", claudeWorkspaceHeadingId = "dsh-remote-claude-workspace-heading", hermesWorkspaceHeadingId = "dsh-remote-hermes-workspace-heading", kimiWorkspaceHeadingId = "dsh-remote-kimi-workspace-heading", antigravityWorkspaceListId = "dsh-remote-antigravity-workspace-list", piWorkspaceListId = "dsh-remote-pi-workspace-list", opencodeWorkspaceListId = "dsh-remote-opencode-workspace-list", claudeWorkspaceListId = "dsh-remote-claude-workspace-list", hermesWorkspaceListId = "dsh-remote-hermes-workspace-list", kimiWorkspaceListId = "dsh-remote-kimi-workspace-list", [busy, setBusy] = React.useState(!1), [refreshingHosts, setRefreshingHosts] = React.useState(!1), [needsAuthorization, setNeedsAuthorization] = React.useState(void 0), [email, setEmail] = React.useState(""), [password, setPassword] = React.useState(""), [loginServerUrl, setLoginServerUrl] = React.useState(hostedServerUrl), [editingServer, setEditingServer] = React.useState(!1), [savingServer, setSavingServer] = React.useState(!1), serverDirty = loginServerUrl.trim() !== (status?.serverUrl ?? ""), [loginMethod, setLoginMethod] = React.useState("password"), loginMethodManuallySelected = React.useRef(!1), [oauthProviders, setOAuthProviders] = React.useState([]), [providersLoading, setProvidersLoading] = React.useState(!1), [providersFailed, setProvidersFailed] = React.useState(!1), [pairingServerUrl, setPairingServerUrl] = React.useState(void 0), pairingAvailable = pairingServerUrl !== void 0 && pairingServerUrl === status?.serverUrl, [providerReload, setProviderReload] = React.useState(0), providerRequestRun = React.useRef(0), [qrSession, setQrSession] = React.useState(void 0), [qrImage, setQrImage] = React.useState(void 0), [qrExpired, setQrExpired] = React.useState(!1), [qrFailed, setQrFailed] = React.useState(!1), [hostEmail, setHostEmail] = React.useState(""), [hostPassword, setHostPassword] = React.useState(""), [hostRegistrationCode, setHostRegistrationCode] = React.useState(""), [progress, setProgress] = React.useState(void 0), progressRun = React.useRef(0), qrFlowRun = React.useRef(0), pageRef = React.useRef(null), [notice, setNotice] = React.useState(void 0), [error, setError] = React.useState(void 0), [sidebarEntry, setSidebarEntry] = React.useState(() => props.sidebarEntry.read());
+      }, [open, setOpen] = React.useState(!1), [status, setStatus] = React.useState(void 0), [devices, setDevices] = React.useState([]), [discoveryUnavailable, setDiscoveryUnavailable] = React.useState(!1), [selectedHost, setSelectedHost] = React.useState(void 0), [connectingHost, setConnectingHost] = React.useState(void 0), [workspaces, setWorkspaces] = React.useState([]), [codexWorkspaces, setCodexWorkspaces] = React.useState([]), [cursorWorkspaces, setCursorWorkspaces] = React.useState([]), [antigravityWorkspaces, setAntigravityWorkspaces] = React.useState([]), [piWorkspaces, setPiWorkspaces] = React.useState([]), [opencodeWorkspaces, setOpencodeWorkspaces] = React.useState([]), [claudeWorkspaces, setClaudeWorkspaces] = React.useState([]), [hermesWorkspaces, setHermesWorkspaces] = React.useState([]), [kimiWorkspaces, setKimiWorkspaces] = React.useState([]), [customAcpWorkspaces, setCustomAcpWorkspaces] = React.useState({}), [workspaceBackend, setWorkspaceBackend] = React.useState("harness"), [codexWorkspaceId, setCodexWorkspaceId] = React.useState(void 0), [cursorWorkspaceId, setCursorWorkspaceId] = React.useState(void 0), [antigravityWorkspaceId, setAntigravityWorkspaceId] = React.useState(void 0), [piWorkspaceId, setPiWorkspaceId] = React.useState(void 0), [opencodeWorkspaceId, setOpencodeWorkspaceId] = React.useState(void 0), [claudeWorkspaceId, setClaudeWorkspaceId] = React.useState(void 0), [hermesWorkspaceId, setHermesWorkspaceId] = React.useState(void 0), [kimiWorkspaceId, setKimiWorkspaceId] = React.useState(void 0), [customAcpWorkspaceIds, setCustomAcpWorkspaceIds] = React.useState({}), [directory, setDirectory] = React.useState(void 0), [path, setPath] = React.useState(""), [previewPath, setPreviewPath] = React.useState(void 0), [addingWorkspace, setAddingWorkspace] = React.useState(!1), [showAllWorkspaces, setShowAllWorkspaces] = React.useState(!1), [showAllCodexWorkspaces, setShowAllCodexWorkspaces] = React.useState(!1), [devicesOpen, setDevicesOpen] = React.useState(!1), [revokingDeviceId, setRevokingDeviceId] = React.useState(void 0), [upgradePhase, setUpgradePhase] = React.useState("idle"), [upgradeError, setUpgradeError] = React.useState(void 0), [showAllCursorWorkspaces, setShowAllCursorWorkspaces] = React.useState(!1), [showAllAntigravityWorkspaces, setShowAllAntigravityWorkspaces] = React.useState(!1), [showAllPiWorkspaces, setShowAllPiWorkspaces] = React.useState(!1), [showAllOpencodeWorkspaces, setShowAllOpencodeWorkspaces] = React.useState(!1), [showAllClaudeWorkspaces, setShowAllClaudeWorkspaces] = React.useState(!1), [showAllHermesWorkspaces, setShowAllHermesWorkspaces] = React.useState(!1), [showAllKimiWorkspaces, setShowAllKimiWorkspaces] = React.useState(!1), [showAllCustomAcpWorkspaces, setShowAllCustomAcpWorkspaces] = React.useState({}), workspaceListId = "dsh-remote-workspace-list", codexWorkspaceHeadingId = "dsh-remote-codex-workspace-heading", codexWorkspaceListId = "dsh-remote-codex-workspace-list", cursorWorkspaceHeadingId = "dsh-remote-cursor-workspace-heading", cursorWorkspaceListId = "dsh-remote-cursor-workspace-list", antigravityWorkspaceHeadingId = "dsh-remote-antigravity-workspace-heading", piWorkspaceHeadingId = "dsh-remote-pi-workspace-heading", opencodeWorkspaceHeadingId = "dsh-remote-opencode-workspace-heading", claudeWorkspaceHeadingId = "dsh-remote-claude-workspace-heading", hermesWorkspaceHeadingId = "dsh-remote-hermes-workspace-heading", kimiWorkspaceHeadingId = "dsh-remote-kimi-workspace-heading", antigravityWorkspaceListId = "dsh-remote-antigravity-workspace-list", piWorkspaceListId = "dsh-remote-pi-workspace-list", opencodeWorkspaceListId = "dsh-remote-opencode-workspace-list", claudeWorkspaceListId = "dsh-remote-claude-workspace-list", hermesWorkspaceListId = "dsh-remote-hermes-workspace-list", kimiWorkspaceListId = "dsh-remote-kimi-workspace-list", [busy, setBusy] = React.useState(!1), [refreshingHosts, setRefreshingHosts] = React.useState(!1), [needsAuthorization, setNeedsAuthorization] = React.useState(void 0), [email, setEmail] = React.useState(""), [password, setPassword] = React.useState(""), [loginServerUrl, setLoginServerUrl] = React.useState(hostedServerUrl), [editingServer, setEditingServer] = React.useState(!1), [savingServer, setSavingServer] = React.useState(!1), serverDirty = loginServerUrl.trim() !== (status?.serverUrl ?? ""), [loginMethod, setLoginMethod] = React.useState("device_pairing"), loginMethodManuallySelected = React.useRef(!1), [oauthProviders, setOAuthProviders] = React.useState([]), [providersLoading, setProvidersLoading] = React.useState(!1), [providersFailed, setProvidersFailed] = React.useState(!1), [pairingServerUrl, setPairingServerUrl] = React.useState(void 0), pairingAvailable = pairingServerUrl !== void 0 && pairingServerUrl === status?.serverUrl, [providerReload, setProviderReload] = React.useState(0), providerRequestRun = React.useRef(0), [qrSession, setQrSession] = React.useState(void 0), [qrImage, setQrImage] = React.useState(void 0), [qrExpired, setQrExpired] = React.useState(!1), [qrFailed, setQrFailed] = React.useState(!1), [hostEmail, setHostEmail] = React.useState(""), [hostPassword, setHostPassword] = React.useState(""), [hostRegistrationCode, setHostRegistrationCode] = React.useState(""), [progress, setProgress] = React.useState(void 0), progressRun = React.useRef(0), qrFlowRun = React.useRef(0), pageRef = React.useRef(null), [notice, setNotice] = React.useState(void 0), [error, setError] = React.useState(void 0), [sidebarEntry, setSidebarEntry] = React.useState(() => props.sidebarEntry.read());
       React.useEffect(
         () => props.sidebarEntry.subscribe(() => setSidebarEntry(props.sidebarEntry.read())),
         [props.sidebarEntry]
@@ -5889,7 +5745,7 @@ If a code was sent, recover the original submission without changing it.`,
         props.control("status").then(setStatus).catch(() => {
         });
       }, []), React.useEffect(() => {
-        status?.serverUrl !== void 0 && setLoginServerUrl(status.serverUrl), setPairingServerUrl(void 0), setLoginMethod((current) => current === "device_pairing" ? "password" : current);
+        status?.serverUrl !== void 0 && setLoginServerUrl(status.serverUrl), setPairingServerUrl(void 0), setLoginMethod("device_pairing");
       }, [status?.serverUrl]), React.useEffect(() => {
         let remoteActive2 = status?.mode === "remote";
         return pageDocument.documentElement.classList.toggle("dshRemoteTargetActive", remoteActive2), () => {
@@ -5919,15 +5775,9 @@ If a code was sent, recover the original submission without changing it.`,
         return qrFlowRun.current += 1, setBusy(!1), setQrSession(void 0), setQrImage(void 0), setQrExpired(!1), setQrFailed(!1), setOAuthProviders([]), setProvidersLoading(!0), setProvidersFailed(!1), props.control("client.account.providers").then((items) => {
           if (!active || run !== providerRequestRun.current) return;
           let pairingSupported = items.some((item) => item.devicePairing === !0);
-          setPairingServerUrl(pairingSupported ? status?.serverUrl : void 0);
-          let available = items.filter((item) => item.qrStartUrl != null);
-          setOAuthProviders(available), setLoginMethod((current) => {
-            if (loginMethodManuallySelected.current && (current === "password" || current === "device_pairing" && pairingSupported || available.some((item) => `oauth:${item.id}` === current))) return current;
-            let preferred = available.find((item) => item.id === props.preferredQrProvider) ?? available[0];
-            return preferred === void 0 ? "password" : `oauth:${preferred.id}`;
-          });
+          setPairingServerUrl(pairingSupported ? status?.serverUrl : void 0), setOAuthProviders(items.filter((item) => item.qrStartUrl != null)), setLoginMethod("device_pairing");
         }).catch(() => {
-          !active || run !== providerRequestRun.current || (setProvidersFailed(!0), setLoginMethod((current) => loginMethodManuallySelected.current && current === "device_pairing" ? current : "password"));
+          !active || run !== providerRequestRun.current || (setProvidersFailed(!0), setLoginMethod("device_pairing"));
         }).finally(() => {
           active && run === providerRequestRun.current && setProvidersLoading(!1);
         }), () => {
@@ -6503,45 +6353,30 @@ If a code was sent, recover the original submission without changing it.`,
                 React.createElement(
                   "div",
                   { className: "dshRemoteLoginTabs", role: "tablist" },
-                  pairingAvailable && status?.hostAuthorizationAvailable ? React.createElement("button", {
-                    type: "button",
-                    role: "tab",
-                    id: "dsh-remote-pairing-tab",
-                    "aria-selected": loginMethod === "device_pairing",
-                    "aria-controls": "dsh-remote-pairing-panel",
-                    className: loginMethod === "device_pairing" ? "isActive" : "",
-                    disabled: busy || savingServer,
-                    onClick: () => selectLoginMethod("device_pairing")
-                  }, t("pairingLoginTab")) : null,
-                  ...orderedQrProviders.map(qrLoginTab),
                   React.createElement("button", {
                     type: "button",
                     role: "tab",
-                    id: "dsh-remote-password-tab",
-                    "aria-selected": passwordVisible,
-                    "aria-controls": "dsh-remote-password-panel",
-                    className: passwordVisible ? "isActive" : "",
-                    disabled: busy || savingServer || serverDirty,
-                    onClick: () => selectLoginMethod("password")
-                  }, t("accountPasswordLogin"))
+                    id: "dsh-remote-pairing-tab",
+                    "aria-selected": !0,
+                    "aria-controls": "dsh-remote-pairing-panel",
+                    className: "isActive",
+                    disabled: busy || savingServer
+                  }, t("pairingLoginTab"))
                 ),
                 React.createElement(
                   "div",
                   { className: "dshRemoteLoginContent" },
-                  providersLoading && loginMethod !== "device_pairing" ? React.createElement("p", { role: "status" }, t("loadingLoginProviders")) : null,
-                  providersFailed ? React.createElement(
+                  providersLoading ? React.createElement("p", { role: "status" }, t("loadingLoginProviders")) : providersFailed ? React.createElement(
                     "p",
                     { role: "status" },
-                    t("noLoginProviders"),
+                    t("pairingUnsupported"),
                     " ",
                     React.createElement("button", {
                       type: "button",
                       disabled: busy || savingServer || serverDirty,
                       onClick: () => setProviderReload((value) => value + 1)
                     }, t("retryLoginProviders"))
-                  ) : null,
-                  !savingServer && !serverDirty && !providersLoading && !providersFailed && oauthProviders.length === 0 && loginMethod !== "device_pairing" ? React.createElement("p", { role: "status" }, t("noLoginProviders")) : null,
-                  loginMethod === "device_pairing" && pairingAvailable && status?.hostAuthorizationAvailable ? React.createElement(
+                  ) : pairingAvailable && status?.hostAuthorizationAvailable ? React.createElement(
                     "div",
                     { role: "tabpanel", id: "dsh-remote-pairing-panel", "aria-labelledby": "dsh-remote-pairing-tab", className: "dshRemotePanelPairing" },
                     React.createElement(HostPairingPanel, {
@@ -6552,97 +6387,7 @@ If a code was sent, recover the original submission without changing it.`,
                       t,
                       onComplete: () => refreshRemote()
                     })
-                  ) : passwordVisible ? React.createElement(
-                    "div",
-                    {
-                      className: "dshRemoteClientLogin",
-                      role: "tabpanel",
-                      id: "dsh-remote-password-panel",
-                      "aria-labelledby": "dsh-remote-password-tab"
-                    },
-                    clientVerification.fields(
-                      t,
-                      busy,
-                      React.createElement("input", {
-                        type: "email",
-                        value: email,
-                        disabled: busy,
-                        autoComplete: "username",
-                        placeholder: t("account"),
-                        "aria-label": t("account"),
-                        onChange: (event) => setEmail(event.target.value)
-                      }),
-                      React.createElement("input", {
-                        type: "password",
-                        value: password,
-                        disabled: busy,
-                        autoComplete: "current-password",
-                        placeholder: t("password"),
-                        "aria-label": t("password"),
-                        onChange: (event) => setPassword(event.target.value)
-                      })
-                    ),
-                    React.createElement("button", { type: "button", disabled: busy || savingServer || serverDirty || loginServerUrl.trim() === "" || (clientVerification.pending ? !clientVerification.ready : email.trim() === "" || password === ""), onClick: () => void signInClient() }, t(busy ? "signingIn" : "startSignIn")),
-                    React.createElement("p", { className: "dshRemotePasswordHint" }, t("passwordHint"))
-                  ) : selectedProvider !== void 0 ? React.createElement(
-                    "div",
-                    {
-                      className: "dshRemoteQrLogin",
-                      role: "tabpanel",
-                      id: `dsh-remote-${loginMethod}-panel`,
-                      "aria-labelledby": `dsh-remote-${loginMethod}-tab`
-                    },
-                    qrFailed ? React.createElement(
-                      "div",
-                      { className: "dshRemoteInlineSignInQrState" },
-                      React.createElement("p", null, t("retryLoginProviders")),
-                      React.createElement("button", {
-                        type: "button",
-                        className: "dshRemoteReconnect",
-                        disabled: busy,
-                        onClick: () => {
-                          setError(void 0), setQrFailed(!1), setQrExpired(!1), setQrSession(void 0), setQrImage(void 0);
-                        }
-                      }, t("retryLoginProviders"))
-                    ) : qrImage === void 0 ? React.createElement(
-                      "div",
-                      { className: "dshRemoteQrPlaceholder", "aria-busy": busy },
-                      qrExpired ? React.createElement("p", null, t("qrLoginExpired")) : React.createElement("span", null, t("checkingConnection"))
-                    ) : qrSession !== void 0 ? React.createElement(
-                      "a",
-                      {
-                        className: "dshRemoteQrOpen",
-                        href: qrSession.scanUrl,
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        "aria-label": t("openInBrowser")
-                      },
-                      React.createElement("img", {
-                        src: qrImage,
-                        width: 184,
-                        height: 184,
-                        alt: scanLabel
-                      }),
-                      React.createElement("span", null, t("openInBrowser"), " \u2197")
-                    ) : null,
-                    React.createElement("strong", null, scanLabel),
-                    React.createElement("p", null, t("scanLoginHint")),
-                    !qrFailed && !qrExpired && (busy || qrSession !== void 0) ? React.createElement(
-                      "div",
-                      {
-                        className: "dshRemoteLoginProgress",
-                        role: "status",
-                        "aria-live": "polite"
-                      },
-                      React.createElement("span", { className: "dshRemoteLoginSpinner", "aria-hidden": !0 }),
-                      t(busy && qrSession !== void 0 ? "loginLoadingDevices" : "loginWaitingAuthorization")
-                    ) : null,
-                    qrExpired ? React.createElement("button", {
-                      type: "button",
-                      disabled: busy,
-                      onClick: () => setQrExpired(!1)
-                    }, t("refreshQrCode")) : null
-                  ) : null
+                  ) : React.createElement("p", { role: "status" }, t("pairingUnsupported"))
                 ),
                 React.createElement(
                   "div",
@@ -8344,9 +8089,6 @@ If a code was sent, recover the original submission without changing it.`,
         }, RemoteSessionHeaderAction)), ctx.slots.inject("sidebar.footer.action", () => ctx.slots.register({
           name: "sidebar.footer.action",
           id: "ds-harness-remote-workspace",
-          // Shared footer ordering: integrations (chat import 20) and device
-          // entries (mobile 40) sort after this workspace entry, which stays the
-          // leftmost seat of the row.
           order: 0,
           locale: localeNamespace,
           inject: () => ({
@@ -8356,9 +8098,24 @@ If a code was sent, recover the original submission without changing it.`,
             openSettings: void 0,
             preferredQrProvider: ctx.locale.getLocale().active === "zh" ? "zhihu" : "github",
             sidebarEntry,
+            entryless: !0,
             portal
           })
-        }, RemoteWorkspaceAction)), ctx.slots.inject("plugins.row.config", () => ctx.slots.register({
+        }, RemoteWorkspaceAction)), ctx.slots.inject("settings.section", () => ctx.slots.register({
+          name: "settings.section",
+          id: "windchat-buddy-mobile",
+          order: 45,
+          label: () => t("pluginTitle"),
+          locale: localeNamespace,
+          inject: () => ({
+            control,
+            statusFeed,
+            onSignIn: openRemote,
+            preferredQrProvider: ctx.locale.getLocale().active === "zh" ? "zhihu" : "github",
+            sidebarEntry,
+            view: "page"
+          })
+        }, RemotePluginOptions)), ctx.slots.inject("plugins.row.config", () => ctx.slots.register({
           name: "plugins.row.config",
           key: "dsh-windchat-buddy-mobile#dsh-windchat-buddy-mobile",
           locale: localeNamespace,

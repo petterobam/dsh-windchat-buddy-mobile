@@ -155,7 +155,7 @@ export function createRemotePluginOptions(React: ClientReact) {
     const serverDirty = savedServerUrl === undefined || serverUrl.trim() !== savedServerUrl
     React.useEffect(() => {
       setPairingServerUrl(undefined)
-      setLoginMethod(current => current === 'device_pairing' ? 'password' : current)
+      setLoginMethod('device_pairing')
     }, [savedServerUrl])
 
     const applyAssociations = (view: PluginSettingsView): void => {
@@ -262,18 +262,12 @@ export function createRemotePluginOptions(React: ClientReact) {
         if (!active || run !== providerRequestRun.current) return
         const pairingSupported = items.some(item => item.devicePairing === true)
         setPairingServerUrl(pairingSupported ? savedServerUrl : undefined)
-        const available = items.filter(item => item.qrStartUrl != null)
-        setOAuthProviders(available)
-        setLoginMethod(current => {
-          if (loginMethodManuallySelected.current && (current === 'password' || current === 'device_pairing' && pairingSupported
-            || available.some(item => `oauth:${item.id}` === current))) return current
-          const preferred = available.find(item => item.id === props.preferredQrProvider) ?? available[0]
-          return preferred === undefined ? 'password' : `oauth:${preferred.id}`
-        })
+        setOAuthProviders(items.filter(item => item.qrStartUrl != null))
+        setLoginMethod('device_pairing')
       }).catch(() => {
         if (!active || run !== providerRequestRun.current) return
         setProvidersFailed(true)
-        setLoginMethod(current => loginMethodManuallySelected.current && current === 'device_pairing' ? current : 'password')
+        setLoginMethod('device_pairing')
       }).finally(() => {
         if (active && run === providerRequestRun.current) setProvidersLoading(false)
       })
@@ -1152,111 +1146,21 @@ export function createRemotePluginOptions(React: ClientReact) {
     },
       serverDirty && loginMethod !== 'device_pairing' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('saveServerBeforeLogin')) : null,
       React.createElement('div', { className: 'dshRemoteLoginTabs', role: 'tablist', 'aria-label': t('signInAccount') },
-        pairingAvailable ? React.createElement('button', {
-          type: 'button', role: 'tab', id: 'dsh-remote-settings-device-pairing-tab',
-          'aria-selected': loginMethod === 'device_pairing', 'aria-controls': 'dsh-remote-settings-device-pairing-panel',
-          className: loginMethod === 'device_pairing' ? 'isActive' : '', disabled: busy,
-          onClick: () => selectLoginMethod('device_pairing'),
-        }, t('pairingLoginTab')) : null,
-        ...orderedQrProviders.map(qrLoginTab),
         React.createElement('button', {
-          type: 'button', role: 'tab', id: 'dsh-remote-settings-password-tab',
-          'aria-selected': passwordVisible, 'aria-controls': 'dsh-remote-settings-password-panel',
-          className: passwordVisible ? 'isActive' : '', disabled: busy,
-          onClick: () => selectLoginMethod('password'),
-        }, t('accountPasswordLogin'))),
+          type: 'button', role: 'tab', id: 'dsh-remote-settings-device-pairing-tab',
+          'aria-selected': true, 'aria-controls': 'dsh-remote-settings-device-pairing-panel',
+          className: 'isActive', disabled: busy,
+        }, t('pairingLoginTab'))),
       React.createElement('div', { className: 'dshRemoteLoginContent' },
-      providersLoading && loginMethod !== 'device_pairing' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('loadingLoginProviders')) : null,
-      providersFailed ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' },
-        t('noLoginProviders'), ' ', React.createElement('button', {
-          type: 'button', disabled: busy || savingServer || serverDirty,
-          onClick: () => setProviderReload(value => value + 1),
-        }, t('retryLoginProviders'))) : null,
-      loginMethod === 'device_pairing' && pairingAvailable
-        ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-settings-device-pairing-panel', 'aria-labelledby': 'dsh-remote-settings-device-pairing-tab' },
-          React.createElement(HostPairingPanel, { key: settingsView?.config.serverUrl ?? '', control: props.control, serverUrl: settingsView?.config.serverUrl ?? '', disabled: busy || !writable || serverDirty, t, onComplete: async () => { const view = await props.control<PluginSettingsView>('settings.get'); applyView(view); setSignInOpen(false); props.onSignIn?.() } }))
-        : passwordVisible
-        ? React.createElement('div', {
-          className: 'dshRemoteClientLogin', role: 'tabpanel', id: 'dsh-remote-settings-password-panel',
-          'aria-labelledby': 'dsh-remote-settings-password-tab',
-        },
-          verification.fields(t, busy, React.createElement('input', {
-            type: 'email', value: loginEmail, disabled: busy, autoComplete: 'username', placeholder: t('account'),
-            'aria-label': t('account'), onChange: (event: Event) => setLoginEmail((event.target as HTMLInputElement).value),
-          }),
-          React.createElement('input', {
-            type: 'password', value: loginPassword, disabled: busy, autoComplete: 'current-password', placeholder: t('password'),
-            'aria-label': t('password'), onChange: (event: Event) => setLoginPassword((event.target as HTMLInputElement).value),
-          })),
-          React.createElement('button', {
-            type: 'button', disabled: busy || (verification.pending ? !verification.ready : loginEmail.trim() === '' || loginPassword === ''),
-            onClick: () => void signInClient(),
-          }, t(busy ? 'signingIn' : 'startSignIn')),
-          React.createElement('p', { className: 'dshRemotePasswordHint' }, t('passwordHint')))
-        : !savingServer && !serverDirty && selectedProvider !== undefined
-          ? React.createElement('div', {
-            className: 'dshRemoteQrLogin', role: 'tabpanel', id: `dsh-remote-settings-${loginMethod}-panel`,
-            'aria-labelledby': `dsh-remote-settings-${loginMethod}-tab`,
-          },
-            qrCompleted
-              ? React.createElement('div', { className: 'dshRemoteInlineSignInQrState' },
-                React.createElement('div', { className: 'dshRemoteLoginProgress', role: 'status', 'aria-live': 'polite' },
-                  React.createElement('span', { className: 'dshRemoteLoginSpinner', 'aria-hidden': true }),
-                  t('loginLoadingSettings')),
-                React.createElement('button', {
-                  type: 'button', className: 'dshRemoteReconnect', disabled: busy,
-                  onClick: () => {
-                    setError(undefined)
-                    setCompletionReload(v => v + 1)
-                  },
-                }, t('retryLoginProviders')))
-              : qrFailed
-              ? React.createElement('div', { className: 'dshRemoteInlineSignInQrState' },
-                React.createElement('p', null, t('retryLoginProviders')),
-                React.createElement('button', {
-                  type: 'button', className: 'dshRemoteReconnect', disabled: qrBusy,
-                  onClick: () => {
-                    setQrFailed(false)
-                    setQrExpired(false)
-                    setQrSession(undefined)
-                    setQrImage(undefined)
-                  },
-                }, t('retryLoginProviders')))
-              : qrExpired
-                ? React.createElement('div', { className: 'dshRemoteInlineSignInQrState' },
-                  React.createElement('p', null, t('qrLoginExpired')),
-                  React.createElement('button', {
-                    type: 'button', className: 'dshRemoteReconnect', disabled: qrBusy,
-                    onClick: () => {
-                      setQrExpired(false)
-                      setQrFailed(false)
-                      setQrSession(undefined)
-                      setQrImage(undefined)
-                    },
-                  }, t('refreshQrCode')))
-                : qrImage === undefined
-                  ? React.createElement('div', { className: 'dshRemoteQrPlaceholder', 'aria-busy': qrBusy },
-                    React.createElement('span', null, t('checkingConnection')))
-                  : qrSession !== undefined
-                    ? React.createElement('a', {
-                      className: 'dshRemoteQrOpen', href: qrSession.scanUrl,
-                      target: '_blank', rel: 'noopener noreferrer',
-                      'aria-label': t('openInBrowser'),
-                    },
-                      React.createElement('img', {
-                        src: qrImage, width: 184, height: 184,
-                        alt: scanLabel,
-                      }),
-                      React.createElement('span', null, t('openInBrowser'), ' ↗'))
-                    : null,
-            React.createElement('strong', null, scanLabel),
-            React.createElement('p', null, t('scanLoginHint')),
-            !qrCompleted && !qrFailed && !qrExpired && (qrBusy || qrSession !== undefined)
-              ? React.createElement('div', { className: 'dshRemoteLoginProgress', role: 'status', 'aria-live': 'polite' },
-                React.createElement('span', { className: 'dshRemoteLoginSpinner', 'aria-hidden': true }),
-                t('loginWaitingAuthorization')) : null)
-          : null,
-      ),
+        providersLoading ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('loadingLoginProviders'))
+          : providersFailed ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' },
+            t('pairingUnsupported'), ' ', React.createElement('button', {
+              type: 'button', disabled: busy || savingServer || serverDirty,
+              onClick: () => setProviderReload(value => value + 1),
+            }, t('retryLoginProviders')))
+            : pairingAvailable ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-settings-device-pairing-panel', 'aria-labelledby': 'dsh-remote-settings-device-pairing-tab' },
+              React.createElement(HostPairingPanel, { key: settingsView?.config.serverUrl ?? '', control: props.control, serverUrl: settingsView?.config.serverUrl ?? '', disabled: busy || !writable || serverDirty, t, onComplete: async () => { const view = await props.control<PluginSettingsView>('settings.get'); applyView(view); setSignInOpen(false); props.onSignIn?.() } }))
+            : React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('pairingUnsupported'))),
               React.createElement('div', { className: 'dshRemoteServiceAddress' },
                 React.createElement('span', null, t('currentServiceAddress')),
                 editingServer
@@ -1353,7 +1257,6 @@ export function createRemotePluginOptions(React: ClientReact) {
                   React.createElement('code', null, hostDeviceId || '—'))),
               startupErrorBanner,
               developmentSetting,
-              sidebarEntrySetting,
               resetIdentitySetting,
               acpSetting,
               React.createElement('div', { className: 'dshRemoteAuthorizationSetting' },
@@ -1417,7 +1320,6 @@ export function createRemotePluginOptions(React: ClientReact) {
                   React.createElement('span', null, t('deviceId')),
                   React.createElement('code', null, hostDeviceId || '—'))),
               developmentSetting,
-              sidebarEntrySetting,
               resetIdentitySetting,
               acpSetting,
               React.createElement('div', { className: 'dshRemoteSettingsSignIn' },
