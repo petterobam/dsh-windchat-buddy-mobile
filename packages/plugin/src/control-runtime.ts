@@ -63,7 +63,7 @@ export interface PluginLogView extends HostLogSnapshot {
 }
 
 export interface PluginAssociation {
-  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing'
+  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing' | 'buddy_grant'
   account?: string
 }
 
@@ -225,6 +225,23 @@ export class PluginControlRuntime {
           ? await this.client.handleControl(endpoint, payload, signal)
           : ok(this.hostOnlyStatus())
         return withUpdate(base, this.updates?.snapshot())
+      }
+      if (endpoint === 'host.buddy-grant.submit') {
+        if (this.client !== undefined) {
+          const result = await this.client.handleControl(endpoint, payload, signal)
+          if (result.ok) await this.persistHostControlEnabled(true, { onlyIfChanged: true })
+          return result
+        }
+        if (this.host === undefined || this.host.authorizeHostWithBuddyGrant === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This plugin is not running as a Host.')
+        }
+        const value = record(payload)
+        if (typeof value.accessToken !== 'string' || value.accessToken.trim() === '') {
+          throw new ClientModeError('INVALID_MESSAGE', 'A 有风 Buddy access token is required.')
+        }
+        const authorization = await this.host.authorizeHostWithBuddyGrant(value.accessToken)
+        await this.persistHostControlEnabled(true, { onlyIfChanged: true })
+        return ok(authorization)
       }
       if (endpoint === 'host.account.login') {
         if (this.client !== undefined) {

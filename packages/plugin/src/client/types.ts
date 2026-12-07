@@ -284,7 +284,7 @@ export interface PluginLogView {
   fileError?: string
 }
 export interface PluginAssociation {
-  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing'
+  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing' | 'buddy_grant'
   account?: string
 }
 

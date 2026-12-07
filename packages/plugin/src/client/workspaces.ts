@@ -34,7 +34,7 @@ import type {
   SidebarEntryStyle,
 } from './types.js'
 
-const hostedServerUrl = 'https://dsh.r2049.cn'
+const hostedServerUrl = 'https://remote.huacemedia.com'
 
 export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalRenderer) {
   const ServerNotice = createServerNotice(React)

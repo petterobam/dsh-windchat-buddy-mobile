@@ -345,6 +345,16 @@ export class ClientControl {
       if (endpoint === 'codex.stream.open') return ok(await this.context.openCodexStream(payload, signal))
       if (endpoint === 'codex.stream.next') return ok(await this.context.nextCodexFrames(payload, signal))
       if (endpoint === 'codex.stream.close') return ok(await this.context.closeCodexStream(payload))
+      if (endpoint === 'host.buddy-grant.submit') {
+        if (this.context.host === undefined || this.context.host.authorizeHostWithBuddyGrant === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This plugin is not running as a Host.')
+        }
+        const value = record(payload)
+        if (typeof value.accessToken !== 'string' || value.accessToken.trim() === '') {
+          throw new ClientModeError('INVALID_MESSAGE', 'A 有风 Buddy access token is required.')
+        }
+        return ok(await this.context.host.authorizeHostWithBuddyGrant(value.accessToken))
+      }
       if (endpoint === 'host.account.login') {
         if (this.context.host === undefined) throw new ClientModeError('METHOD_NOT_ALLOWED', 'This plugin is not running as a Host.')
         const value = record(payload)

@@ -570,6 +570,17 @@ export class HostPluginRuntime {
     return result
   }
 
+  async authorizeHostWithBuddyGrant(aigcAccessToken: string): Promise<DeviceAuthorization> {
+    if (this.serverApi === undefined) {
+      throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure serverUrl before signing in.', false)
+    }
+    const grantBaseUrl = process.env.BUDDY_REMOTE_GRANT_BASE_URL?.trim() || 'https://chat.huacemedia.com'
+    const result = await this.serverApi.authorizeWithBuddyGrant(this.currentIdentity(), aigcAccessToken, grantBaseUrl)
+    this.serverConnection?.resume()
+    this.logger.info('Host authorized with Buddy grant')
+    return result
+  }
+
   async authorizeHostWithCode(code: string): Promise<DeviceAuthorization> {
     if (this.serverApi === undefined) {
       throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure serverUrl before entering a Host registration code.', false)

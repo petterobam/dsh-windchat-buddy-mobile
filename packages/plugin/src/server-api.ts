@@ -47,7 +47,7 @@ export type OAuthQrPollResult =
   | { status: 'complete'; authorization: DeviceAuthorization }
 
 export interface DeviceAuthorization {
-  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing'
+  method: 'account' | 'host_registration_code' | 'owned_device' | 'device_pairing' | 'buddy_grant'
   account?: string
   expiresAt?: number
   isAdmin?: boolean
@@ -102,6 +102,7 @@ export class HostServerApi {
     private readonly fetchImplementation: FetchImplementation = fetch,
     private readonly role: 'host' | 'client' = 'host',
     httpServerAllowlist: readonly string[] = [],
+    private readonly buddyGrantBaseUrl?: string,
   ) {
     this.baseUrl = normalizeServerUrl(serverUrl, httpServerAllowlist)
   }
@@ -429,6 +430,60 @@ export class HostServerApi {
       authorizationMethod: 'host_registration_code',
     })
     return { method: 'host_registration_code' }
+  }
+
+  async authorizeWithBuddyGrant(
+    identity: HostIdentity,
+    aigcAccessToken: string,
+    grantBaseUrl = this.buddyGrantBaseUrl,
+  ): Promise<DeviceAuthorization> {
+    if (this.role !== 'host') {
+      throw new ServerApiError('METHOD_NOT_ALLOWED', 'Buddy grants can only authorize a Host device.', false)
+    }
+    const token = aigcAccessToken.trim()
+    if (token === '') throw new ServerApiError('AUTH_REQUIRED', 'Sign in to 有风 Buddy first.', false)
+    const base = grantBaseUrl?.replace(/\/$/, '')
+    if (!base) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Buddy Remote grant endpoint is not configured.', false)
+    this.bindIdentity(identity)
+    const descriptor = this.deviceDescriptor(identity)
+    const grantResponse = requireRecord(await this.publicRequest<unknown>(
+      '/api/buddy/remote/v1/grants',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          intent: 'register_host',
+          deviceId: descriptor.deviceId,
+          role: descriptor.role,
+          identityKey: descriptor.identityKey,
+          platform: descriptor.platform,
+          clientVersion: descriptor.clientVersion,
+          ...(descriptor.harnessVersion === undefined ? {} : { harnessVersion: descriptor.harnessVersion }),
+        }),
+      },
+      undefined,
+      base,
+    ), 'Buddy Remote grant')
+    const grant = grantResponse.grant
+    const remoteUrl = grantResponse.remoteUrl
+    if (typeof grant !== 'string' || grant.length < 20 || typeof remoteUrl !== 'string') {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Buddy grant response is invalid.', false)
+    }
+    if (normalizeServerUrl(remoteUrl) !== this.baseUrl) {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Buddy grant targets another Remote Server.', false)
+    }
+    const epoch = this.credentialsEpoch
+    const generation = await this.store.authorizationGeneration()
+    const tokens = await this.publicRequest<TokenPair>('/api/v1/devices/register', {
+      method: 'POST',
+      headers: { 'X-Buddy-Grant': `Bearer ${grant}` },
+      body: JSON.stringify({ v: 1, device: descriptor }),
+    })
+    await this.saveTokens(identity, epoch, generation, validateTokens(tokens), {
+      authorizationMethod: 'buddy_grant',
+      account: 'buddy',
+    })
+    return { method: 'buddy_grant', account: 'buddy' }
   }
 
   async authorizeOwnedRole(
