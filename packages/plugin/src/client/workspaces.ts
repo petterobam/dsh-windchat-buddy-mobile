@@ -425,6 +425,40 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
       }
     }, [open, loginMethod, qrSession, savingServer, serverDirty])
 
+    const authorizeWithBuddyAccount = async (): Promise<void> => {
+      if (busy) return
+      let accessToken: string | null = null
+      try {
+        accessToken = window.localStorage.getItem('access_token')
+      } catch {
+        accessToken = null
+      }
+      if (accessToken === null || accessToken.trim() === '') {
+        setError(t('buddyAccountMissing'))
+        return
+      }
+      setBusy(true)
+      setError(undefined)
+      try {
+        await props.control('host.buddy-grant.submit', { accessToken })
+        const [statusResult, devicesResult] = await Promise.allSettled([
+          props.control<RemoteStatus>('status'),
+          props.control<RemoteDevice[]>('devices'),
+        ])
+        if (statusResult.status === 'fulfilled') setStatus(statusResult.value)
+        if (devicesResult.status === 'fulfilled') {
+          setDevices(devicesResult.value)
+          setDiscoveryUnavailable(false)
+        }
+        setNeedsAuthorization(false)
+        setNotice(t('buddyAccountSuccess'))
+      } catch (reason) {
+        setError(messageOf(reason, t) || t('buddyAccountError'))
+      } finally {
+        setBusy(false)
+      }
+    }
+
     const selectLoginMethod = (method: LoginMethod | 'device_pairing'): void => {
       loginMethodManuallySelected.current = true
       if (method === loginMethod) return
@@ -1486,22 +1520,37 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
               React.createElement('div', { className: 'dshRemoteLoginTabs', role: 'tablist' },
                 React.createElement('button', {
                   type: 'button', role: 'tab', id: 'dsh-remote-pairing-tab',
-                  'aria-selected': true, 'aria-controls': 'dsh-remote-pairing-panel',
-                  className: 'isActive', disabled: busy || savingServer,
-                }, t('pairingLoginTab'))),
+                  'aria-selected': loginMethod === 'device_pairing', 'aria-controls': 'dsh-remote-pairing-panel',
+                  className: loginMethod === 'device_pairing' ? 'isActive' : '', disabled: busy || savingServer,
+                  onClick: () => selectLoginMethod('device_pairing'),
+                }, t('pairingLoginTab')),
+                status?.hostAuthorizationAvailable ? React.createElement('button', {
+                  type: 'button', role: 'tab', id: 'dsh-remote-buddy-tab',
+                  'aria-selected': loginMethod === 'buddy', 'aria-controls': 'dsh-remote-buddy-panel',
+                  className: loginMethod === 'buddy' ? 'isActive' : '', disabled: busy || savingServer,
+                  onClick: () => selectLoginMethod('buddy'),
+                }, t('buddyAccountTab')) : null),
               React.createElement('div', { className: 'dshRemoteLoginContent' },
-                providersLoading ? React.createElement('p', { role: 'status' }, t('loadingLoginProviders'))
-                  : providersFailed ? React.createElement('p', { role: 'status' },
-                    t('pairingUnsupported'), ' ', React.createElement('button', {
+                loginMethod === 'buddy'
+                  ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-buddy-panel', 'aria-labelledby': 'dsh-remote-buddy-tab', className: 'dshRemotePanelPairing' },
+                    React.createElement('strong', null, t('buddyAccountTitle')),
+                    React.createElement('p', null, t('buddyAccountHint')),
+                    React.createElement('button', {
                       type: 'button', disabled: busy || savingServer || serverDirty,
-                      onClick: () => setProviderReload(value => value + 1),
-                    }, t('retryLoginProviders')))
-                    : pairingAvailable && status?.hostAuthorizationAvailable
-                      ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-pairing-panel', 'aria-labelledby': 'dsh-remote-pairing-tab', className: 'dshRemotePanelPairing' },
-                        React.createElement(HostPairingPanel, { key: status.serverUrl ?? '', control: props.control,
-                          serverUrl: status.serverUrl ?? '', disabled: busy || savingServer || serverDirty, t,
-                          onComplete: () => refreshRemote() }))
-                      : React.createElement('p', { role: 'status' }, t('pairingUnsupported'))),
+                      onClick: () => void authorizeWithBuddyAccount(),
+                    }, t('buddyAccountSignIn')))
+                  : providersLoading ? React.createElement('p', { role: 'status' }, t('loadingLoginProviders'))
+                    : providersFailed ? React.createElement('p', { role: 'status' },
+                      t('pairingUnsupported'), ' ', React.createElement('button', {
+                        type: 'button', disabled: busy || savingServer || serverDirty,
+                        onClick: () => setProviderReload(value => value + 1),
+                      }, t('retryLoginProviders')))
+                      : pairingAvailable && status?.hostAuthorizationAvailable
+                        ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-pairing-panel', 'aria-labelledby': 'dsh-remote-pairing-tab', className: 'dshRemotePanelPairing' },
+                          React.createElement(HostPairingPanel, { key: status.serverUrl ?? '', control: props.control,
+                            serverUrl: status.serverUrl ?? '', disabled: busy || savingServer || serverDirty, t,
+                            onComplete: () => refreshRemote() }))
+                        : React.createElement('p', { role: 'status' }, t('pairingUnsupported'))),
               React.createElement('div', { className: 'dshRemoteServiceAddress' },
                 React.createElement('span', null, t('currentServiceAddress')),
                 editingServer
