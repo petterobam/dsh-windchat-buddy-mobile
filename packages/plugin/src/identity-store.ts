@@ -687,9 +687,9 @@ export async function assertOwnedRemoteStorage(
         : record.deviceId
       const credentials = await new ServerCredentialStore(directory).load(raw.serverUrl, expectedDeviceId)
       if (credentials === undefined) throw rejected('IDENTITY_INVALID')
-      const origin = new URL(credentials.serverUrl)
-      if (!['http:', 'https:'].includes(origin.protocol)) throw rejected('IDENTITY_INVALID')
-      if (scope !== undefined && createHash('sha256').update(origin.origin).digest('hex').slice(0, 24) !== scope) {
+      const credentialUrl = new URL(credentials.serverUrl)
+      if (!['http:', 'https:'].includes(credentialUrl.protocol)) throw rejected('IDENTITY_INVALID')
+      if (scope !== undefined && serverStorageScope(credentials.serverUrl) !== scope) {
         throw rejected('STORAGE_CONFLICT')
       }
     }
@@ -701,9 +701,9 @@ export async function assertOwnedRemoteStorage(
       await assertPrivateMode(join(directory, 'host-pairing.json'))
       const pairing = savedPairingSchema.parse(JSON.parse(await readFile(join(directory, 'host-pairing.json'), 'utf8')))
       if (pairing.deviceId !== record.deviceId || pairing.session.host.deviceId !== record.deviceId || pairing.session.host.identityKey !== record.publicKey || pairing.session.host.role !== 'host') throw rejected('IDENTITY_INVALID')
-      const origin = new URL(pairing.serverUrl)
-      if (!['http:', 'https:'].includes(origin.protocol) || origin.origin !== pairing.serverUrl) throw rejected('IDENTITY_INVALID')
-      if (scope !== undefined && createHash('sha256').update(origin.origin).digest('hex').slice(0, 24) !== scope) {
+      const pairingUrl = new URL(pairing.serverUrl)
+      if (!['http:', 'https:'].includes(pairingUrl.protocol)) throw rejected('IDENTITY_INVALID')
+      if (scope !== undefined && serverStorageScope(pairing.serverUrl) !== scope) {
         throw rejected('STORAGE_CONFLICT')
       }
     }
@@ -979,9 +979,13 @@ function isRefreshQueueArtifact(name: string): boolean {
 }
 
 export function serverStorageDirectory(root: string, serverUrl: string, role: RemoteDeviceRole): string {
-  const origin = new URL(serverUrl).origin
-  const scope = createHash('sha256').update(origin).digest('hex').slice(0, 24)
+  const scope = serverStorageScope(serverUrl)
   return join(root, 'servers', scope, role)
+}
+
+function serverStorageScope(serverUrl: string): string {
+  const normalized = new URL(serverUrl)
+  return createHash('sha256').update(`${normalized.origin}${normalized.pathname.replace(/\/+$/, '')}`).digest('hex').slice(0, 24)
 }
 
 export function fingerprint(publicKey: string): string {

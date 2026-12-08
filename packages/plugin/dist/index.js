@@ -73820,7 +73820,7 @@ var credentialSchema = external_exports.object({
   schemaVersion: external_exports.literal(1),
   serverUrl: external_exports.string().url(),
   deviceId: external_exports.string().min(1),
-  authorizationMethod: external_exports.enum(["account", "host_registration_code", "owned_device", "device_pairing"]),
+  authorizationMethod: external_exports.enum(["account", "host_registration_code", "owned_device", "device_pairing", "buddy_grant"]),
   accountKind: external_exports.enum(["standard", "device_only"]).optional(),
   pairingRestricted: external_exports.boolean().optional(),
   inboundOnly: external_exports.boolean().optional(),
@@ -75047,7 +75047,7 @@ defineMethod("transform", [
 ], ({ inner }, isInner) => inner.toString(isInner));
 
 // packages/plugin/src/config.ts
-var DEFAULT_REMOTE_SERVER_URL = "https://dsh.r2049.cn";
+var DEFAULT_REMOTE_SERVER_URL = "https://chat.huacemedia.com/remote";
 var DEFAULT_DETACHED_APPROVAL_GRACE_SEC = 300;
 var MAX_DETACHED_APPROVAL_GRACE_SEC = 600;
 function clampDetachedApprovalGraceSec(value) {
@@ -75222,10 +75222,11 @@ function normalizeServerUrl(value, httpServerAllowlist = []) {
   if (url2.search !== "" || url2.hash !== "") {
     throw new TypeError("serverUrl must not contain query parameters or fragments");
   }
-  if (url2.pathname !== "" && url2.pathname !== "/") {
-    throw new TypeError("serverUrl must be an origin without a path");
+  const path = url2.pathname.replace(/\/+$/, "");
+  if (path !== "" && !/^\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*$/.test(path)) {
+    throw new TypeError("serverUrl must use only simple path segments");
   }
-  return url2.origin;
+  return `${url2.origin}${path}`;
 }
 function parseHttpServerAllowlistEnv(value) {
   if (value === void 0) return void 0;
@@ -75311,15 +75312,16 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.1.13";
+var PLUGIN_VERSION = "0.2.0";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
 var HostServerApi = class {
-  constructor(serverUrl, store, fetchImplementation = fetch, role2 = "host", httpServerAllowlist = []) {
+  constructor(serverUrl, store, fetchImplementation = fetch, role2 = "host", httpServerAllowlist = [], buddyGrantBaseUrl) {
     this.store = store;
     this.fetchImplementation = fetchImplementation;
     this.role = role2;
+    this.buddyGrantBaseUrl = buddyGrantBaseUrl;
     this.baseUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
   }
   baseUrl;
@@ -75616,6 +75618,55 @@ var HostServerApi = class {
       authorizationMethod: "host_registration_code"
     });
     return { method: "host_registration_code" };
+  }
+  async authorizeWithBuddyGrant(identity3, aigcAccessToken, grantBaseUrl = this.buddyGrantBaseUrl) {
+    if (this.role !== "host") {
+      throw new ServerApiError("METHOD_NOT_ALLOWED", "Buddy grants can only authorize a Host device.", false);
+    }
+    const token = aigcAccessToken.trim();
+    if (token === "") throw new ServerApiError("AUTH_REQUIRED", "Sign in to \u6709\u98CE Buddy first.", false);
+    const base = grantBaseUrl?.replace(/\/$/, "");
+    if (!base) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Buddy Remote grant endpoint is not configured.", false);
+    this.bindIdentity(identity3);
+    const descriptor = this.deviceDescriptor(identity3);
+    const grantResponse = requireRecord(await this.publicRequest(
+      "/api/buddy/remote/v1/grants",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          intent: "register_host",
+          deviceId: descriptor.deviceId,
+          role: descriptor.role,
+          identityKey: descriptor.identityKey,
+          platform: descriptor.platform,
+          clientVersion: descriptor.clientVersion,
+          ...descriptor.harnessVersion === void 0 ? {} : { harnessVersion: descriptor.harnessVersion }
+        })
+      },
+      void 0,
+      base
+    ), "Buddy Remote grant");
+    const grant = grantResponse.grant;
+    const remoteUrl = grantResponse.remoteUrl;
+    if (typeof grant !== "string" || grant.length < 20 || typeof remoteUrl !== "string") {
+      throw new ServerApiError("INVALID_MESSAGE", "The Buddy grant response is invalid.", false);
+    }
+    if (normalizeServerUrl(remoteUrl) !== this.baseUrl) {
+      throw new ServerApiError("INVALID_MESSAGE", "The Buddy grant targets another Remote Server.", false);
+    }
+    const epoch = this.credentialsEpoch;
+    const generation = await this.store.authorizationGeneration();
+    const tokens = await this.publicRequest("/api/v1/devices/register", {
+      method: "POST",
+      headers: { "X-Buddy-Grant": `Bearer ${grant}` },
+      body: JSON.stringify({ v: 1, device: descriptor })
+    });
+    await this.saveTokens(identity3, epoch, generation, validateTokens(tokens), {
+      authorizationMethod: "buddy_grant",
+      account: "buddy"
+    });
+    return { method: "buddy_grant", account: "buddy" };
   }
   async authorizeOwnedRole(identity3, authorizingAccessToken, account, source) {
     this.bindIdentity(identity3);
@@ -86962,6 +87013,16 @@ var ClientControl = class {
       if (endpoint === "codex.stream.open") return ok(await this.context.openCodexStream(payload, signal));
       if (endpoint === "codex.stream.next") return ok(await this.context.nextCodexFrames(payload, signal));
       if (endpoint === "codex.stream.close") return ok(await this.context.closeCodexStream(payload));
+      if (endpoint === "host.buddy-grant.submit") {
+        if (this.context.host === void 0 || this.context.host.authorizeHostWithBuddyGrant === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This plugin is not running as a Host.");
+        }
+        const value = record3(payload);
+        if (typeof value.accessToken !== "string" || value.accessToken.trim() === "") {
+          throw new ClientModeError("INVALID_MESSAGE", "A \u6709\u98CE Buddy access token is required.");
+        }
+        return ok(await this.context.host.authorizeHostWithBuddyGrant(value.accessToken));
+      }
       if (endpoint === "host.account.login") {
         if (this.context.host === void 0) throw new ClientModeError("METHOD_NOT_ALLOWED", "This plugin is not running as a Host.");
         const value = record3(payload);
@@ -95341,9 +95402,9 @@ async function assertOwnedRemoteStorage(root2, options = {}) {
       const expectedDeviceId = role2 === "client" && typeof raw.deviceId === "string" && external_exports.string().uuid().safeParse(raw.deviceId).success ? raw.deviceId : record13.deviceId;
       const credentials = await new ServerCredentialStore(directory).load(raw.serverUrl, expectedDeviceId);
       if (credentials === void 0) throw rejected("IDENTITY_INVALID");
-      const origin = new URL(credentials.serverUrl);
-      if (!["http:", "https:"].includes(origin.protocol)) throw rejected("IDENTITY_INVALID");
-      if (scope3 !== void 0 && createHash5("sha256").update(origin.origin).digest("hex").slice(0, 24) !== scope3) {
+      const credentialUrl = new URL(credentials.serverUrl);
+      if (!["http:", "https:"].includes(credentialUrl.protocol)) throw rejected("IDENTITY_INVALID");
+      if (scope3 !== void 0 && serverStorageScope(credentials.serverUrl) !== scope3) {
         throw rejected("STORAGE_CONFLICT");
       }
     }
@@ -95355,9 +95416,9 @@ async function assertOwnedRemoteStorage(root2, options = {}) {
       await assertPrivateMode(join6(directory, "host-pairing.json"));
       const pairing = savedPairingSchema.parse(JSON.parse(await readFile4(join6(directory, "host-pairing.json"), "utf8")));
       if (pairing.deviceId !== record13.deviceId || pairing.session.host.deviceId !== record13.deviceId || pairing.session.host.identityKey !== record13.publicKey || pairing.session.host.role !== "host") throw rejected("IDENTITY_INVALID");
-      const origin = new URL(pairing.serverUrl);
-      if (!["http:", "https:"].includes(origin.protocol) || origin.origin !== pairing.serverUrl) throw rejected("IDENTITY_INVALID");
-      if (scope3 !== void 0 && createHash5("sha256").update(origin.origin).digest("hex").slice(0, 24) !== scope3) {
+      const pairingUrl = new URL(pairing.serverUrl);
+      if (!["http:", "https:"].includes(pairingUrl.protocol)) throw rejected("IDENTITY_INVALID");
+      if (scope3 !== void 0 && serverStorageScope(pairing.serverUrl) !== scope3) {
         throw rejected("STORAGE_CONFLICT");
       }
     }
@@ -95575,9 +95636,12 @@ function isRefreshQueueArtifact(name2) {
   return /^server-credentials\.json\.refresh-lock\.holder-\d+-[0-9a-f-]{36}$/.test(name2) || isRefreshQueueTemp(name2);
 }
 function serverStorageDirectory(root2, serverUrl, role2) {
-  const origin = new URL(serverUrl).origin;
-  const scope3 = createHash5("sha256").update(origin).digest("hex").slice(0, 24);
+  const scope3 = serverStorageScope(serverUrl);
   return join6(root2, "servers", scope3, role2);
+}
+function serverStorageScope(serverUrl) {
+  const normalized = new URL(serverUrl);
+  return createHash5("sha256").update(`${normalized.origin}${normalized.pathname.replace(/\/+$/, "")}`).digest("hex").slice(0, 24);
 }
 function fingerprint2(publicKey) {
   const compact = createHash5("sha256").update(fromBase64Url(publicKey)).digest("hex").slice(0, 12).toUpperCase();
@@ -110832,6 +110896,23 @@ var PluginControlRuntime = class {
         const base = this.client !== void 0 ? await this.client.handleControl(endpoint, payload, signal) : ok3(this.hostOnlyStatus());
         return withUpdate(base, this.updates?.snapshot());
       }
+      if (endpoint === "host.buddy-grant.submit") {
+        if (this.client !== void 0) {
+          const result = await this.client.handleControl(endpoint, payload, signal);
+          if (result.ok) await this.persistHostControlEnabled(true, { onlyIfChanged: true });
+          return result;
+        }
+        if (this.host === void 0 || this.host.authorizeHostWithBuddyGrant === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This plugin is not running as a Host.");
+        }
+        const value = record10(payload);
+        if (typeof value.accessToken !== "string" || value.accessToken.trim() === "") {
+          throw new ClientModeError("INVALID_MESSAGE", "A \u6709\u98CE Buddy access token is required.");
+        }
+        const authorization = await this.host.authorizeHostWithBuddyGrant(value.accessToken);
+        await this.persistHostControlEnabled(true, { onlyIfChanged: true });
+        return ok3(authorization);
+      }
       if (endpoint === "host.account.login") {
         if (this.client !== void 0) {
           const result = await this.client.handleControl(endpoint, payload, signal);
@@ -120461,6 +120542,16 @@ var HostPluginRuntime = class {
     const result = await this.serverApi.authorizeWithAccount(this.currentIdentity(), email3, password, (reset) => this.recoverHostIdentity(reset), verification);
     this.serverConnection?.resume();
     this.logger.info("Host account authorized");
+    return result;
+  }
+  async authorizeHostWithBuddyGrant(aigcAccessToken) {
+    if (this.serverApi === void 0) {
+      throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure serverUrl before signing in.", false);
+    }
+    const grantBaseUrl = process.env.BUDDY_REMOTE_GRANT_BASE_URL?.trim() || "https://chat.huacemedia.com";
+    const result = await this.serverApi.authorizeWithBuddyGrant(this.currentIdentity(), aigcAccessToken, grantBaseUrl);
+    this.serverConnection?.resume();
+    this.logger.info("Host authorized with Buddy grant");
     return result;
   }
   async authorizeHostWithCode(code) {

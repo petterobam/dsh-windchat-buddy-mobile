@@ -3,7 +3,7 @@ import type { Volatile, VolatileSnapshot } from '@deepseek-ai/cordis'
 import s from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 
-export const DEFAULT_REMOTE_SERVER_URL = 'https://dsh.r2049.cn'
+export const DEFAULT_REMOTE_SERVER_URL = 'https://chat.huacemedia.com/remote'
 export const DEFAULT_DETACHED_APPROVAL_GRACE_SEC = 300
 export const MAX_DETACHED_APPROVAL_GRACE_SEC = 600
 
@@ -322,10 +322,11 @@ export function normalizeServerUrl(value: string, httpServerAllowlist: readonly 
   if (url.search !== '' || url.hash !== '') {
     throw new TypeError('serverUrl must not contain query parameters or fragments')
   }
-  if (url.pathname !== '' && url.pathname !== '/') {
-    throw new TypeError('serverUrl must be an origin without a path')
+  const path = url.pathname.replace(/\/+$/, '')
+  if (path !== '' && !/^\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*$/.test(path)) {
+    throw new TypeError('serverUrl must use only simple path segments')
   }
-  return url.origin
+  return `${url.origin}${path}`
 }
 
 interface ParsedIpAddress {

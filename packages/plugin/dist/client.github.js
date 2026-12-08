@@ -1809,6 +1809,13 @@ Minimum version required to store current data is: ` + bestVersion + `.
     pairingUnsupported: "This Server does not support device pairing.",
     pairingError: `Could not finish pairing. Check the connection.
 If a code was sent, recover the original submission without changing it.`,
+    buddyAccountTab: "\u6709\u98CE Buddy account",
+    buddyAccountTitle: "Authorize with the current \u6709\u98CE Buddy account",
+    buddyAccountHint: "Sign in to \u6709\u98CE Buddy Desktop first, then authorize this computer with one click.",
+    buddyAccountSignIn: "Authorize this computer",
+    buddyAccountMissing: "No \u6709\u98CE Buddy Desktop login was found. Sign in there first.",
+    buddyAccountSuccess: "This computer is authorized.",
+    buddyAccountError: "Authorization failed. Try again shortly.",
     remoteTools: "Inject Remote Tools",
     remoteToolsHint: "Expose remote_* tools in sessions. On by default; turn it off when you do not need them. Changes apply after restarting the Host.",
     remoteToolsSaved: "Remote Tools setting saved.",
@@ -2225,6 +2232,13 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u5F53\u524D\u670D\u52A1\u5668\u4E0D\u652F\u6301\u8BBE\u5907\u626B\u7801\u914D\u5BF9\u3002",
     pairingError: `\u6682\u65F6\u65E0\u6CD5\u5B8C\u6210\u914D\u5BF9\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u3002
 \u82E5\u5DF2\u63D0\u4EA4\u9A8C\u8BC1\u7801\uFF0C\u8BF7\u6062\u590D\u539F\u63D0\u4EA4\uFF0C\u4E0D\u8981\u66F4\u6362\u9A8C\u8BC1\u7801\u3002`,
+    buddyAccountTab: "\u6709\u98CE\u8D26\u53F7",
+    buddyAccountTitle: "\u4F7F\u7528\u5F53\u524D\u6709\u98CE Buddy \u8D26\u53F7",
+    buddyAccountHint: "\u8BF7\u5148\u5728\u684C\u9762\u7AEF\u767B\u5F55\u6709\u98CE Buddy\uFF0C\u518D\u4E00\u952E\u6388\u6743\u8FD9\u53F0\u7535\u8111\u3002",
+    buddyAccountSignIn: "\u6388\u6743\u8FD9\u53F0\u7535\u8111",
+    buddyAccountMissing: "\u672A\u68C0\u6D4B\u5230\u6709\u98CE Buddy \u767B\u5F55\u6001\uFF0C\u8BF7\u5148\u5728\u684C\u9762\u7AEF\u767B\u5F55\u3002",
+    buddyAccountSuccess: "\u8FD9\u53F0\u7535\u8111\u5DF2\u5B8C\u6210\u6388\u6743\u3002",
+    buddyAccountError: "\u6388\u6743\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
     remoteTools: "\u6CE8\u5165 Remote Tools",
     remoteToolsHint: "\u5728\u4F1A\u8BDD\u4E2D\u6CE8\u5165 remote_* \u5DE5\u5177\u3002\u9ED8\u8BA4\u5F00\u542F\uFF1B\u4E0D\u9700\u8981\u65F6\u53EF\u5173\u95ED\uFF0C\u91CD\u542F Host \u540E\u751F\u6548\u3002",
     remoteToolsSaved: "Remote Tools \u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u3002",
@@ -2641,6 +2655,13 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u042D\u0442\u043E\u0442 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432.",
     pairingError: `\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435.
 \u0415\u0441\u043B\u0438 \u043A\u043E\u0434 \u0443\u0436\u0435 \u0431\u044B\u043B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D, \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u043D\u0435 \u043C\u0435\u043D\u044F\u044F \u0435\u0433\u043E.`,
+    buddyAccountTab: "\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
+    buddyAccountTitle: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u0442\u044C \u0447\u0435\u0440\u0435\u0437 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
+    buddyAccountHint: "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 \u6709\u98CE Buddy Desktop, \u0437\u0430\u0442\u0435\u043C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0439\u0442\u0435 \u044D\u0442\u043E\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u043E\u0434\u043D\u0438\u043C \u043D\u0430\u0436\u0430\u0442\u0438\u0435\u043C.",
+    buddyAccountSignIn: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440",
+    buddyAccountMissing: "\u0412\u0445\u043E\u0434 \u0432 \u6709\u98CE Buddy Desktop \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0442\u0430\u043C.",
+    buddyAccountSuccess: "\u042D\u0442\u043E\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u043D.",
+    buddyAccountError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u0442\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443 \u043F\u043E\u0437\u0436\u0435.",
     remoteTools: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u044C Remote Tools",
     remoteToolsHint: "\u0414\u0435\u043B\u0430\u0435\u0442 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B remote_* \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u043C\u0438 \u0432 \u0441\u0435\u0441\u0441\u0438\u044F\u0445. \u0412\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E; \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0435, \u0435\u0441\u043B\u0438 \u043E\u043D\u0438 \u043D\u0435 \u043D\u0443\u0436\u043D\u044B. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0445\u043E\u0441\u0442\u0430.",
     remoteToolsSaved: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 Remote Tools \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430.",
@@ -3057,6 +3078,13 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u0426\u0435\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457\u0432.",
     pairingError: `\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F. \u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F.
 \u042F\u043A\u0449\u043E \u043A\u043E\u0434 \u0443\u0436\u0435 \u043D\u0430\u0434\u0456\u0441\u043B\u0430\u043D\u043E, \u0432\u0456\u0434\u043D\u043E\u0432\u0456\u0442\u044C \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0435 \u043D\u0430\u0434\u0441\u0438\u043B\u0430\u043D\u043D\u044F, \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0447\u0438 \u0439\u043E\u0433\u043E.`,
+    buddyAccountTab: "\u0410\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
+    buddyAccountTitle: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0432\u0430\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \u043F\u043E\u0442\u043E\u0447\u043D\u0438\u0439 \u0430\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
+    buddyAccountHint: "\u0421\u043F\u043E\u0447\u0430\u0442\u043A\u0443 \u0443\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u0443 \u6709\u98CE Buddy Desktop, \u043F\u043E\u0442\u0456\u043C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0439\u0442\u0435 \u0446\u0435\u0439 \u043A\u043E\u043C\u043F\u2019\u044E\u0442\u0435\u0440 \u043E\u0434\u043D\u0438\u043C \u043D\u0430\u0442\u0438\u0441\u043A\u0430\u043D\u043D\u044F\u043C.",
+    buddyAccountSignIn: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0432\u0430\u0442\u0438 \u043A\u043E\u043C\u043F\u2019\u044E\u0442\u0435\u0440",
+    buddyAccountMissing: "\u0412\u0445\u0456\u0434 \u0443 \u6709\u98CE Buddy Desktop \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E. \u0421\u043F\u043E\u0447\u0430\u0442\u043A\u0443 \u0443\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u0442\u0430\u043C.",
+    buddyAccountSuccess: "\u0426\u0435\u0439 \u043A\u043E\u043C\u043F\u2019\u044E\u0442\u0435\u0440 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u043D\u043E.",
+    buddyAccountError: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0432\u0430\u0442\u0438. \u041F\u043E\u0432\u0442\u043E\u0440\u0456\u0442\u044C \u0441\u043F\u0440\u043E\u0431\u0443 \u043F\u0456\u0437\u043D\u0456\u0448\u0435.",
     remoteTools: "\u0412\u043F\u0440\u043E\u0432\u0430\u0434\u0436\u0443\u0432\u0430\u0442\u0438 Remote Tools",
     remoteToolsHint: "\u041D\u0430\u0434\u0430\u0432\u0430\u0442\u0438 \u0456\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0438 remote_* \u0443 \u0441\u0435\u0441\u0456\u044F\u0445. \u0422\u0438\u043F\u043E\u0432\u043E \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E; \u0432\u0438\u043C\u043A\u043D\u0456\u0442\u044C, \u044F\u043A\u0449\u043E \u0432\u043E\u043D\u0438 \u043D\u0435 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0456. \u0417\u043C\u0456\u043D\u0438 \u043D\u0430\u0431\u0443\u0434\u0443\u0442\u044C \u0447\u0438\u043D\u043D\u043E\u0441\u0442\u0456 \u043F\u0456\u0441\u043B\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0443 \u0445\u043E\u0441\u0442\u0430.",
     remoteToolsSaved: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F Remote Tools \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u043E.",
@@ -4266,7 +4294,7 @@ If a code was sent, recover the original submission without changing it.`,
       let applyAssociations = (view) => {
         setAssociations(view.associations ?? (view.association === void 0 ? {} : { host: view.association }));
       }, applyView = (view, updateAssociations = !0) => {
-        setError((current) => current instanceof ControlRouteUnavailableError ? void 0 : current), setSettingsView(view), serverDraftEdited.current || setServerUrl(view.config.serverUrl ?? "https://dsh.r2049.cn"), setTerminalEnabled(view.config.terminal?.enabled ?? !0), setDebugLogging(view.config.logLevel === "debug"), setRemoteToolsEnabled(view.config.remoteTools?.enabled ?? !0), setSidebarEntry(view.config.sidebar?.entry ?? "standard"), props.sidebarEntry?.publish(view.config.sidebar?.entry ?? "standard"), setAcpBackends((view.config.acp?.backends ?? []).map((item) => ({ id: item.id, enabled: item.enabled !== !1 }))), setAcpAvailability(view.acpAvailability ?? {}), setAcpDiagnostics(view.acpDiagnostics ?? {}), updateAssociations && applyAssociations(view), setWritable(view.writable), setLoaded(!0);
+        setError((current) => current instanceof ControlRouteUnavailableError ? void 0 : current), setSettingsView(view), serverDraftEdited.current || setServerUrl(view.config.serverUrl ?? "https://chat.huacemedia.com/remote"), setTerminalEnabled(view.config.terminal?.enabled ?? !0), setDebugLogging(view.config.logLevel === "debug"), setRemoteToolsEnabled(view.config.remoteTools?.enabled ?? !0), setSidebarEntry(view.config.sidebar?.entry ?? "standard"), props.sidebarEntry?.publish(view.config.sidebar?.entry ?? "standard"), setAcpBackends((view.config.acp?.backends ?? []).map((item) => ({ id: item.id, enabled: item.enabled !== !1 }))), setAcpAvailability(view.acpAvailability ?? {}), setAcpDiagnostics(view.acpDiagnostics ?? {}), updateAssociations && applyAssociations(view), setWritable(view.writable), setLoaded(!0);
       };
       React.useEffect(() => {
         if (!(failure instanceof ControlRouteUnavailableError)) return;
@@ -4399,7 +4427,7 @@ If a code was sent, recover the original submission without changing it.`,
           try {
             let result = await props.control("settings.configure", {
               role: "client",
-              serverUrl: serverUrl.trim() || "https://dsh.r2049.cn",
+              serverUrl: serverUrl.trim() || "https://chat.huacemedia.com/remote",
               email: loginEmail.trim(),
               password: loginPassword,
               verification: verification.verification
@@ -5107,14 +5135,14 @@ If a code was sent, recover the original submission without changing it.`,
               type: "button",
               disabled: busy || savingServer || !writable,
               onClick: () => {
-                serverDraftEdited.current = !0, setServerUrl("https://dsh.r2049.cn"), saveLoginServer("https://dsh.r2049.cn");
+                serverDraftEdited.current = !0, setServerUrl("https://chat.huacemedia.com/remote"), saveLoginServer("https://chat.huacemedia.com/remote");
               }
             }, t("restoreDefaultServiceAddress")),
             React.createElement("button", {
               type: "button",
               disabled: busy || savingServer || !writable,
               onClick: () => {
-                serverDraftEdited.current = !1, setServerUrl(savedServerUrl ?? "https://dsh.r2049.cn"), setEditingServer(!1);
+                serverDraftEdited.current = !1, setServerUrl(savedServerUrl ?? "https://chat.huacemedia.com/remote"), setEditingServer(!1);
               }
             }, t("cancelServiceAddressEdit"))
           ) : React.createElement(
@@ -5678,7 +5706,7 @@ If a code was sent, recover the original submission without changing it.`,
   }
 
   // packages/plugin/src/client/workspaces.ts
-  var hostedServerUrl = "https://dsh.r2049.cn";
+  var hostedServerUrl = "https://chat.huacemedia.com/remote";
   function createRemoteWorkspaceAction(React, portal) {
     let ServerNotice = createServerNotice(React), HostPairingPanel = createHostPairingPanel(React), RemoteProgressView = createRemoteProgressView(React);
     function useFooterLane(wide) {
@@ -5818,7 +5846,32 @@ If a code was sent, recover the original submission without changing it.`,
           active = !1, timer !== void 0 && page.clearInterval(timer);
         };
       }, [open, loginMethod, qrSession, savingServer, serverDirty]);
-      let selectLoginMethod = (method) => {
+      let authorizeWithBuddyAccount = async () => {
+        if (busy) return;
+        let accessToken = null;
+        try {
+          accessToken = page.localStorage.getItem("access_token");
+        } catch {
+          accessToken = null;
+        }
+        if (accessToken === null || accessToken.trim() === "") {
+          setError(t("buddyAccountMissing"));
+          return;
+        }
+        setBusy(!0), setError(void 0);
+        try {
+          await props.control("host.buddy-grant.submit", { accessToken });
+          let [statusResult, devicesResult] = await Promise.allSettled([
+            props.control("status"),
+            props.control("devices")
+          ]);
+          statusResult.status === "fulfilled" && setStatus(statusResult.value), devicesResult.status === "fulfilled" && (setDevices(devicesResult.value), setDiscoveryUnavailable(!1)), setNeedsAuthorization(!1), setNotice(t("buddyAccountSuccess"));
+        } catch (reason) {
+          setError(messageOf(reason, t) || t("buddyAccountError"));
+        } finally {
+          setBusy(!1);
+        }
+      }, selectLoginMethod = (method) => {
         loginMethodManuallySelected.current = !0, method !== loginMethod && (qrFlowRun.current += 1, setLoginMethod(method), setQrSession(void 0), setQrImage(void 0), setQrExpired(!1), setQrFailed(!1), setError(void 0));
       }, orderedQrProviders = [...oauthProviders].sort((a, b) => +(b.id === props.preferredQrProvider) - +(a.id === props.preferredQrProvider)), selectedProvider = oauthProviders.find((item) => `oauth:${item.id}` === loginMethod), scanLabel = t("scanWithProvider", { provider: selectedProvider?.displayName ?? "" }), passwordVisible = !savingServer && !serverDirty && loginMethod === "password" && (loginMethodManuallySelected.current || !providersLoading && oauthProviders.length === 0), qrLoginTab = (provider) => React.createElement("button", {
         key: provider.id,
@@ -6357,16 +6410,37 @@ If a code was sent, recover the original submission without changing it.`,
                     type: "button",
                     role: "tab",
                     id: "dsh-remote-pairing-tab",
-                    "aria-selected": !0,
+                    "aria-selected": loginMethod === "device_pairing",
                     "aria-controls": "dsh-remote-pairing-panel",
-                    className: "isActive",
-                    disabled: busy || savingServer
-                  }, t("pairingLoginTab"))
+                    className: loginMethod === "device_pairing" ? "isActive" : "",
+                    disabled: busy || savingServer,
+                    onClick: () => selectLoginMethod("device_pairing")
+                  }, t("pairingLoginTab")),
+                  status?.hostAuthorizationAvailable ? React.createElement("button", {
+                    type: "button",
+                    role: "tab",
+                    id: "dsh-remote-buddy-tab",
+                    "aria-selected": loginMethod === "buddy",
+                    "aria-controls": "dsh-remote-buddy-panel",
+                    className: loginMethod === "buddy" ? "isActive" : "",
+                    disabled: busy || savingServer,
+                    onClick: () => selectLoginMethod("buddy")
+                  }, t("buddyAccountTab")) : null
                 ),
                 React.createElement(
                   "div",
                   { className: "dshRemoteLoginContent" },
-                  providersLoading ? React.createElement("p", { role: "status" }, t("loadingLoginProviders")) : providersFailed ? React.createElement(
+                  loginMethod === "buddy" ? React.createElement(
+                    "div",
+                    { role: "tabpanel", id: "dsh-remote-buddy-panel", "aria-labelledby": "dsh-remote-buddy-tab", className: "dshRemotePanelPairing" },
+                    React.createElement("strong", null, t("buddyAccountTitle")),
+                    React.createElement("p", null, t("buddyAccountHint")),
+                    React.createElement("button", {
+                      type: "button",
+                      disabled: busy || savingServer || serverDirty,
+                      onClick: () => void authorizeWithBuddyAccount()
+                    }, t("buddyAccountSignIn"))
+                  ) : providersLoading ? React.createElement("p", { role: "status" }, t("loadingLoginProviders")) : providersFailed ? React.createElement(
                     "p",
                     { role: "status" },
                     t("pairingUnsupported"),
