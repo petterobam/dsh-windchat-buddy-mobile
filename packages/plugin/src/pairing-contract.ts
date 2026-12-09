@@ -6,7 +6,8 @@ export const pairingDeviceSchema = z.object({
     clientVersion: z.string().nullable().optional(), harnessVersion: z.string().nullable().optional(),
 }).strict();
 export const pairingCreatedSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(), expiresAt: z.number().int().positive(),
-    serverPublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), scanSecret: z.string().regex(/^[A-Za-z0-9_-]{43}$/), host: pairingDeviceSchema }).strict();
+    serverPublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), scanSecret: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    serverUrl: z.string().url().optional(), host: pairingDeviceSchema }).strict();
 export const pairingCredentialsSchema = z.object({ account: z.string().min(1).max(254), accountKind: z.enum(['standard', 'device_only']),
     device: pairingDeviceSchema, inboundOnly: z.boolean(), pairingRestricted: z.boolean(), tokens: deviceTokenPairSchema }).strict();
 export const pairingStatusSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(),

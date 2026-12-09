@@ -38,7 +38,7 @@ export class HostPairing {
     private readonly serverUrl: string;
     private readonly lifetime = new AbortController();
     private queue: Promise<unknown> = Promise.resolve();
-    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, httpServerAllowlist: readonly string[] = []) {
+    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = []) {
         this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
         this.store = new ServerCredentialStore(directory);
         this.path = join(directory, 'host-pairing.json');
@@ -60,6 +60,8 @@ export class HostPairing {
             const discovery = await this.request('/api/v1/auth/oauth/providers', undefined, undefined, 'GET') as { capabilities?: { devicePairingQr?: unknown } };
             const compactQr = discovery.capabilities?.devicePairingQr === 'fragment-ticket-v1';
             const session = pairingCreatedSchema.parse(await this.request(root, JSON.stringify({ v: 1, device: this.descriptor })));
+            if (session.serverUrl !== undefined && normalizeServerUrl(session.serverUrl, this.httpServerAllowlist) !== this.serverUrl)
+                throw new ServerApiError('PAIRING_SERVER_MISMATCH', 'The pairing session belongs to another Server.', false);
             this.assertHost(session.host);
             if (session.expiresAt <= Date.now() || session.expiresAt > Date.now() + 240000)
                 throw new ServerApiError('INVALID_MESSAGE', 'Invalid pairing expiry.', false);

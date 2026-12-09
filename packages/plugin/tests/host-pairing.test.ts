@@ -10,12 +10,14 @@ import { ServerCredentialStore } from '../src/server-credentials.js';
 import vectors from '../../../fixtures/pairing/v1/proof.json' with { type: 'json' };
 const directories: string[] = [];
 afterEach(async () => { await Promise.all(directories.splice(0).map(path => rm(path, { recursive: true, force: true }))); });
-async function setup(compactQr = false) {
+async function setup(compactQr = false, responseServerUrl?: string) {
     const directory = await mkdtemp(join(tmpdir(), 'remote-pairing-'));
     directories.push(directory);
     const identity = await new IdentityStore({ directory }).loadOrCreate('Host');
     const host = { deviceId: identity.deviceId, name: identity.name, role: 'host' as const, platform: 'desktop', identityKey: identity.publicKey };
-    const session = { v: 1, sessionId: '019a0000-0000-7000-8000-000000000001', expiresAt: Date.now() + 180000, serverPublicKey: generateKeyPair().publicKey, scanSecret: generateKeyPair().publicKey, host };
+    const session: { v: 1; sessionId: string; expiresAt: number; serverPublicKey: string; scanSecret: string; serverUrl?: string; host: typeof host } =
+        { v: 1, sessionId: '019a0000-0000-7000-8000-000000000001', expiresAt: Date.now() + 180000, serverPublicKey: generateKeyPair().publicKey, scanSecret: generateKeyPair().publicKey, host };
+    if (responseServerUrl !== undefined) session.serverUrl = responseServerUrl;
     let state = 'claimed';
     let lose = false;
     const submissions: string[] = [];
@@ -178,6 +180,22 @@ it('uses a short fragment ticket only when advertised and retains it across rest
     expect(view.qrPayload).not.toContain(f.session.sessionId);
     await assertOwnedRemoteStorage(f.directory);
     expect(JSON.parse(await readFile(join(f.directory, 'host-pairing.json'), 'utf8')).qrFormat).toBe('fragment-ticket-v1');
+    pairing.close();
+});
+
+it('accepts the current Server URL echoed by pairing session creation', async () => {
+    const f = await setup(false, 'http://127.0.0.1:8081');
+    const pairing = f.create();
+    const view = await pairing.start();
+    expect(view.state).toBe('created');
+    expect(JSON.parse(view.qrPayload!)).toMatchObject({ serverUrl: 'http://127.0.0.1:8081' });
+    pairing.close();
+});
+
+it('rejects a pairing session created for another Server URL', async () => {
+    const f = await setup(false, 'http://127.0.0.1:9999');
+    const pairing = f.create();
+    await expect(pairing.start()).rejects.toMatchObject({ code: 'PAIRING_SERVER_MISMATCH' });
     pairing.close();
 });
 it('preserves full JSON QR compatibility when compact discovery is absent', async () => {

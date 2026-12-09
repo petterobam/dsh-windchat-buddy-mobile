@@ -75312,7 +75312,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.0";
+var PLUGIN_VERSION = "0.2.1";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -94845,6 +94845,7 @@ var pairingCreatedSchema = external_exports.object({
   expiresAt: external_exports.number().int().positive(),
   serverPublicKey: external_exports.string().regex(/^[A-Za-z0-9_-]{43}$/),
   scanSecret: external_exports.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  serverUrl: external_exports.string().url().optional(),
   host: pairingDeviceSchema
 }).strict();
 var pairingCredentialsSchema = external_exports.object({
@@ -112771,6 +112772,7 @@ var HostPairing = class {
     this.descriptor = descriptor;
     this.adopt = adopt;
     this.fetcher = fetcher;
+    this.httpServerAllowlist = httpServerAllowlist;
     this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
     this.store = new ServerCredentialStore(directory);
     this.path = join17(directory, "host-pairing.json");
@@ -112807,6 +112809,8 @@ var HostPairing = class {
       const discovery = await this.request("/api/v1/auth/oauth/providers", void 0, void 0, "GET");
       const compactQr = discovery.capabilities?.devicePairingQr === "fragment-ticket-v1";
       const session2 = pairingCreatedSchema.parse(await this.request(root, JSON.stringify({ v: 1, device: this.descriptor })));
+      if (session2.serverUrl !== void 0 && normalizeServerUrl(session2.serverUrl, this.httpServerAllowlist) !== this.serverUrl)
+        throw new ServerApiError("PAIRING_SERVER_MISMATCH", "The pairing session belongs to another Server.", false);
       this.assertHost(session2.host);
       if (session2.expiresAt <= Date.now() || session2.expiresAt > Date.now() + 24e4)
         throw new ServerApiError("INVALID_MESSAGE", "Invalid pairing expiry.", false);
