@@ -8,6 +8,22 @@ import type { RpcRouter } from '../src/rpc-router.js'
 import type { AuthenticatedPeerChannel } from '../src/types.js'
 
 describe('ConnectionController', () => {
+  it('reports the authenticated identity when a connection closes', async () => {
+    const onConnectionClosed = vi.fn()
+    const controller = new ConnectionController(
+      { isTrusted: () => true } as unknown as IdentityStore,
+      () => ({ handle: vi.fn(), closePeerStreams: vi.fn(async () => undefined) } as unknown as RpcRouter),
+      undefined,
+      onConnectionClosed,
+    )
+    await controller.accept(fakeChannel('connection-close', 'client-close'))
+    expect(await controller.closeConnection('connection-close', 'CLIENT_CLOSED')).toBe(true)
+    expect(onConnectionClosed).toHaveBeenCalledWith({
+      connectionId: 'connection-close',
+      peerDeviceId: 'client-close',
+    })
+  })
+
   it('rejects an identity that is absent from local trust', async () => {
     const channel = fakeChannel()
     const controller = new ConnectionController(

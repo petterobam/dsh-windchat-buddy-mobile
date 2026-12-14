@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
-import { createRpcRequest, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY, type LoopbackRead, type LoopbackWsRead, type RemoteMessage, type RpcErrorPayload, type RpcResponsePayload } from '@dsh-remote/protocol'
+import { createRpcRequest, REMOTE_COLLABORATION_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY, type LoopbackRead, type LoopbackWsRead, type RemoteMessage, type RpcErrorPayload, type RpcResponsePayload } from '@dsh-remote/protocol'
 import { describe, expect, it, vi } from 'vitest'
 import { WebSocketServer } from 'ws'
 import type { ResolvedConfig } from '../src/config.js'
@@ -180,6 +180,7 @@ describe('HostPluginRuntime multi-Client routing', () => {
                       'workspace.upload.v1',
                       REMOTE_MULTI_CLIENT_CAPABILITY,
                       REMOTE_DEVICE_METADATA_CAPABILITY,
+                      REMOTE_COLLABORATION_CAPABILITY,
                       'codex.appserver.v1',
                       'codex.appserver.transfer.v1',
                       'codex.project.manage.v1',
@@ -190,7 +191,7 @@ describe('HostPluginRuntime multi-Client routing', () => {
                       'workspace.git.read.v1',
                       'attention.inbox.v1',
                     ]
-                  : ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, 'remote.history.compact.v1', 'remote.compaction.async.v1', 'workspace.upload.binary.v1', 'workspace.upload.lan.v1', 'workspace.git.read.v1', 'attention.inbox.v1'],
+                  : ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY, 'remote.history.compact.v1', 'remote.compaction.async.v1', 'workspace.upload.binary.v1', 'workspace.upload.lan.v1', 'workspace.git.read.v1', 'attention.inbox.v1'],
               )
               expect(result.workspaceTypes).toEqual(
                 scenario === 'ready'

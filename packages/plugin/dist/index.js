@@ -24,9 +24,9 @@ var __export = (target3, all) => {
 };
 var __copyProps = (to, from2, except, desc) => {
   if (from2 && typeof from2 === "object" || typeof from2 === "function") {
-    for (let key of __getOwnPropNames(from2))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
+    for (let key2 of __getOwnPropNames(from2))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from2[key2], enumerable: !(desc = __getOwnPropDesc(from2, key2)) || desc.enumerable });
   }
   return to;
 };
@@ -372,44 +372,44 @@ var require_permessage_deflate = __commonJS({
        */
       normalizeParams(configurations) {
         configurations.forEach((params) => {
-          Object.keys(params).forEach((key) => {
-            let value = params[key];
+          Object.keys(params).forEach((key2) => {
+            let value = params[key2];
             if (value.length > 1) {
-              throw new Error(`Parameter "${key}" must have only a single value`);
+              throw new Error(`Parameter "${key2}" must have only a single value`);
             }
             value = value[0];
-            if (key === "client_max_window_bits") {
+            if (key2 === "client_max_window_bits") {
               if (value !== true) {
                 const num = +value;
                 if (!Number.isInteger(num) || num < 8 || num > 15) {
                   throw new TypeError(
-                    `Invalid value for parameter "${key}": ${value}`
+                    `Invalid value for parameter "${key2}": ${value}`
                   );
                 }
                 value = num;
               } else if (!this._isServer) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key}": ${value}`
+                  `Invalid value for parameter "${key2}": ${value}`
                 );
               }
-            } else if (key === "server_max_window_bits") {
+            } else if (key2 === "server_max_window_bits") {
               const num = +value;
               if (!Number.isInteger(num) || num < 8 || num > 15) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key}": ${value}`
+                  `Invalid value for parameter "${key2}": ${value}`
                 );
               }
               value = num;
-            } else if (key === "client_no_context_takeover" || key === "server_no_context_takeover") {
+            } else if (key2 === "client_no_context_takeover" || key2 === "server_no_context_takeover") {
               if (value !== true) {
                 throw new TypeError(
-                  `Invalid value for parameter "${key}": ${value}`
+                  `Invalid value for parameter "${key2}": ${value}`
                 );
               }
             } else {
-              throw new Error(`Unknown parameter "${key}"`);
+              throw new Error(`Unknown parameter "${key2}"`);
             }
-            params[key] = value;
+            params[key2] = value;
           });
         });
         return configurations;
@@ -457,8 +457,8 @@ var require_permessage_deflate = __commonJS({
       _decompress(data2, fin, callback) {
         const endpoint = this._isServer ? "client" : "server";
         if (!this._inflate) {
-          const key = `${endpoint}_max_window_bits`;
-          const windowBits = typeof this.params[key] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key];
+          const key2 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key2] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key2];
           this._inflate = zlib.createInflateRaw({
             ...this._options.zlibInflateOptions,
             windowBits
@@ -508,8 +508,8 @@ var require_permessage_deflate = __commonJS({
       _compress(data2, fin, callback) {
         const endpoint = this._isServer ? "server" : "client";
         if (!this._deflate) {
-          const key = `${endpoint}_max_window_bits`;
-          const windowBits = typeof this.params[key] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key];
+          const key2 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key2] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key2];
           this._deflate = zlib.createDeflateRaw({
             ...this._options.zlibDeflateOptions,
             windowBits
@@ -2251,11 +2251,11 @@ var require_extension = __commonJS({
       return offers;
     }
     function format(extensions) {
-      return Object.keys(extensions).map((extension2) => {
-        let configurations = extensions[extension2];
+      return Object.keys(extensions).map((extension3) => {
+        let configurations = extensions[extension3];
         if (!Array.isArray(configurations)) configurations = [configurations];
         return configurations.map((params) => {
-          return [extension2].concat(
+          return [extension3].concat(
             Object.keys(params).map((k) => {
               let values = params[k];
               if (!Array.isArray(values)) values = [values];
@@ -2278,7 +2278,7 @@ var require_websocket = __commonJS({
     var http2 = __require("http");
     var net2 = __require("net");
     var tls3 = __require("tls");
-    var { randomBytes: randomBytes17, createHash: createHash9 } = __require("crypto");
+    var { randomBytes: randomBytes17, createHash: createHash10 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2816,7 +2816,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort2 = isSecure ? 443 : 80;
-      const key = randomBytes17(16).toString("base64");
+      const key2 = randomBytes17(16).toString("base64");
       const request2 = isSecure ? https2.request : http2.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -2827,7 +2827,7 @@ var require_websocket = __commonJS({
       opts.headers = {
         ...opts.headers,
         "Sec-WebSocket-Version": opts.protocolVersion,
-        "Sec-WebSocket-Key": key,
+        "Sec-WebSocket-Key": key2,
         Connection: "Upgrade",
         Upgrade: "websocket"
       };
@@ -2878,8 +2878,8 @@ var require_websocket = __commonJS({
           const headers = options && options.headers;
           options = { ...options, headers: {} };
           if (headers) {
-            for (const [key2, value] of Object.entries(headers)) {
-              options.headers[key2.toLowerCase()] = value;
+            for (const [key3, value] of Object.entries(headers)) {
+              options.headers[key3.toLowerCase()] = value;
             }
           }
         } else if (websocket.listenerCount("redirect") === 0) {
@@ -2946,7 +2946,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash9("sha1").update(key + GUID).digest("base64");
+        const digest = createHash10("sha1").update(key2 + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -3315,8 +3315,8 @@ var require_websocket_server = __commonJS({
     var EventEmitter3 = __require("events");
     var http2 = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash9 } = __require("crypto");
-    var extension2 = require_extension();
+    var { createHash: createHash10 } = __require("crypto");
+    var extension3 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
     var WebSocket4 = require_websocket();
@@ -3514,7 +3514,7 @@ var require_websocket_server = __commonJS({
        */
       handleUpgrade(req, socket, head, cb) {
         socket.on("error", socketOnError);
-        const key = req.headers["sec-websocket-key"];
+        const key2 = req.headers["sec-websocket-key"];
         const upgrade = req.headers.upgrade;
         const version2 = +req.headers["sec-websocket-version"];
         if (req.method !== "GET") {
@@ -3527,7 +3527,7 @@ var require_websocket_server = __commonJS({
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
           return;
         }
-        if (key === void 0 || !keyRegex.test(key)) {
+        if (key2 === void 0 || !keyRegex.test(key2)) {
           const message = "Missing or invalid Sec-WebSocket-Key header";
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
           return;
@@ -3563,7 +3563,7 @@ var require_websocket_server = __commonJS({
             maxPayload: this.options.maxPayload
           });
           try {
-            const offers = extension2.parse(secWebSocketExtensions);
+            const offers = extension3.parse(secWebSocketExtensions);
             if (offers[PerMessageDeflate2.extensionName]) {
               perMessageDeflate.accept(offers[PerMessageDeflate2.extensionName]);
               extensions[PerMessageDeflate2.extensionName] = perMessageDeflate;
@@ -3587,7 +3587,7 @@ var require_websocket_server = __commonJS({
               }
               this.completeUpgrade(
                 extensions,
-                key,
+                key2,
                 protocols,
                 req,
                 socket,
@@ -3599,7 +3599,7 @@ var require_websocket_server = __commonJS({
           }
           if (!this.options.verifyClient(info)) return abortHandshake(socket, 401);
         }
-        this.completeUpgrade(extensions, key, protocols, req, socket, head, cb);
+        this.completeUpgrade(extensions, key2, protocols, req, socket, head, cb);
       }
       /**
        * Upgrade the connection to WebSocket.
@@ -3614,7 +3614,7 @@ var require_websocket_server = __commonJS({
        * @throws {Error} If called more than once with the same socket
        * @private
        */
-      completeUpgrade(extensions, key, protocols, req, socket, head, cb) {
+      completeUpgrade(extensions, key2, protocols, req, socket, head, cb) {
         if (!socket.readable || !socket.writable) return socket.destroy();
         if (socket[kWebSocket]) {
           throw new Error(
@@ -3622,7 +3622,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash9("sha1").update(key + GUID).digest("base64");
+        const digest = createHash10("sha1").update(key2 + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -3639,7 +3639,7 @@ var require_websocket_server = __commonJS({
         }
         if (extensions[PerMessageDeflate2.extensionName]) {
           const params = extensions[PerMessageDeflate2.extensionName].params;
-          const value = extension2.format({
+          const value = extension3.format({
             [PerMessageDeflate2.extensionName]: [params]
           });
           headers.push(`Sec-WebSocket-Extensions: ${value}`);
@@ -5098,20 +5098,20 @@ var require_dns_packet = __commonJS({
     rdnskey.PROTOCOL_DNSSEC = 3;
     rdnskey.ZONE_KEY = 128;
     rdnskey.SECURE_ENTRYPOINT = 32768;
-    rdnskey.encode = function(key, buf, offset2) {
-      if (!buf) buf = Buffer12.alloc(rdnskey.encodingLength(key));
+    rdnskey.encode = function(key2, buf, offset2) {
+      if (!buf) buf = Buffer12.alloc(rdnskey.encodingLength(key2));
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      const keydata = key.key;
+      const keydata = key2.key;
       if (!Buffer12.isBuffer(keydata)) {
         throw new Error("Key must be a Buffer");
       }
       offset2 += 2;
-      buf.writeUInt16BE(key.flags, offset2);
+      buf.writeUInt16BE(key2.flags, offset2);
       offset2 += 2;
       buf.writeUInt8(rdnskey.PROTOCOL_DNSSEC, offset2);
       offset2 += 1;
-      buf.writeUInt8(key.algorithm, offset2);
+      buf.writeUInt8(key2.algorithm, offset2);
       offset2 += 1;
       keydata.copy(buf, offset2, 0, keydata.length);
       offset2 += keydata.length;
@@ -5123,25 +5123,25 @@ var require_dns_packet = __commonJS({
     rdnskey.decode = function(buf, offset2) {
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      var key = {};
+      var key2 = {};
       var length = buf.readUInt16BE(offset2);
       offset2 += 2;
-      key.flags = buf.readUInt16BE(offset2);
+      key2.flags = buf.readUInt16BE(offset2);
       offset2 += 2;
       if (buf.readUInt8(offset2) !== rdnskey.PROTOCOL_DNSSEC) {
         throw new Error("Protocol must be 3");
       }
       offset2 += 1;
-      key.algorithm = buf.readUInt8(offset2);
+      key2.algorithm = buf.readUInt8(offset2);
       offset2 += 1;
-      key.key = buf.slice(offset2, oldOffset + length + 2);
-      offset2 += key.key.length;
+      key2.key = buf.slice(offset2, oldOffset + length + 2);
+      offset2 += key2.key.length;
       rdnskey.decode.bytes = offset2 - oldOffset;
-      return key;
+      return key2;
     };
     rdnskey.decode.bytes = 0;
-    rdnskey.encodingLength = function(key) {
-      return 6 + Buffer12.byteLength(key.key);
+    rdnskey.encodingLength = function(key2) {
+      return 6 + Buffer12.byteLength(key2.key);
     };
     var rrrsig = exports.rrsig = {};
     rrrsig.encode = function(sig, buf, offset2) {
@@ -5305,14 +5305,14 @@ var require_dns_packet = __commonJS({
       return len;
     };
     var rnsec = exports.nsec = {};
-    rnsec.encode = function(record13, buf, offset2) {
-      if (!buf) buf = Buffer12.alloc(rnsec.encodingLength(record13));
+    rnsec.encode = function(record14, buf, offset2) {
+      if (!buf) buf = Buffer12.alloc(rnsec.encodingLength(record14));
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
       offset2 += 2;
-      name2.encode(record13.nextDomain, buf, offset2);
+      name2.encode(record14.nextDomain, buf, offset2);
       offset2 += name2.encode.bytes;
-      typebitmap.encode(record13.rrtypes, buf, offset2);
+      typebitmap.encode(record14.rrtypes, buf, offset2);
       offset2 += typebitmap.encode.bytes;
       rnsec.encode.bytes = offset2 - oldOffset;
       buf.writeUInt16BE(rnsec.encode.bytes - 2, oldOffset);
@@ -5322,39 +5322,39 @@ var require_dns_packet = __commonJS({
     rnsec.decode = function(buf, offset2) {
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      var record13 = {};
+      var record14 = {};
       var length = buf.readUInt16BE(offset2);
       offset2 += 2;
-      record13.nextDomain = name2.decode(buf, offset2);
+      record14.nextDomain = name2.decode(buf, offset2);
       offset2 += name2.decode.bytes;
-      record13.rrtypes = typebitmap.decode(buf, offset2, length - (offset2 - oldOffset));
+      record14.rrtypes = typebitmap.decode(buf, offset2, length - (offset2 - oldOffset));
       offset2 += typebitmap.decode.bytes;
       rnsec.decode.bytes = offset2 - oldOffset;
-      return record13;
+      return record14;
     };
     rnsec.decode.bytes = 0;
-    rnsec.encodingLength = function(record13) {
-      return 2 + name2.encodingLength(record13.nextDomain) + typebitmap.encodingLength(record13.rrtypes);
+    rnsec.encodingLength = function(record14) {
+      return 2 + name2.encodingLength(record14.nextDomain) + typebitmap.encodingLength(record14.rrtypes);
     };
     var rnsec3 = exports.nsec3 = {};
-    rnsec3.encode = function(record13, buf, offset2) {
-      if (!buf) buf = Buffer12.alloc(rnsec3.encodingLength(record13));
+    rnsec3.encode = function(record14, buf, offset2) {
+      if (!buf) buf = Buffer12.alloc(rnsec3.encodingLength(record14));
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      const salt = record13.salt;
+      const salt = record14.salt;
       if (!Buffer12.isBuffer(salt)) {
         throw new Error("salt must be a Buffer");
       }
-      const nextDomain = record13.nextDomain;
+      const nextDomain = record14.nextDomain;
       if (!Buffer12.isBuffer(nextDomain)) {
         throw new Error("nextDomain must be a Buffer");
       }
       offset2 += 2;
-      buf.writeUInt8(record13.algorithm, offset2);
+      buf.writeUInt8(record14.algorithm, offset2);
       offset2 += 1;
-      buf.writeUInt8(record13.flags, offset2);
+      buf.writeUInt8(record14.flags, offset2);
       offset2 += 1;
-      buf.writeUInt16BE(record13.iterations, offset2);
+      buf.writeUInt16BE(record14.iterations, offset2);
       offset2 += 2;
       buf.writeUInt8(salt.length, offset2);
       offset2 += 1;
@@ -5364,7 +5364,7 @@ var require_dns_packet = __commonJS({
       offset2 += 1;
       nextDomain.copy(buf, offset2, 0, nextDomain.length);
       offset2 += nextDomain.length;
-      typebitmap.encode(record13.rrtypes, buf, offset2);
+      typebitmap.encode(record14.rrtypes, buf, offset2);
       offset2 += typebitmap.encode.bytes;
       rnsec3.encode.bytes = offset2 - oldOffset;
       buf.writeUInt16BE(rnsec3.encode.bytes - 2, oldOffset);
@@ -5374,31 +5374,31 @@ var require_dns_packet = __commonJS({
     rnsec3.decode = function(buf, offset2) {
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      var record13 = {};
+      var record14 = {};
       var length = buf.readUInt16BE(offset2);
       offset2 += 2;
-      record13.algorithm = buf.readUInt8(offset2);
+      record14.algorithm = buf.readUInt8(offset2);
       offset2 += 1;
-      record13.flags = buf.readUInt8(offset2);
+      record14.flags = buf.readUInt8(offset2);
       offset2 += 1;
-      record13.iterations = buf.readUInt16BE(offset2);
+      record14.iterations = buf.readUInt16BE(offset2);
       offset2 += 2;
       const saltLength2 = buf.readUInt8(offset2);
       offset2 += 1;
-      record13.salt = buf.slice(offset2, offset2 + saltLength2);
+      record14.salt = buf.slice(offset2, offset2 + saltLength2);
       offset2 += saltLength2;
       const hashLength = buf.readUInt8(offset2);
       offset2 += 1;
-      record13.nextDomain = buf.slice(offset2, offset2 + hashLength);
+      record14.nextDomain = buf.slice(offset2, offset2 + hashLength);
       offset2 += hashLength;
-      record13.rrtypes = typebitmap.decode(buf, offset2, length - (offset2 - oldOffset));
+      record14.rrtypes = typebitmap.decode(buf, offset2, length - (offset2 - oldOffset));
       offset2 += typebitmap.decode.bytes;
       rnsec3.decode.bytes = offset2 - oldOffset;
-      return record13;
+      return record14;
     };
     rnsec3.decode.bytes = 0;
-    rnsec3.encodingLength = function(record13) {
-      return 8 + record13.salt.length + record13.nextDomain.length + typebitmap.encodingLength(record13.rrtypes);
+    rnsec3.encodingLength = function(record14) {
+      return 8 + record14.salt.length + record14.nextDomain.length + typebitmap.encodingLength(record14.rrtypes);
     };
     var rds = exports.ds = {};
     rds.encode = function(digest, buf, offset2) {
@@ -5453,17 +5453,17 @@ var require_dns_packet = __commonJS({
           return 32;
       }
     };
-    rsshfp.encode = function encode21(record13, buf, offset2) {
-      if (!buf) buf = Buffer12.alloc(rsshfp.encodingLength(record13));
+    rsshfp.encode = function encode21(record14, buf, offset2) {
+      if (!buf) buf = Buffer12.alloc(rsshfp.encodingLength(record14));
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
       offset2 += 2;
-      buf[offset2] = record13.algorithm;
+      buf[offset2] = record14.algorithm;
       offset2 += 1;
-      buf[offset2] = record13.hash;
+      buf[offset2] = record14.hash;
       offset2 += 1;
-      const fingerprintBuf = Buffer12.from(record13.fingerprint.toUpperCase(), "hex");
-      if (fingerprintBuf.length !== rsshfp.getFingerprintLengthForHashType(record13.hash)) {
+      const fingerprintBuf = Buffer12.from(record14.fingerprint.toUpperCase(), "hex");
+      if (fingerprintBuf.length !== rsshfp.getFingerprintLengthForHashType(record14.hash)) {
         throw new Error("Invalid fingerprint length");
       }
       fingerprintBuf.copy(buf, offset2);
@@ -5476,21 +5476,21 @@ var require_dns_packet = __commonJS({
     rsshfp.decode = function decode21(buf, offset2) {
       if (!offset2) offset2 = 0;
       const oldOffset = offset2;
-      const record13 = {};
+      const record14 = {};
       offset2 += 2;
-      record13.algorithm = buf[offset2];
+      record14.algorithm = buf[offset2];
       offset2 += 1;
-      record13.hash = buf[offset2];
+      record14.hash = buf[offset2];
       offset2 += 1;
-      const fingerprintLength = rsshfp.getFingerprintLengthForHashType(record13.hash);
-      record13.fingerprint = buf.slice(offset2, offset2 + fingerprintLength).toString("hex").toUpperCase();
+      const fingerprintLength = rsshfp.getFingerprintLengthForHashType(record14.hash);
+      record14.fingerprint = buf.slice(offset2, offset2 + fingerprintLength).toString("hex").toUpperCase();
       offset2 += fingerprintLength;
       rsshfp.decode.bytes = offset2 - oldOffset;
-      return record13;
+      return record14;
     };
     rsshfp.decode.bytes = 0;
-    rsshfp.encodingLength = function(record13) {
-      return 4 + Buffer12.from(record13.fingerprint, "hex").byteLength;
+    rsshfp.encodingLength = function(record14) {
+      return 4 + Buffer12.from(record14.fingerprint, "hex").byteLength;
     };
     var rnaptr = exports.naptr = {};
     rnaptr.encode = function(data2, buf, offset2) {
@@ -7725,36 +7725,36 @@ function buildH264StapA(nalus) {
   return Buffer.concat(parts);
 }
 function parseAvcDecoderConfigurationRecord(description) {
-  const record13 = ArrayBuffer.isView(description) ? Buffer.from(
+  const record14 = ArrayBuffer.isView(description) ? Buffer.from(
     description.buffer,
     description.byteOffset,
     description.byteLength
   ) : Buffer.from(description);
-  if (record13.length < 7) {
+  if (record14.length < 7) {
     throw new Error(
-      `invalid H.264 avcC: expected at least 7 bytes, got ${record13.length}`
+      `invalid H.264 avcC: expected at least 7 bytes, got ${record14.length}`
     );
   }
-  const naluLengthSize = (record13[4] & 3) + 1;
+  const naluLengthSize = (record14[4] & 3) + 1;
   let offset2 = 5;
   const readSets = (count) => {
     const sets = [];
     for (let i = 0; i < count; i++) {
-      if (offset2 + 2 > record13.length) {
+      if (offset2 + 2 > record14.length) {
         throw new Error("invalid H.264 avcC: truncated parameter set length");
       }
-      const length = record13.readUInt16BE(offset2);
+      const length = record14.readUInt16BE(offset2);
       offset2 += 2;
-      if (offset2 + length > record13.length) {
+      if (offset2 + length > record14.length) {
         throw new Error("invalid H.264 avcC: truncated parameter set");
       }
-      sets.push(record13.subarray(offset2, offset2 + length));
+      sets.push(record14.subarray(offset2, offset2 + length));
       offset2 += length;
     }
     return sets;
   };
-  const sps = readSets(record13[offset2++] & 31);
-  const pps = offset2 < record13.length ? readSets(record13[offset2++]) : [];
+  const sps = readSets(record14[offset2++] & 31);
+  const pps = offset2 < record14.length ? readSets(record14[offset2++]) : [];
   return { naluLengthSize, sps, pps, parameterSets: [...sps, ...pps] };
 }
 function packFragment(expectedSize, data2) {
@@ -7992,33 +7992,33 @@ function isRtcp(buf) {
   return buf.length >= 2 && buf[1] >= 192 && buf[1] <= 208;
 }
 function rtpHeaderExtensionsParser(extensions, extIdUriMap) {
-  return extensions.map((extension2) => {
-    const uri = extIdUriMap[extension2.id];
+  return extensions.map((extension3) => {
+    const uri = extIdUriMap[extension3.id];
     if (!uri) {
-      return { uri: "unknown", value: extension2.payload };
+      return { uri: "unknown", value: extension3.payload };
     }
     switch (uri) {
       case RTP_EXTENSION_URI.sdesMid:
       case RTP_EXTENSION_URI.sdesRTPStreamID:
       case RTP_EXTENSION_URI.repairedRtpStreamId:
-        return { uri, value: deserializeString(extension2.payload) };
+        return { uri, value: deserializeString(extension3.payload) };
       case RTP_EXTENSION_URI.transportWideCC:
-        return { uri, value: deserializeUint16BE(extension2.payload) };
+        return { uri, value: deserializeUint16BE(extension3.payload) };
       case RTP_EXTENSION_URI.absSendTime:
         return {
           uri,
-          value: deserializeAbsSendTime(extension2.payload)
+          value: deserializeAbsSendTime(extension3.payload)
         };
       case RTP_EXTENSION_URI.audioLevelIndication: {
         return {
           uri,
-          value: deserializeAudioLevelIndication(extension2.payload)
+          value: deserializeAudioLevelIndication(extension3.payload)
         };
       }
       case RTP_EXTENSION_URI.videoOrientation:
-        return { uri, value: deserializeVideoOrientation(extension2.payload) };
+        return { uri, value: deserializeVideoOrientation(extension3.payload) };
       default:
-        return { uri, value: extension2.payload };
+        return { uri, value: extension3.payload };
     }
   }).reduce((acc, cur) => {
     if (cur) acc[cur.uri] = cur.value;
@@ -8186,8 +8186,8 @@ function finalizeAuthenticatedDecryption(decipher, packetType) {
     );
   }
 }
-function aes128EcbEncrypt(key, plaintext) {
-  const cipher = createCipheriv4("aes-128-ecb", key, Buffer.alloc(0));
+function aes128EcbEncrypt(key2, plaintext) {
+  const cipher = createCipheriv4("aes-128-ecb", key2, Buffer.alloc(0));
   cipher.setAutoPadding(false);
   return Buffer.concat([cipher.update(plaintext), cipher.final()]);
 }
@@ -8283,8 +8283,8 @@ function candidateTypePreference(candidateType, transport = "udp") {
   return table[candidateType] ?? 0;
 }
 function candidateFoundation(candidateType, candidateTransport, baseAddress) {
-  const key = `${candidateType}|${candidateTransport}|${baseAddress}`;
-  return createHash22("md5").update(key, "ascii").digest("hex").slice(7);
+  const key2 = `${candidateType}|${candidateTransport}|${baseAddress}`;
+  return createHash22("md5").update(key2, "ascii").digest("hex").slice(7);
 }
 function candidatePriority(candidateType, options = 65535) {
   const candidateComponent = 1;
@@ -8579,13 +8579,13 @@ function messageFingerprint(data2) {
   );
   return (crc32(checkData) ^ FINGERPRINT_XOR) >>> 0;
 }
-function messageIntegrity(data2, key) {
+function messageIntegrity(data2, key2) {
   const checkData = setBodyLength(
     data2,
     data2.length - HEADER_LENGTH + INTEGRITY_LENGTH
   );
   return Buffer.from(
-    createHmac4("sha1", key).update(checkData).digest("hex"),
+    createHmac4("sha1", key2).update(checkData).digest("hex"),
     "hex"
   );
 }
@@ -9169,21 +9169,21 @@ function generateCodecStatsId(transportId, payloadType, scopeId) {
 function getStatsTimestamp() {
   return performance.timeOrigin + performance.now();
 }
-function getReferencedStatsIds(stat13) {
+function getReferencedStatsIds(stat14) {
   const references = [];
-  for (const [key, value] of Object.entries(
-    stat13
+  for (const [key2, value] of Object.entries(
+    stat14
   )) {
-    if (key === "id") {
+    if (key2 === "id") {
       continue;
     }
-    if (key.endsWith("Id")) {
+    if (key2.endsWith("Id")) {
       if (typeof value === "string") {
         references.push(value);
       }
       continue;
     }
-    if (key.endsWith("Ids") && Array.isArray(value)) {
+    if (key2.endsWith("Ids") && Array.isArray(value)) {
       for (const entry of value) {
         if (typeof entry === "string") {
           references.push(entry);
@@ -9195,8 +9195,8 @@ function getReferencedStatsIds(stat13) {
 }
 function buildStatsReport(stats, rootIds) {
   const index = /* @__PURE__ */ new Map();
-  for (const stat13 of stats) {
-    index.set(stat13.id, stat13);
+  for (const stat14 of stats) {
+    index.set(stat14.id, stat14);
   }
   if (!rootIds) {
     return new RTCStatsReport([...index.values()]);
@@ -9208,15 +9208,15 @@ function buildStatsReport(stats, rootIds) {
     if (!id7 || includedIds.has(id7)) {
       continue;
     }
-    const stat13 = index.get(id7);
-    if (!stat13) {
+    const stat14 = index.get(id7);
+    if (!stat14) {
       continue;
     }
     includedIds.add(id7);
-    queue.push(...getReferencedStatsIds(stat13));
+    queue.push(...getReferencedStatsIds(stat14));
   }
   return new RTCStatsReport(
-    [...includedIds].map((id7) => index.get(id7)).filter((stat13) => !!stat13)
+    [...includedIds].map((id7) => index.get(id7)).filter((stat14) => !!stat14)
   );
 }
 function getApplicationStopRevision(transceiver) {
@@ -9241,7 +9241,7 @@ function stableCodecValue(value) {
   }
   if (value != void 0 && typeof value === "object") {
     const entries = Object.entries(value).filter(([, item]) => item !== void 0).sort(([left], [right]) => left.localeCompare(right));
-    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableCodecValue(item)}`).join(",")}}`;
+    return `{${entries.map(([key2, item]) => `${JSON.stringify(key2)}:${stableCodecValue(item)}`).join(",")}}`;
   }
   return JSON.stringify(value) ?? "undefined";
 }
@@ -9625,7 +9625,7 @@ function codecParametersFromString(str) {
   return parameters;
 }
 function codecParametersToString(parameters, joint = "=") {
-  const params = Object.entries(parameters).filter(([key, value]) => key.length > 0 && value !== void 0).map(([key, value]) => `${key}${joint}${value}`);
+  const params = Object.entries(parameters).filter(([key2, value]) => key2.length > 0 && value !== void 0).map(([key2, value]) => `${key2}${joint}${value}`);
   if (params.length > 0) {
     return params.join(";");
   }
@@ -9767,10 +9767,10 @@ function assertCodecsSupported(options) {
   return effective;
 }
 function clearTable(table) {
-  for (const key of Object.keys(table)) delete table[Number(key)];
+  for (const key2 of Object.keys(table)) delete table[Number(key2)];
 }
 function replaceTable(table, source) {
-  for (const key of Object.keys(table)) delete table[key];
+  for (const key2 of Object.keys(table)) delete table[key2];
   Object.assign(table, source);
 }
 function sameCodec(a, b) {
@@ -10459,9 +10459,9 @@ var init_lib = __esm({
         context.node = obj;
       }
       context.current = obj;
-      for (const key of Object.keys(schema)) {
-        const type = schema[key];
-        const value = obj[key];
+      for (const key2 of Object.keys(schema)) {
+        const type = schema[key2];
+        const value = obj[key2];
         if (isType(type)) {
           type.encode(value, writer, context);
         } else {
@@ -10483,12 +10483,12 @@ var init_lib = __esm({
         context.node = node2;
       }
       context.current = node2;
-      for (const key of Object.keys(schema)) {
-        const type = schema[key];
+      for (const key2 of Object.keys(schema)) {
+        const type = schema[key2];
         if (isType(type)) {
-          node2[key] = type.decode(reader, context);
+          node2[key2] = type.decode(reader, context);
         } else {
-          node2[key] = decodeSchema(reader, type, context);
+          node2[key2] = decodeSchema(reader, type, context);
           context.current = node2;
         }
       }
@@ -11457,12 +11457,12 @@ var init_lib = __esm({
       set: 49
     };
     dumpBuffer2 = (data2) => "0x" + data2.toString("hex").replace(/(.)(.)/g, "$1$2 ").split(" ").filter((s) => s != void 0 && s.length > 0).join(",0x");
-    getObjectSummary = (obj) => Object.entries({ ...obj }).reduce((acc, [key, value]) => {
+    getObjectSummary = (obj) => Object.entries({ ...obj }).reduce((acc, [key2, value]) => {
       if (typeof value === "number" || typeof value === "string") {
-        acc[key] = value;
+        acc[key2] = value;
       }
       if (Buffer.isBuffer(value)) {
-        acc[key] = dumpBuffer2(value);
+        acc[key2] = dumpBuffer2(value);
       }
       return acc;
     }, {});
@@ -12717,11 +12717,11 @@ var init_lib = __esm({
                   if (extId === 15) {
                     break;
                   }
-                  const extension2 = {
+                  const extension3 = {
                     id: extId,
                     payload: rawPacket.subarray(currOffset, currOffset + len)
                   };
-                  h.extensions = [...h.extensions, extension2];
+                  h.extensions = [...h.extensions, extension3];
                   currOffset += len;
                 }
               }
@@ -12739,25 +12739,25 @@ var init_lib = __esm({
                   currOffset++;
                   const len = rawPacket[currOffset];
                   currOffset++;
-                  const extension2 = {
+                  const extension3 = {
                     id: extId,
                     payload: rawPacket.subarray(currOffset, currOffset + len)
                   };
-                  h.extensions = [...h.extensions, extension2];
+                  h.extensions = [...h.extensions, extension3];
                   currOffset += len;
                 }
               }
               break;
             default:
               {
-                const extension2 = {
+                const extension3 = {
                   id: 0,
                   payload: rawPacket.subarray(
                     currOffset,
                     currOffset + extensionLength
                   )
                 };
-                h.extensions = [...h.extensions, extension2];
+                h.extensions = [...h.extensions, extension3];
                 currOffset += h.extensions[0].payload.length;
               }
               break;
@@ -12776,13 +12776,13 @@ var init_lib = __esm({
           let extSize = 4;
           switch (extensionProfile) {
             case ExtensionProfiles.OneByte:
-              for (const extension2 of extensions) {
-                extSize += 1 + extension2.payload.length;
+              for (const extension3 of extensions) {
+                extSize += 1 + extension3.payload.length;
               }
               break;
             case ExtensionProfiles.TwoByte:
-              for (const extension2 of extensions) {
-                extSize += 2 + extension2.payload.length;
+              for (const extension3 of extensions) {
+                extSize += 2 + extension3.payload.length;
               }
               break;
             default:
@@ -12823,21 +12823,21 @@ var init_lib = __esm({
           const startExtensionsPos = offset2;
           switch (this.extensionProfile) {
             case ExtensionProfiles.OneByte:
-              for (const extension2 of this.extensions) {
+              for (const extension3 of this.extensions) {
                 buf.writeUInt8(
-                  extension2.id << 4 | extension2.payload.length - 1,
+                  extension3.id << 4 | extension3.payload.length - 1,
                   offset2++
                 );
-                extension2.payload.copy(buf, offset2);
-                offset2 += extension2.payload.length;
+                extension3.payload.copy(buf, offset2);
+                offset2 += extension3.payload.length;
               }
               break;
             case ExtensionProfiles.TwoByte:
-              for (const extension2 of this.extensions) {
-                buf.writeUInt8(extension2.id, offset2++);
-                buf.writeUInt8(extension2.payload.length, offset2++);
-                extension2.payload.copy(buf, offset2);
-                offset2 += extension2.payload.length;
+              for (const extension3 of this.extensions) {
+                buf.writeUInt8(extension3.id, offset2++);
+                buf.writeUInt8(extension3.payload.length, offset2++);
+                extension3.payload.copy(buf, offset2);
+                offset2 += extension3.payload.length;
               }
               break;
             default: {
@@ -13177,8 +13177,8 @@ var init_lib = __esm({
       15: "OBU_PADDING"
     };
     OBU_TYPE_IDS = Object.entries(OBU_TYPES).reduce(
-      (acc, [key, value]) => {
-        acc[value] = Number(key);
+      (acc, [key2, value]) => {
+        acc[value] = Number(key2);
         return acc;
       },
       {}
@@ -17062,11 +17062,11 @@ var init_lib = __esm({
       cipher.cipherSuite = message.cipherSuite;
       log10(dtls.sessionId, "selected cipherSuite", cipher.cipherSuite);
       if (message.extensions) {
-        message.extensions.forEach((extension2) => {
-          switch (extension2.type) {
+        message.extensions.forEach((extension3) => {
+          switch (extension3.type) {
             case UseSRTP.type:
               {
-                const useSrtp = UseSRTP.fromData(extension2.data);
+                const useSrtp = UseSRTP.fromData(extension3.data);
                 const profile2 = SrtpContext.findMatchingSRTPProfile(
                   useSrtp.profiles,
                   dtls.options.srtpProfiles || []
@@ -17852,11 +17852,11 @@ var init_lib = __esm({
       dtls.flight = 2;
       dtls.recordSequenceNumber = 0;
       dtls.sequenceNumber = 0;
-      clientHello.extensions.forEach((extension2) => {
-        switch (extension2.type) {
+      clientHello.extensions.forEach((extension3) => {
+        switch (extension3.type) {
           case EllipticCurves.type:
             {
-              const curves = EllipticCurves.fromData(extension2.data).data;
+              const curves = EllipticCurves.fromData(extension3.data).data;
               log15(dtls.sessionId, "curves", curves);
               const curve = curves.filter(
                 (curve2) => NamedCurveAlgorithmList.includes(curve2)
@@ -17869,7 +17869,7 @@ var init_lib = __esm({
             {
               if (!cipher.signatureHashAlgorithm)
                 throw new Error("need to set certificate");
-              const signatureHash = Signature.fromData(extension2.data).data;
+              const signatureHash = Signature.fromData(extension3.data).data;
               log15(dtls.sessionId, "hash,signature", signatureHash);
               const signature = signatureHash.find(
                 (v) => v.signature === cipher.signatureHashAlgorithm?.signature
@@ -17886,7 +17886,7 @@ var init_lib = __esm({
             {
               if (!dtls.options?.srtpProfiles) return;
               if (dtls.options.srtpProfiles.length === 0) return;
-              const useSrtp = UseSRTP.fromData(extension2.data);
+              const useSrtp = UseSRTP.fromData(extension3.data);
               log15(dtls.sessionId, "srtp profiles", useSrtp.profiles);
               const profile2 = SrtpContext.findMatchingSRTPProfile(
                 useSrtp.profiles,
@@ -17906,12 +17906,12 @@ var init_lib = __esm({
             break;
           case RenegotiationIndication.type:
             {
-              log15(dtls.sessionId, "RenegotiationIndication", extension2.data);
+              log15(dtls.sessionId, "RenegotiationIndication", extension3.data);
             }
             break;
           case 43:
             {
-              const data2 = extension2.data.subarray(1);
+              const data2 = extension3.data.subarray(1);
               const versions = [...data2].map((v) => v.toString(10));
               log15("dtls supported version", versions);
             }
@@ -18644,17 +18644,17 @@ var init_lib = __esm({
       getAttributes() {
         return this.attributes;
       }
-      setAttribute(key, value) {
-        const existing = this.attributes.find((attribute) => attribute[0] === key);
+      setAttribute(key2, value) {
+        const existing = this.attributes.find((attribute) => attribute[0] === key2);
         if (existing) {
           existing[1] = value;
         } else {
-          this.attributes.push([key, value]);
+          this.attributes.push([key2, value]);
         }
         return this;
       }
-      getAttributeValue(key) {
-        const attribute = this.attributes.find((candidate) => candidate[0] === key);
+      getAttributeValue(key2) {
+        const attribute = this.attributes.find((candidate) => candidate[0] === key2);
         return attribute?.[1];
       }
       get attributesKeys() {
@@ -18728,17 +18728,17 @@ var init_lib = __esm({
         header.writeUInt32BE(COOKIE, 4);
         return Buffer.concat([header, this.transactionId, body]);
       }
-      addMessageIntegrity(key) {
-        this.setAttribute("MESSAGE-INTEGRITY", this.messageIntegrity(key));
+      addMessageIntegrity(key2) {
+        this.setAttribute("MESSAGE-INTEGRITY", this.messageIntegrity(key2));
         return this;
       }
-      messageIntegrity(key) {
+      messageIntegrity(key2) {
         const checkData = setBodyLength(
           this.bytes,
           this.bytes.length - HEADER_LENGTH + INTEGRITY_LENGTH
         );
         return Buffer.from(
-          createHmac4("sha1", key).update(checkData).digest("hex"),
+          createHmac4("sha1", key2).update(checkData).digest("hex"),
           "hex"
         );
       }
@@ -19193,11 +19193,11 @@ var init_lib = __esm({
         if (!remoteAddr) {
           return false;
         }
-        const key = socketKey(remoteAddr);
-        if (this.sockets.get(key) !== entry) {
+        const key2 = socketKey(remoteAddr);
+        if (this.sockets.get(key2) !== entry) {
           return false;
         }
-        this.sockets.delete(key);
+        this.sockets.delete(key2);
         return true;
       }
       /** Registered socket for `addr`, discarding it if it is already closed. */
@@ -19333,12 +19333,12 @@ var init_lib = __esm({
         }
       }
       async pruneForSelection(remoteAddr) {
-        for (const [key, entry] of this.sockets.entries()) {
-          if (remoteAddr && key === socketKey(remoteAddr)) {
+        for (const [key2, entry] of this.sockets.entries()) {
+          if (remoteAddr && key2 === socketKey(remoteAddr)) {
             continue;
           }
           entry.socket.destroy();
-          this.sockets.delete(key);
+          this.sockets.delete(key2);
         }
       }
       get activeSocketCount() {
@@ -19364,12 +19364,12 @@ var init_lib = __esm({
         this.localIp = localIp;
       }
       async getSocket(addr) {
-        const key = socketKey(addr);
+        const key2 = socketKey(addr);
         const existing = this.getOpenSocket(addr);
         if (existing) {
           return existing;
         }
-        const pending = this.pendingSockets.get(key);
+        const pending = this.pendingSockets.get(key2);
         if (pending) {
           return await pending;
         }
@@ -19391,11 +19391,11 @@ var init_lib = __esm({
           socket.once("error", onError);
           socket.once("connect", onConnect);
         });
-        this.pendingSockets.set(key, connecting);
+        this.pendingSockets.set(key2, connecting);
         try {
           return await connecting;
         } finally {
-          this.pendingSockets.delete(key);
+          this.pendingSockets.delete(key2);
         }
       }
     };
@@ -19948,34 +19948,34 @@ var init_lib = __esm({
        * Peer failures are isolated: a rejection for peer A does not poison peer B.
        */
       async getPermission(addr) {
-        const key = permissionKey(addr);
-        if (this.permissionByAddr[key]) {
+        const key2 = permissionKey(addr);
+        if (this.permissionByAddr[key2]) {
           return;
         }
-        const existing = this.creatingPermissionByAddr.get(key);
+        const existing = this.creatingPermissionByAddr.get(key2);
         if (existing) {
           return existing;
         }
         const operation = this.permissionQueue.then(async () => {
-          if (this.permissionByAddr[key]) {
+          if (this.permissionByAddr[key2]) {
             return;
           }
           await this.createPermission(addr);
-          this.permissionByAddr[key] = true;
+          this.permissionByAddr[key2] = true;
         });
         this.permissionQueue = operation.then(
           () => void 0,
           () => void 0
         );
-        this.creatingPermissionByAddr.set(key, operation);
+        this.creatingPermissionByAddr.set(key2, operation);
         try {
           await operation;
         } catch (error62) {
           log23("createPermission error", error62);
           throw error62;
         } finally {
-          if (this.creatingPermissionByAddr.get(key) === operation) {
-            this.creatingPermissionByAddr.delete(key);
+          if (this.creatingPermissionByAddr.get(key2) === operation) {
+            this.creatingPermissionByAddr.delete(key2);
           }
         }
       }
@@ -19984,12 +19984,12 @@ var init_lib = __esm({
        * Peer failures are isolated; concurrent same-peer calls share one Promise.
        */
       async getChannel(addr) {
-        const key = channelKey(addr);
-        const existing = this.channelBindingByAddr.get(key);
+        const key2 = channelKey(addr);
+        const existing = this.channelBindingByAddr.get(key2);
         if (existing) {
           return existing;
         }
-        const cached2 = this.channelByAddr[key];
+        const cached2 = this.channelByAddr[key2];
         const now = int2(Date.now() / 1e3);
         if (cached2 && cached2.refreshAt > now) {
           return cached2;
@@ -20001,15 +20001,15 @@ var init_lib = __esm({
           () => void 0,
           () => void 0
         );
-        this.channelBindingByAddr.set(key, operation);
+        this.channelBindingByAddr.set(key2, operation);
         try {
           return await operation;
         } catch (error62) {
           log23("channelBind error", error62);
           throw error62;
         } finally {
-          if (this.channelBindingByAddr.get(key) === operation) {
-            this.channelBindingByAddr.delete(key);
+          if (this.channelBindingByAddr.get(key2) === operation) {
+            this.channelBindingByAddr.delete(key2);
           }
         }
       }
@@ -20020,9 +20020,9 @@ var init_lib = __esm({
        * reused.
        */
       async ensureChannel(addr) {
-        const key = channelKey(addr);
+        const key2 = channelKey(addr);
         const now = int2(Date.now() / 1e3);
-        let channel = this.channelByAddr[key];
+        let channel = this.channelByAddr[key2];
         if (channel && channel.refreshAt > now) {
           return channel;
         }
@@ -20033,7 +20033,7 @@ var init_lib = __esm({
             address: addr,
             refreshAt: 0
           };
-          this.channelByAddr[key] = channel;
+          this.channelByAddr[key2] = channel;
           this.addrByChannel[channel.number] = addr;
         }
         try {
@@ -20043,7 +20043,7 @@ var init_lib = __esm({
           return channel;
         } catch (error62) {
           if (isNew) {
-            delete this.channelByAddr[key];
+            delete this.channelByAddr[key2];
             delete this.addrByChannel[channel.number];
           }
           throw error62;
@@ -23105,7 +23105,7 @@ var init_lib = __esm({
                 log25(
                   "OutgoingSSNResetRequestParam failed",
                   Object.keys(reconfigResult).find(
-                    (key) => reconfigResult[key] === reset.result
+                    (key2) => reconfigResult[key2] === reset.result
                   )
                 );
               } else if (reset.responseSequence === this.reconfigRequest?.requestSequence) {
@@ -24112,8 +24112,8 @@ var init_lib = __esm({
     DTLS_SETUP_ROLE = Object.keys(
       DTLS_ROLE_SETUP
     ).reduce((acc, cur) => {
-      const key = DTLS_ROLE_SETUP[cur];
-      acc[key] = cur;
+      const key2 = DTLS_ROLE_SETUP[cur];
+      acc[key2] = cur;
       return acc;
     }, {});
     FMTP_INT_PARAMETERS = [
@@ -24138,8 +24138,8 @@ var init_lib = __esm({
       constructor(stats) {
         super();
         if (stats) {
-          for (const stat13 of stats) {
-            this.set(stat13.id, stat13);
+          for (const stat14 of stats) {
+            this.set(stat14.id, stat14);
           }
         }
       }
@@ -24710,11 +24710,11 @@ var init_lib = __esm({
         }
         return src;
       }
-      for (const key in src) {
-        if (Object.hasOwn(src, key)) {
-          const sourceValue = src[key];
+      for (const key2 in src) {
+        if (Object.hasOwn(src, key2)) {
+          const sourceValue = src[key2];
           if (sourceValue != void 0) {
-            dst[key] = sourceValue;
+            dst[key2] = sourceValue;
           }
         }
       }
@@ -25179,11 +25179,11 @@ var init_lib = __esm({
     deduplicateFingerprints = (fingerprints) => {
       const seen = /* @__PURE__ */ new Set();
       return fingerprints.filter(({ algorithm, value }) => {
-        const key = `${normalizeFingerprintAlgorithm(algorithm) ?? algorithm.trim().toLowerCase()}:${normalizeFingerprintValue(value)}`;
-        if (seen.has(key)) {
+        const key2 = `${normalizeFingerprintAlgorithm(algorithm) ?? algorithm.trim().toLowerCase()}:${normalizeFingerprintValue(value)}`;
+        if (seen.has(key2)) {
           return false;
         }
-        seen.add(key);
+        seen.add(key2);
         return true;
       });
     };
@@ -26879,7 +26879,7 @@ var init_lib = __esm({
           lines.push(`a=max-message-size:${this.sctpCapabilities.maxMessageSize}`);
         }
         this.rtp.headerExtensions.forEach(
-          (extension2) => lines.push(`a=extmap:${extension2.id} ${extension2.uri}`)
+          (extension3) => lines.push(`a=extmap:${extension3.id} ${extension3.uri}`)
         );
         if (this.simulcastParameters.length) {
           this.simulcastParameters.forEach((param) => {
@@ -27017,8 +27017,8 @@ var init_lib = __esm({
       pruneLost() {
         if (this.lostSeqNumbers.length > LOST_SIZE) {
           this._lost = Object.entries(this._lost).slice(-LOST_SIZE).reduce(
-            (acc, [key, v]) => {
-              acc[key] = v;
+            (acc, [key2, v]) => {
+              acc[key2] = v;
               return acc;
             },
             {}
@@ -27796,7 +27796,7 @@ var init_lib = __esm({
       "compatible",
       "strict"
     ];
-    ridOfRouteKey = (key) => key.slice(key.indexOf("\0") + 1);
+    ridOfRouteKey = (key2) => key2.slice(key2.indexOf("\0") + 1);
     RtpRouter = class {
       ssrcTable = {};
       /** Keyed by {@link ridRouteKey} (MID + RID). */
@@ -27832,8 +27832,8 @@ var init_lib = __esm({
           this.ssrcTable[ssrc] = receiver;
           this.learnedSsrcs.delete(ssrc);
         }
-        for (const [key, receiver] of this.stagedRid) {
-          this.ridTable[key] = receiver;
+        for (const [key2, receiver] of this.stagedRid) {
+          this.ridTable[key2] = receiver;
         }
         this.stagedSsrc.clear();
         this.stagedRid.clear();
@@ -27904,8 +27904,8 @@ var init_lib = __esm({
         for (const [ssrc, receiver] of this.stagedSsrc) {
           if (receiver === transceiver.receiver) this.stagedSsrc.delete(ssrc);
         }
-        for (const [key, receiver] of this.stagedRid) {
-          if (receiver === transceiver.receiver) this.stagedRid.delete(key);
+        for (const [key2, receiver] of this.stagedRid) {
+          if (receiver === transceiver.receiver) this.stagedRid.delete(key2);
         }
         for (const [ssrc, endpoint] of Object.entries(this.ssrcTable)) {
           if (endpoint === transceiver.sender || endpoint === transceiver.receiver) {
@@ -27965,8 +27965,8 @@ var init_lib = __esm({
             );
           }
         });
-        params.headerExtensions.forEach((extension2) => {
-          this.extIdUriMap[extension2.id] = extension2.uri;
+        params.headerExtensions.forEach((extension3) => {
+          this.extIdUriMap[extension3.id] = extension3.uri;
         });
       }
       registerRtpReceiverByRid(transceiver, param, params, { deferConflicts = false } = {}) {
@@ -27981,14 +27981,14 @@ var init_lib = __esm({
             codec: codec2
           })
         );
-        const key = ridRouteKey(transceiver.mid ?? "", param.rid);
-        const existing = this.ridTable[key];
+        const key2 = ridRouteKey(transceiver.mid ?? "", param.rid);
+        const existing = this.ridTable[key2];
         if (deferConflicts && existing && existing !== transceiver.receiver) {
-          this.stagedRid.set(key, transceiver.receiver);
+          this.stagedRid.set(key2, transceiver.receiver);
           return;
         }
-        this.stagedRid.delete(key);
-        this.ridTable[key] = transceiver.receiver;
+        this.stagedRid.delete(key2);
+        this.ridTable[key2] = transceiver.receiver;
       }
       /**
        * The receiver of an RTP stream ID: by MID and RID when the packet carries
@@ -28000,10 +28000,10 @@ var init_lib = __esm({
           const byMid = this.ridTable[ridRouteKey(mid, rid)];
           if (byMid) return byMid;
         }
-        const key = Object.keys(this.ridTable).find(
+        const key2 = Object.keys(this.ridTable).find(
           (candidate) => ridOfRouteKey(candidate) === rid
         );
-        return key ? this.ridTable[key] : void 0;
+        return key2 ? this.ridTable[key2] : void 0;
       }
       routeRtp = (packet) => {
         const extensions = rtpHeaderExtensionsParser(
@@ -28818,7 +28818,7 @@ var init_lib = __esm({
         transceiver.pendingRejection = false;
         transceiver.codecs = codecs;
         transceiver.headerExtensions = remoteMedia.rtp.headerExtensions.filter(
-          (extension2) => (this.config.headerExtensions[remoteMedia.kind] || []).find((v) => v.uri === extension2.uri)
+          (extension3) => (this.config.headerExtensions[remoteMedia.kind] || []).find((v) => v.uri === extension3.uri)
         );
         const mediaDirection = remoteMedia.direction ?? "inactive";
         const direction = reverseDirection(mediaDirection);
@@ -29602,9 +29602,9 @@ var init_lib = __esm({
         this.sequenceNumber = header.sequenceNumber;
         const ntpTimestamp = ntpTime();
         const originalHeaderExtensions = [...header.extensions];
-        header.extensions = this.headerExtensions.map((extension2) => {
+        header.extensions = this.headerExtensions.map((extension3) => {
           const payload2 = (() => {
-            switch (extension2.uri) {
+            switch (extension3.uri) {
               case RTP_EXTENSION_URI.sdesMid:
                 if (this.mid) {
                   return serializeSdesMid(this.mid);
@@ -29634,7 +29634,7 @@ var init_lib = __esm({
                 return serializeAbsSendTime(ntpTimestamp);
             }
           })();
-          if (payload2) return { id: extension2.id, payload: payload2 };
+          if (payload2) return { id: extension3.id, payload: payload2 };
         }).filter((v) => v);
         for (const ext of originalHeaderExtensions) {
           const exist = header.extensions.find((v) => v.id === ext.id);
@@ -29773,11 +29773,11 @@ var init_lib = __esm({
                     this.firCount++;
                     let isNew = false;
                     for (const { ssrc, sequenceNumber } of entries) {
-                      const key = `${feedback.senderSsrc}:${ssrc}`;
-                      if (this.lastFirSequenceNumbers.get(key) !== sequenceNumber) {
+                      const key2 = `${feedback.senderSsrc}:${ssrc}`;
+                      if (this.lastFirSequenceNumbers.get(key2) !== sequenceNumber) {
                         isNew = true;
                       }
-                      this.lastFirSequenceNumbers.set(key, sequenceNumber);
+                      this.lastFirSequenceNumbers.set(key2, sequenceNumber);
                     }
                     if (isNew) {
                       this.onFullIntraRequest.execute(feedback);
@@ -31117,9 +31117,9 @@ var init_lib = __esm({
         }
         for (const [transport, entry] of byTransport) {
           const ufrag = entry.tag?.iceParams?.usernameFragment;
-          for (const [key, candidate] of entry.candidates) {
+          for (const [key2, candidate] of entry.candidates) {
             if (ufrag && candidate.ufrag && candidate.ufrag !== ufrag) {
-              entry.candidates.delete(key);
+              entry.candidates.delete(key2);
             }
           }
           if (entry.provisional) {
@@ -32174,8 +32174,8 @@ var init_lib = __esm({
         const media = this.negotiatedMedia(index);
         if (!media) return [];
         return media.remote.rtp.headerExtensions.filter(
-          (extension2) => media.local.rtp.headerExtensions.some(
-            (e) => e.id === extension2.id && e.uri === extension2.uri
+          (extension3) => media.local.rtp.headerExtensions.some(
+            (e) => e.id === extension3.id && e.uri === extension3.uri
           )
         );
       }
@@ -32189,18 +32189,18 @@ var init_lib = __esm({
       assertStableHeaderExtensionIds(next) {
         const active2 = /* @__PURE__ */ new Map();
         for (const index of this.currentRemoteDescription?.media.keys() ?? []) {
-          for (const extension2 of this.negotiatedHeaderExtensions(index)) {
-            active2.set(extension2.id, extension2.uri);
+          for (const extension3 of this.negotiatedHeaderExtensions(index)) {
+            active2.set(extension3.id, extension3.uri);
           }
         }
         for (const media of next.media) {
           if (media.port === 0) continue;
-          for (const extension2 of media.rtp.headerExtensions) {
-            const uri = active2.get(extension2.id);
-            if (uri !== void 0 && uri !== extension2.uri) {
+          for (const extension3 of media.rtp.headerExtensions) {
+            const uri = active2.get(extension3.id);
+            if (uri !== void 0 && uri !== extension3.uri) {
               throw createWebRtcDomException(
                 "InvalidModificationError",
-                `RTP header extension id ${extension2.id} cannot be remapped within a session`
+                `RTP header extension id ${extension3.id} cannot be remapped within a session`
               );
             }
           }
@@ -33769,14 +33769,14 @@ var init_lib = __esm({
        */
       planOfferAssignments(description, sdp) {
         const transceivers = this.transceiverManager.getTransceivers();
-        const record13 = this.createdOffer?.sdp === sdp ? this.createdOffer : void 0;
+        const record14 = this.createdOffer?.sdp === sdp ? this.createdOffer : void 0;
         const assignments = [];
         for (const [index, media] of description.media.entries()) {
           const mid = media.rtp.muxId;
           if (!mid || !["audio", "video"].includes(media.kind)) continue;
           let transceiver = transceivers.find((t) => t.mid === mid);
           if (!transceiver) {
-            const created = record13?.transceiverByMid.get(mid);
+            const created = record14?.transceiverByMid.get(mid);
             if (created && created.mid == void 0 && !created.stopped && transceivers.includes(created)) {
               transceiver = created;
             }
@@ -41495,11 +41495,11 @@ var require_dijkstra = __commonJS({
        */
       PriorityQueue: {
         make: function(opts) {
-          var T = dijkstra.PriorityQueue, t = {}, key;
+          var T = dijkstra.PriorityQueue, t = {}, key2;
           opts = opts || {};
-          for (key in T) {
-            if (T.hasOwnProperty(key)) {
-              t[key] = T[key];
+          for (key2 in T) {
+            if (T.hasOwnProperty(key2)) {
+              t[key2] = T[key2];
             }
           }
           t.queue = [];
@@ -41649,18 +41649,18 @@ var require_segments = __commonJS({
         const currentNodeIds = [];
         for (let j = 0; j < nodeGroup.length; j++) {
           const node2 = nodeGroup[j];
-          const key = "" + i + j;
-          currentNodeIds.push(key);
-          table[key] = { node: node2, lastCount: 0 };
-          graph[key] = {};
+          const key2 = "" + i + j;
+          currentNodeIds.push(key2);
+          table[key2] = { node: node2, lastCount: 0 };
+          graph[key2] = {};
           for (let n = 0; n < prevNodeIds.length; n++) {
             const prevNodeId = prevNodeIds[n];
             if (table[prevNodeId] && table[prevNodeId].node.mode === node2.mode) {
-              graph[prevNodeId][key] = getSegmentBitsLength(table[prevNodeId].lastCount + node2.length, node2.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node2.mode);
+              graph[prevNodeId][key2] = getSegmentBitsLength(table[prevNodeId].lastCount + node2.length, node2.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node2.mode);
               table[prevNodeId].lastCount += node2.length;
             } else {
               if (table[prevNodeId]) table[prevNodeId].lastCount = node2.length;
-              graph[prevNodeId][key] = getSegmentBitsLength(node2.length, node2.mode) + 4 + Mode.getCharCountIndicator(node2.mode, version2);
+              graph[prevNodeId][key2] = getSegmentBitsLength(node2.length, node2.mode) + 4 + Mode.getCharCountIndicator(node2.mode, version2);
             }
           }
         }
@@ -45425,9 +45425,9 @@ function floatSafeRemainder(val, step) {
   return ratio - roundedRatio;
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-function defineLazy(object6, key, getter) {
+function defineLazy(object6, key2, getter) {
   let value = void 0;
-  Object.defineProperty(object6, key, {
+  Object.defineProperty(object6, key2, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -45439,7 +45439,7 @@ function defineLazy(object6, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object6, key, {
+      Object.defineProperty(object6, key2, {
         value: v
         // configurable: true,
       });
@@ -45465,47 +45465,47 @@ function rawShape(def) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target3, key, getter) {
-  Object.defineProperty(target3, key, {
+function deferProp(target3, key2, getter) {
+  Object.defineProperty(target3, key2, {
     get() {
       const value = getter();
-      assignProp(this, key, value);
+      assignProp(this, key2, value);
       return value;
     },
     enumerable: true,
     configurable: true
   });
 }
-function putProp(target3, key, value) {
-  if (key in target3)
-    assignProp(target3, key, value);
+function putProp(target3, key2, value) {
+  if (key2 in target3)
+    assignProp(target3, key2, value);
   else
-    target3[key] = value;
+    target3[key2] = value;
 }
 function mirrorShape(target3, source, keys, wrap) {
   const raw = sourceShape(source);
-  for (const key of keys) {
-    const desc = Object.getOwnPropertyDescriptor(raw, key);
+  for (const key2 of keys) {
+    const desc = Object.getOwnPropertyDescriptor(raw, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target3, key, () => {
-        const value = source._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+      deferProp(target3, key2, () => {
+        const value = source._zod.def.shape[key2];
+        return wrap ? wrap(value, key2) : value;
       });
     } else
-      putProp(target3, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target3, key2, wrap ? wrap(desc.value, key2) : desc.value);
   }
 }
 function mirrorProps(target3, source) {
-  for (const key of Reflect.ownKeys(source)) {
-    const desc = Object.getOwnPropertyDescriptor(source, key);
+  for (const key2 of Reflect.ownKeys(source)) {
+    const desc = Object.getOwnPropertyDescriptor(source, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target3, key, () => source[key]);
+      deferProp(target3, key2, () => source[key2]);
     else
-      putProp(target3, key, desc.value);
+      putProp(target3, key2, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -45522,11 +45522,11 @@ function cloneDef(schema) {
 function getElementAtPath(obj, path) {
   if (!path)
     return obj;
-  return path.reduce((acc, key) => acc?.[key], obj);
+  return path.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const promises = keys.map((key2) => promisesObj[key2]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
     for (let i = 0; i < keys.length; i++) {
@@ -45598,8 +45598,8 @@ function shallowClone(o) {
 }
 function numKeys(data2) {
   let keyCount = 0;
-  for (const key in data2) {
-    if (Object.prototype.hasOwnProperty.call(data2, key)) {
+  for (const key2 in data2) {
+    if (Object.prototype.hasOwnProperty.call(data2, key2)) {
       keyCount++;
     }
   }
@@ -45753,12 +45753,12 @@ function pick(schema, mask) {
 function maskedKeys(schema, mask) {
   const raw = sourceShape(schema);
   const keys = [];
-  for (const key of Reflect.ownKeys(mask)) {
-    if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
-      throw new Error(`Unrecognized key: "${String(key)}"`);
+  for (const key2 of Reflect.ownKeys(mask)) {
+    if (!Object.getOwnPropertyDescriptor(raw, key2)?.enumerable) {
+      throw new Error(`Unrecognized key: "${String(key2)}"`);
     }
-    if (mask[key])
-      keys.push(key);
+    if (mask[key2])
+      keys.push(key2);
   }
   return keys;
 }
@@ -45771,7 +45771,7 @@ function omit(schema, mask) {
   }
   const omitted = new Set(maskedKeys(schema, mask));
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key2) => !omitted.has(key2)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
 function extend(schema, shape) {
@@ -45782,8 +45782,8 @@ function extend(schema, shape) {
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape)) {
-      if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
+    for (const key2 of Reflect.ownKeys(shape)) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key2) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
@@ -45830,15 +45830,15 @@ function partial(Class2, schema, mask, name2 = "partial") {
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key2) => selected && !selected.has(key2) ? value : new Class2({ type: "optional", innerType: value })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
 function required(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key2) => (
     // overwrite with non-optional
-    selected && !selected.has(key) ? value : new Class2({ type: "nonoptional", innerType: value })
+    selected && !selected.has(key2) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
@@ -46025,46 +46025,46 @@ var Class = class {
   }
 };
 function members(proto, table) {
-  for (const key in table) {
-    const desc = Object.getOwnPropertyDescriptor(table, key);
+  for (const key2 in table) {
+    const desc = Object.getOwnPropertyDescriptor(table, key2);
     if (desc.get)
-      Object.defineProperty(proto, key, { ...desc, enumerable: false });
+      Object.defineProperty(proto, key2, { ...desc, enumerable: false });
     else
-      defineBound(proto, key, desc.value);
+      defineBound(proto, key2, desc.value);
   }
 }
-function own(inst, key, value, enumerable = true) {
-  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
+function own(inst, key2, value, enumerable = true) {
+  Object.defineProperty(inst, key2, { configurable: true, writable: true, enumerable, value });
   return value;
 }
-function hide(inst, key, value) {
-  return own(inst, key, value, false);
+function hide(inst, key2, value) {
+  return own(inst, key2, value, false);
 }
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table) {
-  for (const key in computes) {
-    const compute = computes[key];
-    Object.defineProperty(table, key, {
+  for (const key2 in computes) {
+    const compute = computes[key2];
+    Object.defineProperty(table, key2, {
       configurable: true,
       enumerable: true,
       get() {
-        return own(this, key, compute(this));
+        return own(this, key2, compute(this));
       },
       set(value) {
-        own(this, key, value);
+        own(this, key2, value);
       }
     });
   }
   return table;
 }
-function defineBound(proto, key, fn) {
-  Object.defineProperty(proto, key, {
+function defineBound(proto, key2, fn) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      return this == null ? fn : own(this, key, fn.bind(this));
+      return this == null ? fn : own(this, key2, fn.bind(this));
     },
     set(value) {
-      own(this, key, value);
+      own(this, key2, value);
     }
   });
 }
@@ -46081,53 +46081,53 @@ var breaker = {
     return void 0;
   }
 };
-function defineLazyInternal(inst, key, compute) {
+function defineLazyInternal(inst, key2, compute) {
   const proto = Object.getPrototypeOf(inst._zod);
-  if (key in proto && installing !== inst._zod) {
+  if (key2 in proto && installing !== inst._zod) {
     installing = void 0;
     return;
   }
   installing = inst._zod;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      Object.defineProperty(this, key, breaker);
+      Object.defineProperty(this, key2, breaker);
       const outer = broke;
       broke = false;
       try {
         const value = compute(this);
         if (broke)
-          delete this[key];
+          delete this[key2];
         else
-          Object.defineProperty(this, key, { configurable: true, writable: true, value });
+          Object.defineProperty(this, key2, { configurable: true, writable: true, value });
         broke = broke || outer;
         return value;
       } catch (err5) {
-        delete this[key];
+        delete this[key2];
         broke = broke || outer;
         throw err5;
       }
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, value });
     }
   });
 }
-function installLazyProp(inst, key, make, enumerable) {
-  const proto = claim(inst, key);
+function installLazyProp(inst, key2, make, enumerable) {
+  const proto = claim(inst, key2);
   if (!proto)
     return;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
       const desc = { configurable: true, writable: true, enumerable, value: void 0 };
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       desc.value = make(this);
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       return desc.value;
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, enumerable, value });
     }
   });
 }
@@ -46304,15 +46304,15 @@ var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
 });
-function node(obj, key, make) {
-  if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-    if (key === "__proto__") {
-      Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
+function node(obj, key2, make) {
+  if (!Object.prototype.hasOwnProperty.call(obj, key2)) {
+    if (key2 === "__proto__") {
+      Object.defineProperty(obj, key2, { value: make(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key] = make();
+      obj[key2] = make();
     }
   }
-  return obj[key];
+  return obj[key2];
 }
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
@@ -47221,16 +47221,16 @@ var $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (i
       payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
       return void 0;
     }
-    entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+    entries ?? (entries = Reflect.ownKeys(def.shape).map((key2) => [key2, def.shape[key2]]));
     const input4 = payload.value;
     let proms;
-    for (const [key, schema] of entries) {
-      const result = schema._zod.run({ value: input4[key], issues: [] }, {});
+    for (const [key2, schema] of entries) {
+      const result = schema._zod.run({ value: input4[key2], issues: [] }, {});
       if (result instanceof Promise) {
         proms ?? (proms = []);
-        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
+        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key2)));
       } else {
-        handleCheckPropertyResult(result, payload, key);
+        handleCheckPropertyResult(result, payload, key2);
       }
     }
     if (proms)
@@ -48131,8 +48131,8 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
   };
   capSize(inst, arraySize);
 });
-function handlePropertyResult(result, final, key, input4, optin, optout) {
-  const isPresent = key in input4;
+function handlePropertyResult(result, final, key2, input4, optin, optout) {
+  const isPresent = key2 in input4;
   const isOptionalOut = optout === "optional";
   if (!isPresent && isOptionalOut && optin === "optional") {
     return;
@@ -48141,7 +48141,7 @@ function handlePropertyResult(result, final, key, input4, optin, optout) {
     if (optin !== void 0 && isOptionalOut && !isPresent) {
       return;
     }
-    final.issues.push(...prefixIssues(key, result.issues));
+    final.issues.push(...prefixIssues(key2, result.issues));
   }
   if (!isPresent && optin === void 0) {
     if (!result.issues.length) {
@@ -48149,17 +48149,17 @@ function handlePropertyResult(result, final, key, input4, optin, optout) {
         code: "invalid_type",
         expected: "nonoptional",
         input: void 0,
-        path: [key]
+        path: [key2]
       });
     }
     return;
   }
   if (result.value === void 0) {
     if (isPresent || optin === "defaulted" && !isOptionalOut) {
-      final.value[key] = void 0;
+      final.value[key2] = void 0;
     }
   } else {
-    final.value[key] = result.value;
+    final.value[key2] = result.value;
   }
 }
 var NO_SYMBOL_KEYS = [];
@@ -48192,28 +48192,28 @@ function handleCatchall(proms, input4, payload, ctx, def, inst, abortEarly) {
   const optin = _catchall.optin;
   const optout = _catchall.optout;
   let seen = 0;
-  for (const key in input4) {
+  for (const key2 in input4) {
     if (abortEarly && payload.issues.length !== seen) {
       if (aborted(payload, seen))
         break;
       seen = payload.issues.length;
     }
-    if (keySet.has(key))
+    if (keySet.has(key2))
       continue;
-    if (key === "__proto__") {
+    if (key2 === "__proto__") {
       if (t === "never")
-        unrecognized.push(key);
+        unrecognized.push(key2);
       continue;
     }
     if (t === "never") {
-      unrecognized.push(key);
+      unrecognized.push(key2);
       continue;
     }
-    const r = _catchall.run({ value: input4[key], issues: [] }, ctx);
+    const r = _catchall.run({ value: input4[key2], issues: [] }, ctx);
     if (r instanceof Promise) {
-      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input4, optin, optout)));
+      proms.push(r.then((r2) => handlePropertyResult(r2, payload, key2, input4, optin, optout)));
     } else {
-      handlePropertyResult(r, payload, key, input4, optin, optout);
+      handlePropertyResult(r, payload, key2, input4, optin, optout);
     }
   }
   if (unrecognized.length) {
@@ -48250,16 +48250,16 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   defineLazyInternal(inst, "propValues", (zod) => {
     const shape = zod.def.shape;
     const propValues = {};
-    for (const key in shape) {
-      const field = shape[key]._zod;
+    for (const key2 in shape) {
+      const field = shape[key2]._zod;
       if (field.values) {
-        if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
-          assignProp(propValues, key, /* @__PURE__ */ new Set());
+        if (!Object.prototype.hasOwnProperty.call(propValues, key2)) {
+          assignProp(propValues, key2, /* @__PURE__ */ new Set());
         }
         for (const v of field.values)
-          propValues[key].add(v);
+          propValues[key2].add(v);
         if (field.optin !== void 0)
-          propValues[key].add(void 0);
+          propValues[key2].add(void 0);
       }
     }
     return propValues;
@@ -48286,22 +48286,22 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const shape = value.shape;
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const key of value.allKeys) {
+    for (const key2 of value.allKeys) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
         seen = payload.issues.length;
       }
-      if (key === "__proto__")
+      if (key2 === "__proto__")
         continue;
-      const el = shape[key];
+      const el = shape[key2];
       const optin = el._zod.optin;
       const optout = el._zod.optout;
-      const r = el._zod.run({ value: input4[key], issues: [] }, ctx);
+      const r = el._zod.run({ value: input4[key2], issues: [] }, ctx);
       if (r instanceof Promise) {
-        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input4, optin, optout)));
+        proms.push(r.then((r2) => handlePropertyResult(r2, payload, key2, input4, optin, optout)));
       } else {
-        handlePropertyResult(r, payload, key, input4, optin, optout);
+        handlePropertyResult(r, payload, key2, input4, optin, optout);
       }
     }
     if (!catchall) {
@@ -48335,17 +48335,17 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     doc.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
-    for (const key of normalized.allKeys) {
-      ids[key] = `key_${counter++}`;
+    for (const key2 of normalized.allKeys) {
+      ids[key2] = `key_${counter++}`;
     }
     doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
-    for (const key of normalized.allKeys) {
-      if (key === "__proto__")
+    for (const key2 of normalized.allKeys) {
+      if (key2 === "__proto__")
         continue;
-      const id7 = ids[key];
-      const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
+      const id7 = ids[key2];
+      const k = typeof key2 === "symbol" ? `syms[${syms.indexOf(key2)}]` : esc(key2);
       const isPresent = `${k} in input`;
-      const schema = shape[key];
+      const schema = shape[key2];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
@@ -48679,21 +48679,21 @@ function mergeValues(a, b) {
   }
   if (isPlainObject(a) && isPlainObject(b)) {
     const bKeys = Object.keys(b);
-    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const sharedKeys = Object.keys(a).filter((key2) => bKeys.indexOf(key2) !== -1);
     const newObj = { ...a, ...b };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
-    for (const key of sharedKeys) {
-      if (key === "__proto__")
+    for (const key2 of sharedKeys) {
+      if (key2 === "__proto__")
         continue;
-      const sharedValue = mergeValues(a[key], b[key]);
+      const sharedValue = mergeValues(a[key2], b[key2]);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [key2, ...sharedValue.mergeErrorPath]
         };
       }
-      newObj[key] = sharedValue.data;
+      newObj[key2] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   }
@@ -48852,9 +48852,9 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
     return handleTupleResults(itemResults, payload, items, input4, optoutStart);
   };
 });
-function getTupleOptStart(items, key) {
+function getTupleOptStart(items, key2) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -48912,12 +48912,12 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     if (values && !def.partial) {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       const recordKeys = /* @__PURE__ */ new Set();
-      for (const key of values) {
-        if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
-          recordKeys.add(typeof key === "number" ? key.toString() : key);
-          if (key === "__proto__")
+      for (const key2 of values) {
+        if (typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol") {
+          recordKeys.add(typeof key2 === "number" ? key2.toString() : key2);
+          if (key2 === "__proto__")
             continue;
-          const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
           if (keyResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -48926,8 +48926,8 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-              input: key,
-              path: [key],
+              input: key2,
+              path: [key2],
               inst
             });
             continue;
@@ -48935,32 +48935,32 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
           const outKey = keyResult.value;
           if (outKey === "__proto__")
             continue;
-          const result = def.valueType._zod.run({ value: input4[key], issues: [] }, ctx);
+          const result = def.valueType._zod.run({ value: input4[key2], issues: [] }, ctx);
           if (result instanceof Promise) {
             proms.push(result.then((result2) => {
               if (result2.issues.length) {
-                payload.issues.push(...prefixIssues(key, result2.issues));
+                payload.issues.push(...prefixIssues(key2, result2.issues));
               }
               payload.value[outKey] = result2.value;
             }));
           } else {
             if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key, result.issues));
+              payload.issues.push(...prefixIssues(key2, result.issues));
             }
             payload.value[outKey] = result.value;
           }
         }
       }
       let unrecognized;
-      for (const key in input4) {
-        if (!recordKeys.has(key)) {
+      for (const key2 in input4) {
+        if (!recordKeys.has(key2)) {
           if (def.mode === "loose") {
-            if (key === "__proto__")
+            if (key2 === "__proto__")
               continue;
-            payload.value[key] = input4[key];
+            payload.value[key2] = input4[key2];
           } else {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key);
+            unrecognized.push(key2);
           }
         }
       }
@@ -48976,18 +48976,18 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     } else {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       let unrecognized;
-      for (const key of Reflect.ownKeys(input4)) {
-        if (key === "__proto__")
+      for (const key2 of Reflect.ownKeys(input4)) {
+        if (key2 === "__proto__")
           continue;
-        if (!Object.prototype.propertyIsEnumerable.call(input4, key))
+        if (!Object.prototype.propertyIsEnumerable.call(input4, key2))
           continue;
-        let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+        let keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
         if (keyResult instanceof Promise) {
           throw new Error("Async schemas not supported in object keys currently");
         }
-        const checkNumericKey = typeof key === "string" && number.test(key) && keyResult.issues.length;
+        const checkNumericKey = typeof key2 === "string" && number.test(key2) && keyResult.issues.length;
         if (checkNumericKey) {
-          const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
+          const retryResult = def.keyType._zod.run({ value: Number(key2), issues: [] }, ctx);
           if (retryResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -48997,17 +48997,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         }
         if (keyResult.issues.length) {
           if (def.mode === "loose") {
-            payload.value[key] = input4[key];
+            payload.value[key2] = input4[key2];
           } else if (values) {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key);
+            unrecognized.push(key2);
           } else {
             payload.issues.push({
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-              input: key,
-              path: [key],
+              input: key2,
+              path: [key2],
               inst
             });
           }
@@ -49016,17 +49016,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         const outKey = keyResult.value;
         if (outKey === "__proto__")
           continue;
-        const result = def.valueType._zod.run({ value: input4[key], issues: [] }, ctx);
+        const result = def.valueType._zod.run({ value: input4[key2], issues: [] }, ctx);
         if (result instanceof Promise) {
           proms.push(result.then((result2) => {
             if (result2.issues.length) {
-              payload.issues.push(...prefixIssues(key, result2.issues));
+              payload.issues.push(...prefixIssues(key2, result2.issues));
             }
             payload.value[outKey] = result2.value;
           }));
         } else {
           if (result.issues.length) {
-            payload.issues.push(...prefixIssues(key, result.issues));
+            payload.issues.push(...prefixIssues(key2, result.issues));
           }
           payload.value[outKey] = result.value;
         }
@@ -49066,20 +49066,20 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const [key, value] of input4) {
+    for (const [key2, value] of input4) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
         seen = payload.issues.length;
       }
-      const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+      const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
       const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
-          handleMapResult(keyResult2, valueResult2, payload, key, input4, inst, ctx);
+          handleMapResult(keyResult2, valueResult2, payload, key2, input4, inst, ctx);
         }));
       } else {
-        handleMapResult(keyResult, valueResult, payload, key, input4, inst, ctx);
+        handleMapResult(keyResult, valueResult, payload, key2, input4, inst, ctx);
       }
     }
     if (proms.length)
@@ -49088,10 +49088,10 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
   };
   capSize(inst, mapSize);
 });
-function handleMapResult(keyResult, valueResult, final, key, input4, inst, ctx) {
+function handleMapResult(keyResult, valueResult, final, key2, input4, inst, ctx) {
   if (keyResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, keyResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, keyResult.issues));
     } else {
       final.issues.push({
         code: "invalid_key",
@@ -49103,15 +49103,15 @@ function handleMapResult(keyResult, valueResult, final, key, input4, inst, ctx) 
     }
   }
   if (valueResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, valueResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, valueResult.issues));
     } else {
       final.issues.push({
         origin: "map",
         code: "invalid_element",
         input: input4,
         inst,
-        key,
+        key: key2,
         issues: valueResult.issues.map((iss) => finalizeIssue(iss, ctx, config()))
       });
     }
@@ -49786,8 +49786,8 @@ function isRecursive(inst, stack, resolve12) {
   };
   const shape = (sh, spread) => {
     let answer = NONE;
-    for (const key of Reflect.ownKeys(sh)) {
-      const desc = Object.getOwnPropertyDescriptor(sh, key);
+    for (const key2 of Reflect.ownKeys(sh)) {
+      const desc = Object.getOwnPropertyDescriptor(sh, key2);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
@@ -49883,8 +49883,8 @@ function isRecursive(inst, stack, resolve12) {
       break;
     default: {
       kind;
-      for (const key in def) {
-        const desc = Object.getOwnPropertyDescriptor(def, key);
+      for (const key2 in def) {
+        const desc = Object.getOwnPropertyDescriptor(def, key2);
         if (!desc || desc.get)
           continue;
         const value = desc.value;
@@ -58017,11 +58017,11 @@ function generatePropertiesChecks(doc, ctx, def, accessor) {
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
   const shape = def.shape;
-  for (const key of Reflect.ownKeys(shape)) {
-    const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
+  for (const key2 of Reflect.ownKeys(shape)) {
+    const keyExpr = typeof key2 === "symbol" ? addConstant(ctx, key2) : esc(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key], inputVar, false);
+    compileChild(doc, ctx, shape[key2], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def, accessor) {
@@ -58414,9 +58414,9 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
   const propOutputs = /* @__PURE__ */ new Map();
-  for (const key of allKeys) {
-    const propSchema = propShape[key];
-    const kx = keyExpr(key);
+  for (const key2 of allKeys) {
+    const propSchema = propShape[key2];
+    const kx = keyExpr(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${kx}];`);
     if (propSchema._zod.optin !== void 0) {
@@ -58437,14 +58437,14 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
       } else {
         doc.write(`if (${outputVar2} === INVALID) return INVALID;`);
       }
-      propOutputs.set(key, outputVar2);
+      propOutputs.set(key2, outputVar2);
     } else {
       if (requiresPresenceCheck(propSchema)) {
         doc.write(`if (!(${kx} in ${accessor})) return INVALID;`);
       }
       const outputAccessor = compileChild(doc, ctx, propSchema, inputVar, buildsValue);
       if (outputAccessor !== null)
-        propOutputs.set(key, outputAccessor);
+        propOutputs.set(key2, outputAccessor);
     }
   }
   const catchall = def.catchall;
@@ -58865,9 +58865,9 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function getTupleOptStart2(items, key) {
+function getTupleOptStart2(items, key2) {
   for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -58997,16 +58997,16 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
   const keyValues = recordDef.partial ? void 0 : def.keyType._zod.values;
   if (keyValues) {
     const inputKeys = [];
-    for (const key of keyValues) {
-      if (!(typeof key === "string" || typeof key === "number" || typeof key === "symbol")) {
-        throw new ZodCompileUnsupportedError(`record key value ${String(key)}`);
+    for (const key2 of keyValues) {
+      if (!(typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol")) {
+        throw new ZodCompileUnsupportedError(`record key value ${String(key2)}`);
       }
-      const inputKey = typeof key === "number" ? key.toString() : key;
+      const inputKey = typeof key2 === "number" ? key2.toString() : key2;
       if (inputKey === "__proto__") {
         throw new ZodCompileUnsupportedError('record key "__proto__"');
       }
       inputKeys.push(inputKey);
-      const keyConst = addConstant(ctx, key);
+      const keyConst = addConstant(ctx, key2);
       const outKey = generateCheck(doc, ctx, def.keyType, keyConst);
       const valueVar = newVar(ctx);
       doc.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
@@ -59084,10 +59084,10 @@ function emitOwnKeys(doc, ctx, accessor, kVar, body, onSymbol) {
   });
   doc.write(`}`);
 }
-function literalPropertyKey(ctx, key) {
-  if (typeof key === "string")
-    return esc(key);
-  return addConstant(ctx, key);
+function literalPropertyKey(ctx, key2) {
+  if (typeof key2 === "string")
+    return esc(key2);
+  return addConstant(ctx, key2);
 }
 function generateMapCheck(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
@@ -60316,9 +60316,9 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
 // node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target3, ...sources) {
   for (const source of sources) {
-    for (const key of Reflect.ownKeys(source)) {
-      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target3, key, source[key]);
+    for (const key2 of Reflect.ownKeys(source)) {
+      if (Object.prototype.propertyIsEnumerable.call(source, key2)) {
+        assignProp(target3, key2, source[key2]);
       }
     }
   }
@@ -60464,8 +60464,8 @@ function extractDefs(ctx, schema) {
     if (defId)
       seen.defId = defId;
     const schema2 = seen.schema;
-    for (const key in schema2) {
-      delete schema2[key];
+    for (const key2 in schema2) {
+      delete schema2[key2];
     }
     schema2.$ref = ref;
   };
@@ -60546,8 +60546,8 @@ function foldObjects(members2) {
   for (const member of members2) {
     if (typeof member !== "object" || member.type !== "object")
       return null;
-    for (const key in member) {
-      if (!FOLDABLE_KEYS.has(key))
+    for (const key2 in member) {
+      if (!FOLDABLE_KEYS.has(key2))
         return null;
     }
     objects.push(member);
@@ -60555,22 +60555,22 @@ function foldObjects(members2) {
   const properties = {};
   const required2 = /* @__PURE__ */ new Set();
   for (const object6 of objects) {
-    for (const key in object6.properties) {
-      if (Object.prototype.hasOwnProperty.call(properties, key))
+    for (const key2 in object6.properties) {
+      if (Object.prototype.hasOwnProperty.call(properties, key2))
         continue;
       const parts = [];
       for (const other of objects) {
-        const part = other.properties?.[key] ?? undeclaredConstraint(other);
+        const part = other.properties?.[key2] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
         if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
           parts.push(part);
       }
       const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
-      assignProp(properties, key, merged);
+      assignProp(properties, key2, merged);
     }
-    for (const key of object6.required ?? [])
-      required2.add(key);
+    for (const key2 of object6.required ?? [])
+      required2.add(key2);
   }
   const folded = { type: "object", properties };
   if (required2.size)
@@ -60595,8 +60595,8 @@ function foldIntersection(json2) {
   const allOf = json2.allOf;
   if (!Array.isArray(allOf) || allOf.length < 2)
     return;
-  for (const key of FOLDABLE_KEYS)
-    if (key in json2)
+  for (const key2 of FOLDABLE_KEYS)
+    if (key2 in json2)
       return;
   const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
   let folded = null;
@@ -60643,20 +60643,20 @@ function finalize(ctx, schema) {
       assignProps(schema2, _cached);
       const isParentRef = zodSchema._zod.parent === ref;
       if (isParentRef) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (!(key in _cached)) {
-            delete schema2[key];
+          if (!(key2 in _cached)) {
+            delete schema2[key2];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
-            delete schema2[key];
+          if (key2 in refSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(refSeen.def[key2])) {
+            delete schema2[key2];
           }
         }
       }
@@ -60668,11 +60668,11 @@ function finalize(ctx, schema) {
       if (parentSeen?.schema.$ref) {
         schema2.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key in schema2) {
-            if (key === "$ref" || key === "allOf")
+          for (const key2 in schema2) {
+            if (key2 === "$ref" || key2 === "allOf")
               continue;
-            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
-              delete schema2[key];
+            if (key2 in parentSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(parentSeen.def[key2])) {
+              delete schema2[key2];
             }
           }
         }
@@ -60805,8 +60805,8 @@ function isTransforming(_schema, _ctx) {
     return isTransforming(def.in, ctx) || isTransforming(def.out, ctx);
   }
   if (def.type === "object") {
-    for (const key in def.shape) {
-      if (isTransforming(def.shape[key], ctx))
+    for (const key2 in def.shape) {
+      if (isTransforming(def.shape[key2], ctx))
         return true;
     }
     return false;
@@ -60844,13 +60844,13 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
 };
 
 // node_modules/zod/v4/core/json-schema-processors.js
-var narrowMin = (agg, key, value) => {
-  if (agg[key] === void 0 || value > agg[key])
-    agg[key] = value;
+var narrowMin = (agg, key2, value) => {
+  if (agg[key2] === void 0 || value > agg[key2])
+    agg[key2] = value;
 };
-var narrowMax = (agg, key, value) => {
-  if (agg[key] === void 0 || value < agg[key])
-    agg[key] = value;
+var narrowMax = (agg, key2, value) => {
+  if (agg[key2] === void 0 || value < agg[key2])
+    agg[key2] = value;
 };
 var narrowBoth = (agg, value) => {
   narrowMin(agg, "minimum", value);
@@ -61188,17 +61188,17 @@ var objectProcessor = (schema, ctx, _json, params) => {
   }
   json2.type = "object";
   json2.properties = {};
-  for (const key in shape) {
-    assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+  for (const key2 in shape) {
+    assignProp(json2.properties, key2, processSchema(shape[key2], ctx, {
       ...params,
-      path: [...params.path, "properties", key]
+      path: [...params.path, "properties", key2]
     }));
   }
   const requiredKeys = [];
-  for (const key of Object.keys(shape)) {
-    const field = def.shape[key];
+  for (const key2 of Object.keys(shape)) {
+    const field = def.shape[key2];
     if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
-      requiredKeys.push(key);
+      requiredKeys.push(key2);
     }
   }
   if (requiredKeys.length > 0) {
@@ -61355,8 +61355,8 @@ function rewriteKeyNames(ctx) {
       bySchema.set(entry.schema, entry);
   }
   const rewrites = /* @__PURE__ */ new Map();
-  for (const record13 of pendingRecords.get(ctx) ?? []) {
-    const seen = ctx.seen.get(record13);
+  for (const record14 of pendingRecords.get(ctx) ?? []) {
+    const seen = ctx.seen.get(record14);
     const names = (seen?.def ?? seen?.schema)?.propertyNames;
     if (!names || names === true || rewrites.has(names))
       continue;
@@ -61573,9 +61573,9 @@ function toJSONSchema(input4, params) {
     };
     ctx2.external = external;
     for (const entry of registry2._idmap.entries()) {
-      const [key, schema] = entry;
+      const [key2, schema] = entry;
       extractDefs(ctx2, schema);
-      assignProp(schemas3, key, finalize(ctx2, schema));
+      assignProp(schemas3, key2, finalize(ctx2, schema));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -61890,17 +61890,17 @@ __export(checks_exports2, {
 
 // node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-function _lazyMethod(proto, key, make) {
-  Object.defineProperty(proto, key, {
+function _lazyMethod(proto, key2, make) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     enumerable: false,
     get() {
       const value = make(this);
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
       return value;
     },
     set(value) {
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
     }
   });
 }
@@ -63570,11 +63570,11 @@ function resolveRef(ref, ctx) {
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
   if (path[0] === defsKey) {
-    const key = path[1] === void 0 ? void 0 : decodeJSONPointerSegment(path[1]);
-    if (!key || !ctx.defs[key]) {
+    const key2 = path[1] === void 0 ? void 0 : decodeJSONPointerSegment(path[1]);
+    if (!key2 || !ctx.defs[key2]) {
       throw new Error(`Reference not found: ${ref}`);
     }
-    return ctx.defs[key];
+    return ctx.defs[key2];
   }
   throw new Error(`Reference not found: ${ref}`);
 }
@@ -63609,16 +63609,16 @@ function checkObjectGuards(objectSchema, guards) {
       });
     }
     if (guards.keySchema) {
-      for (const key of keys) {
-        const result = guards.keySchema.safeParse(key);
+      for (const key2 of keys) {
+        const result = guards.keySchema.safeParse(key2);
         if (result.success)
           continue;
         payload.issues.push({
           code: "invalid_key",
           origin: "record",
           issues: result.error.issues,
-          input: key,
-          path: [key],
+          input: key2,
+          path: [key2],
           continue: true
         });
       }
@@ -63643,20 +63643,20 @@ function canonicalKey(value, seen) {
     if (Array.isArray(value)) {
       const parts2 = [];
       for (const item of value) {
-        const key = canonicalKey(item, seen);
-        if (key === null)
+        const key2 = canonicalKey(item, seen);
+        if (key2 === null)
           return null;
-        parts2.push(key);
+        parts2.push(key2);
       }
       return `a${parts2.length}:[${parts2.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
     const parts = [];
     for (const k of keys) {
-      const key = canonicalKey(value[k], seen);
-      if (key === null)
+      const key2 = canonicalKey(value[k], seen);
+      if (key2 === null)
         return null;
-      parts.push(`${k.length}:${k}=${key}`);
+      parts.push(`${k.length}:${k}=${key2}`);
     }
     return `o${parts.length}:{${parts.join(",")}}`;
   } finally {
@@ -63696,10 +63696,10 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub]) => {
-    if (SCHEMA_KEYWORDS.has(key))
+  return Object.entries(value).some(([key2, sub]) => {
+    if (SCHEMA_KEYWORDS.has(key2))
       return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub !== "object" || sub === null)
+    if (!SCHEMA_MAP_KEYWORDS.has(key2) || typeof sub !== "object" || sub === null)
       return false;
     return Object.values(sub).some(containsRef);
   });
@@ -63715,12 +63715,12 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.uniqueItems === true) {
       const firstSeen = /* @__PURE__ */ new Map();
       for (let i = 0; i < items.length; i++) {
-        const key = canonicalKey(items[i], /* @__PURE__ */ new Set());
-        if (key === null)
+        const key2 = canonicalKey(items[i], /* @__PURE__ */ new Set());
+        if (key2 === null)
           continue;
-        const first2 = firstSeen.get(key);
+        const first2 = firstSeen.get(key2);
         if (first2 === void 0) {
-          firstSeen.set(key, i);
+          firstSeen.set(key2, i);
           continue;
         }
         payload.issues.push({
@@ -63959,9 +63959,9 @@ function convertBaseSchema(schema, ctx) {
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
-      for (const [key, propSchema] of Object.entries(properties)) {
+      for (const [key2, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape, key2, requiredSet.has(key2) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
@@ -63996,12 +63996,12 @@ function convertBaseSchema(schema, ctx) {
             if (!isPlainObject(payload.value))
               return;
             const unrecognized = [];
-            for (const key of Object.keys(payload.value)) {
-              if (propertyKeys.includes(key))
+            for (const key2 of Object.keys(payload.value)) {
+              if (propertyKeys.includes(key2))
                 continue;
-              if (patterns.some((regex) => regex.test(key)))
+              if (patterns.some((regex) => regex.test(key2)))
                 continue;
-              unrecognized.push(key);
+              unrecognized.push(key2);
             }
             if (unrecognized.length) {
               payload.issues.push({
@@ -64132,38 +64132,38 @@ function convertSchema(schema, ctx) {
   }
   const extraMeta = {};
   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
-  for (const key of coreMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of coreMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
-  for (const key of contentMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of contentMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "object" && schema.$ref === void 0) {
     if (schema.propertyNames !== void 0 && !containsRef(schema.propertyNames)) {
       extraMeta.propertyNames = schema.propertyNames;
     }
-    for (const key of ["minProperties", "maxProperties"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["minProperties", "maxProperties"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "array" && schema.$ref === void 0) {
     if (schema.contains !== void 0 && !containsRef(schema.contains)) {
       extraMeta.contains = schema.contains;
     }
-    for (const key of ["uniqueItems", "minContains", "maxContains"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["uniqueItems", "minContains", "maxContains"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
-  for (const key of Object.keys(schema)) {
-    if (!RECOGNIZED_KEYS.has(key)) {
-      assignProp(extraMeta, key, schema[key]);
+  for (const key2 of Object.keys(schema)) {
+    if (!RECOGNIZED_KEYS.has(key2)) {
+      assignProp(extraMeta, key2, schema[key2]);
     }
   }
   if (Object.keys(extraMeta).length > 0) {
@@ -64697,10 +64697,10 @@ function parseWireJson(input4) {
         if (text[next] !== ":")
           continue;
         const keys = objects[objects.length - 1];
-        const key = JSON.parse(text.slice(start, index + 1));
-        if (keys.has(key))
+        const key2 = JSON.parse(text.slice(start, index + 1));
+        if (keys.has(key2))
           throw new Error("Duplicate JSON field.");
-        keys.add(key);
+        keys.add(key2);
       }
     }
     return value;
@@ -64860,6 +64860,63 @@ var liveActivityTokenRegistrationRequestSchema = external_exports.object({
   pushToStartToken: external_exports.string().min(1).max(4096).optional(),
   environment: external_exports.enum(pushEnvironments).optional(),
   activityId: external_exports.string().min(1).max(128).optional()
+}).strict();
+
+// packages/protocol/dist/collaboration.js
+var collaborationLeaseResourceSchema = external_exports.enum(["session-turn", "terminal-input"]);
+var collaborationLeaseHolderSchema = external_exports.object({
+  connectionId: external_exports.string().min(1).max(128),
+  deviceId: external_exports.string().min(1).max(160),
+  membershipId: external_exports.string().min(1).max(160).optional(),
+  displayName: external_exports.string().min(1).max(160).optional()
+}).strict();
+var collaborationLeaseSchema = external_exports.object({
+  leaseId: external_exports.string().min(1).max(128),
+  generation: external_exports.number().int().positive().safe(),
+  resource: collaborationLeaseResourceSchema,
+  resourceId: external_exports.string().min(1).max(256),
+  holder: collaborationLeaseHolderSchema,
+  state: external_exports.enum(["active", "interrupting"]),
+  acquiredAt: external_exports.number().int().nonnegative().safe(),
+  expiresAt: external_exports.number().int().nonnegative().safe(),
+  renewable: external_exports.boolean(),
+  disconnectedAt: external_exports.number().int().nonnegative().safe().optional()
+}).strict();
+var collaborationLeaseAcquireRequestSchema = external_exports.object({
+  resource: collaborationLeaseResourceSchema,
+  resourceId: external_exports.string().min(1).max(256),
+  expectedGeneration: external_exports.number().int().nonnegative().safe(),
+  ttlMs: external_exports.number().int().positive().safe().optional(),
+  renewable: external_exports.boolean().optional()
+}).strict();
+var collaborationLeaseRenewRequestSchema = external_exports.object({
+  leaseId: external_exports.string().min(1).max(128),
+  generation: external_exports.number().int().positive().safe(),
+  ttlMs: external_exports.number().int().positive().safe().optional()
+}).strict();
+var collaborationLeaseReleaseRequestSchema = external_exports.object({
+  leaseId: external_exports.string().min(1).max(128),
+  generation: external_exports.number().int().positive().safe()
+}).strict();
+var collaborationLeaseReleaseResultSchema = external_exports.object({
+  leaseId: external_exports.string().min(1).max(128),
+  generation: external_exports.number().int().positive().safe(),
+  released: external_exports.literal(true)
+}).strict();
+var collaborationResourceStateSchema = external_exports.object({
+  resource: collaborationLeaseResourceSchema,
+  resourceId: external_exports.string().min(1).max(256),
+  generation: external_exports.number().int().nonnegative().safe()
+}).strict();
+var collaborationDescribeResultSchema = external_exports.object({
+  version: external_exports.literal(1),
+  self: collaborationLeaseHolderSchema,
+  limits: external_exports.object({
+    maxWritersPerSession: external_exports.literal(1),
+    maxActiveLeases: external_exports.number().int().positive().safe()
+  }).strict(),
+  leases: external_exports.array(collaborationLeaseSchema),
+  resources: external_exports.array(collaborationResourceStateSchema)
 }).strict();
 
 // packages/protocol/dist/workspace-git.js
@@ -65079,21 +65136,24 @@ function base64ToBytes(encoded, options = {}) {
 function parseRtcIceServer(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     return void 0;
-  const record13 = value;
-  const urls = record13.urls;
+  const record14 = value;
+  const urls = record14.urls;
   if (typeof urls !== "string" && !(Array.isArray(urls) && urls.every((item) => typeof item === "string"))) {
     return void 0;
   }
   return {
     urls,
-    ...typeof record13.username === "string" ? { username: record13.username } : {},
-    ...typeof record13.credential === "string" ? { credential: record13.credential } : {}
+    ...typeof record14.username === "string" ? { username: record14.username } : {},
+    ...typeof record14.credential === "string" ? { credential: record14.credential } : {}
   };
 }
 
 // packages/protocol/dist/index.js
 var WEBRTC_RESUME_CAPABILITY = "transport.webrtc.resume.v1";
 var RELAY_RESUME_CAPABILITY = "transport.relay.resume.v1";
+var REMOTE_MULTI_CLIENT_CAPABILITY = "remote.multi-client.v1";
+var REMOTE_DEVICE_METADATA_CAPABILITY = "remote.device-metadata.v1";
+var REMOTE_COLLABORATION_CAPABILITY = "remote.collaboration.v1";
 var WEBRTC_LEASE_MS = 3e5;
 var PROTOCOL_VERSION = 1;
 var MAX_CONTROL_FRAME_BYTES = 64 * 1024;
@@ -65167,6 +65227,7 @@ var controlFrameTypes = [
   "connection.lease.ack",
   "connection.lease.close",
   "host.attention.signal",
+  "device.updated",
   "ping",
   "pong",
   "error"
@@ -65197,6 +65258,10 @@ var rpcMethods = [
   "dsh.web.lan.direct.open",
   "dsh.web.lan.direct.close",
   "remote.history.configure",
+  "collaboration.describe",
+  "collaboration.lease.acquire",
+  "collaboration.lease.renew",
+  "collaboration.lease.release",
   "harness.api.call",
   "harness.api.transfer.open",
   "harness.api.transfer.chunk",
@@ -65262,11 +65327,19 @@ var errorCodes = [
   "TOKEN_EXPIRED",
   "DEVICE_NOT_FOUND",
   "DEVICE_REVOKED",
+  "DEVICE_SUSPENDED",
   "DEVICE_OWNERSHIP_REQUIRED",
   "MEMBERSHIP_REQUIRED",
   "PEER_IDENTITY_MISMATCH",
   "HOST_REGISTRATION_CODE_NOT_FOUND",
   "HOST_REGISTRATION_CODE_EXPIRED",
+  // Collaboration
+  "SESSION_LEASE_REQUIRED",
+  "SESSION_LEASE_OWNED",
+  "SESSION_LEASE_EXPIRED",
+  "SESSION_LEASE_TAKEOVER_PENDING",
+  "TERMINAL_LEASE_REQUIRED",
+  "APPROVAL_OWNER_REQUIRED",
   "HOST_REGISTRATION_CODE_CONSUMED",
   // Connection / Transport
   "HOST_OFFLINE",
@@ -65312,7 +65385,10 @@ var controlCapabilities = [
   WEBRTC_RESUME_CAPABILITY,
   RELAY_RESUME_CAPABILITY,
   ATTENTION_SIGNAL_CAPABILITY,
-  PUSH_WAKE_CAPABILITY
+  PUSH_WAKE_CAPABILITY,
+  REMOTE_MULTI_CLIENT_CAPABILITY,
+  REMOTE_DEVICE_METADATA_CAPABILITY,
+  REMOTE_COLLABORATION_CAPABILITY
 ];
 function selectCapabilities(offered, supported) {
   const offeredCapabilities = new Set(offered);
@@ -65365,7 +65441,16 @@ var hostDeviceDescriptorSchema = external_exports.object({
   platform: devicePlatformSchema,
   identityKey: identityKeySchema,
   clientVersion: deviceVersionSchema,
-  harnessVersion: deviceVersionSchema.optional()
+  harnessVersion: deviceVersionSchema.optional(),
+  nameVersion: external_exports.number().int().positive().safe().optional(),
+  productId: external_exports.string().min(1).max(128).optional(),
+  appId: external_exports.string().min(1).max(256).optional(),
+  appVariant: external_exports.enum(["stable", "beta", "dev"]).optional(),
+  channel: external_exports.string().min(1).max(64).optional(),
+  installationId: external_exports.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: external_exports.string().min(1).max(64).optional()
 }).strict();
 var clientDeviceDescriptorSchema = external_exports.object({
   deviceId: deviceIdSchema,
@@ -65373,7 +65458,16 @@ var clientDeviceDescriptorSchema = external_exports.object({
   role: external_exports.literal("client"),
   platform: devicePlatformSchema,
   identityKey: identityKeySchema,
-  clientVersion: deviceVersionSchema
+  clientVersion: deviceVersionSchema,
+  nameVersion: external_exports.number().int().positive().safe().optional(),
+  productId: external_exports.string().min(1).max(128).optional(),
+  appId: external_exports.string().min(1).max(256).optional(),
+  appVariant: external_exports.enum(["stable", "beta", "dev"]).optional(),
+  channel: external_exports.string().min(1).max(64).optional(),
+  installationId: external_exports.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: external_exports.string().min(1).max(64).optional()
 }).strict();
 var accountDeviceDescriptorSchema = external_exports.union([
   hostDeviceDescriptorSchema,
@@ -65387,6 +65481,15 @@ var deviceDescriptorSchema = external_exports.object({
   identityKey: identityKeySchema,
   clientVersion: deviceVersionSchema,
   harnessVersion: deviceVersionSchema.optional(),
+  nameVersion: external_exports.number().int().positive().safe().optional(),
+  productId: external_exports.string().min(1).max(128).optional(),
+  appId: external_exports.string().min(1).max(256).optional(),
+  appVariant: external_exports.enum(["stable", "beta", "dev"]).optional(),
+  channel: external_exports.string().min(1).max(64).optional(),
+  installationId: external_exports.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: external_exports.string().min(1).max(64).optional(),
   attentionDigest: attentionDigestSchema.optional()
 });
 var devicePresenceResponseSchema = external_exports.object({
@@ -65395,6 +65498,12 @@ var devicePresenceResponseSchema = external_exports.object({
   lastSeenAt: external_exports.number().int().min(0).safe().nullable().optional(),
   attentionDigest: attentionDigestSchema.optional()
 });
+var deviceUpdatedPayloadSchema = external_exports.object({
+  deviceId: external_exports.string().min(1).max(128),
+  name: external_exports.string().trim().min(1).max(MAX_DEVICE_NAME_LENGTH),
+  nameVersion: external_exports.number().int().positive().safe(),
+  updatedAt: external_exports.number().int().positive().safe()
+}).strict();
 var deviceRegistrationRequestSchema = external_exports.object({
   v: external_exports.literal(PROTOCOL_VERSION),
   device: accountDeviceDescriptorSchema
@@ -65611,6 +65720,7 @@ var controlFramePayloadSchemas = {
   "connection.lease.ack": connectionLeaseAckSchema,
   "connection.lease.close": external_exports.object({ connectionId: external_exports.string().min(1).max(128) }),
   "host.attention.signal": hostAttentionSignalPayloadSchema,
+  "device.updated": deviceUpdatedPayloadSchema,
   "ping": pingPongPayloadSchema,
   "pong": pingPongPayloadSchema,
   "error": controlErrorPayloadSchema
@@ -68342,10 +68452,10 @@ function eddsa(Point, cHash, eddsaOpts = {}) {
   function modN_LE(hash3) {
     return Fn2.create(bytesToNumberLE(hash3));
   }
-  function getPrivateScalar(key) {
+  function getPrivateScalar(key2) {
     const len = lengths.secretKey;
-    key = ensureBytes("private key", key, len);
-    const hashed = ensureBytes("hashed private key", cHash(key), 2 * len);
+    key2 = ensureBytes("private key", key2, len);
+    const hashed = ensureBytes("hashed private key", cHash(key2), 2 * len);
     const head = adjustScalarBytes3(hashed.slice(0, len));
     const prefix = hashed.slice(len, 2 * len);
     const scalar = modN_LE(head);
@@ -68420,12 +68530,12 @@ function eddsa(Point, cHash, eddsaOpts = {}) {
     const secretKey2 = utils.randomSecretKey(seed);
     return { secretKey: secretKey2, publicKey: getPublicKey(secretKey2) };
   }
-  function isValidSecretKey(key) {
-    return isBytes(key) && key.length === Fn2.BYTES;
+  function isValidSecretKey(key2) {
+    return isBytes(key2) && key2.length === Fn2.BYTES;
   }
-  function isValidPublicKey(key, zip215) {
+  function isValidPublicKey(key2, zip215) {
     try {
-      return !!Point.fromBytes(key, zip215);
+      return !!Point.fromBytes(key2, zip215);
     } catch (error62) {
       return false;
     }
@@ -72359,8 +72469,8 @@ function checkBlake2Opts(outputLen, opts = {}, keyLen, saltLen, persLen) {
   anumber2(keyLen);
   if (outputLen <= 0 || outputLen > keyLen)
     throw new Error('"dkLen" must be 1..' + keyLen + ", got " + outputLen);
-  const { key, salt, personalization } = opts;
-  if (key !== void 0 && (key.length < 1 || key.length > keyLen))
+  const { key: key2, salt, personalization } = opts;
+  if (key2 !== void 0 && (key2.length < 1 || key2.length > keyLen))
     throw new Error('"key" expected to be undefined or of length=1..' + keyLen);
   if (salt !== void 0)
     abytes2(salt, saltLen, "salt");
@@ -72488,11 +72598,11 @@ var _BLAKE2b = class extends _BLAKE2 {
     const olen = opts.dkLen === void 0 ? 64 : opts.dkLen;
     super(128, olen);
     checkBlake2Opts(olen, opts, 64, 16, 16);
-    let { key, personalization, salt } = opts;
+    let { key: key2, personalization, salt } = opts;
     let keyLength2 = 0;
-    if (key !== void 0) {
-      abytes2(key, void 0, "key");
-      keyLength2 = key.length;
+    if (key2 !== void 0) {
+      abytes2(key2, void 0, "key");
+      keyLength2 = key2.length;
     }
     this.v0l ^= this.outputLen | keyLength2 << 8 | 1 << 16 | 1 << 24;
     if (salt !== void 0) {
@@ -72511,9 +72621,9 @@ var _BLAKE2b = class extends _BLAKE2 {
       this.v7l ^= swap8IfBE(pers[2]);
       this.v7h ^= swap8IfBE(pers[3]);
     }
-    if (key !== void 0) {
+    if (key2 !== void 0) {
       const tmp = new Uint8Array(this.blockLen);
-      tmp.set(key);
+      tmp.set(key2);
       this.update(tmp);
       clean2(tmp);
     }
@@ -72654,11 +72764,11 @@ var _BLAKE2s = class extends _BLAKE2 {
     const olen = opts.dkLen === void 0 ? 32 : opts.dkLen;
     super(64, olen);
     checkBlake2Opts(olen, opts, 32, 8, 8);
-    let { key, personalization, salt } = opts;
+    let { key: key2, personalization, salt } = opts;
     let keyLength2 = 0;
-    if (key !== void 0) {
-      abytes2(key, void 0, "key");
-      keyLength2 = key.length;
+    if (key2 !== void 0) {
+      abytes2(key2, void 0, "key");
+      keyLength2 = key2.length;
     }
     this.v0 ^= this.outputLen | keyLength2 << 8 | 1 << 16 | 1 << 24;
     if (salt !== void 0) {
@@ -72673,9 +72783,9 @@ var _BLAKE2s = class extends _BLAKE2 {
       this.v6 ^= swap8IfBE(pers[0]);
       this.v7 ^= swap8IfBE(pers[1]);
     }
-    if (key !== void 0) {
+    if (key2 !== void 0) {
       const tmp = new Uint8Array(this.blockLen);
-      tmp.set(key);
+      tmp.set(key2);
       this.update(tmp);
       clean2(tmp);
     }
@@ -72725,9 +72835,9 @@ var _HMAC = class {
   canXOF = false;
   finished = false;
   destroyed = false;
-  constructor(hash3, key) {
+  constructor(hash3, key2) {
     ahash(hash3);
-    abytes2(key, void 0, "key");
+    abytes2(key2, void 0, "key");
     this.iHash = hash3.create();
     if (typeof this.iHash.update !== "function")
       throw new Error("expected Hash instance");
@@ -72735,7 +72845,7 @@ var _HMAC = class {
     this.outputLen = this.iHash.outputLen;
     const blockLen = this.blockLen;
     const pad = new Uint8Array(blockLen);
-    pad.set(key.length > blockLen ? hash3.create().update(key).digest() : key);
+    pad.set(key2.length > blockLen ? hash3.create().update(key2).digest() : key2);
     for (let i = 0; i < pad.length; i++)
       pad[i] ^= 54;
     this.iHash.update(pad);
@@ -72788,16 +72898,16 @@ var _HMAC = class {
   }
 };
 var hmac = /* @__PURE__ */ (() => {
-  const hmac_ = ((hash3, key, message) => new _HMAC(hash3, key).update(message).digest());
-  hmac_.create = (hash3, key) => new _HMAC(hash3, key);
+  const hmac_ = ((hash3, key2, message) => new _HMAC(hash3, key2).update(message).digest());
+  hmac_.create = (hash3, key2) => new _HMAC(hash3, key2);
   return hmac_;
 })();
 
 // node_modules/@lukeburns/clatterjs/dist/crypto/hash.js
 function makeHash(name2, hash3, hashLen, blockLen) {
   const doHash = (data2) => hash3.create().update(data2).digest();
-  const hmac1 = (key, data2) => hmac(hash3, key, data2);
-  const hmacMany = (key, parts) => hmac1(key, parts.length === 1 ? parts[0] : concatBytes2(...parts));
+  const hmac1 = (key2, data2) => hmac(hash3, key2, data2);
+  const hmacMany = (key2, parts) => hmac1(key2, parts.length === 1 ? parts[0] : concatBytes2(...parts));
   return {
     name: name2,
     hashLen,
@@ -72916,16 +73026,16 @@ function equalBytes2(a, b) {
 function wrapMacConstructor(keyLen, macCons, fromMsg) {
   const mac3 = macCons;
   const getArgs = fromMsg || (() => []);
-  const macC = (msg, key) => mac3(key, ...getArgs(msg)).update(msg).digest();
+  const macC = (msg, key2) => mac3(key2, ...getArgs(msg)).update(msg).digest();
   const tmp = mac3(new Uint8Array(keyLen), ...getArgs(new Uint8Array(0)));
   macC.outputLen = tmp.outputLen;
   macC.blockLen = tmp.blockLen;
-  macC.create = (key, ...args) => mac3(key, ...args);
+  macC.create = (key2, ...args) => mac3(key2, ...args);
   return macC;
 }
 var wrapCipher = /* @__NO_SIDE_EFFECTS__ */ (params, constructor) => {
-  function wrappedCipher(key, ...args) {
-    abytes4(key, void 0, "key");
+  function wrappedCipher(key2, ...args) {
+    abytes4(key2, void 0, "key");
     if (params.nonceLength !== void 0) {
       const nonce = args[0];
       abytes4(nonce, params.varSizeNonce ? void 0 : params.nonceLength, "nonce");
@@ -72939,7 +73049,7 @@ var wrapCipher = /* @__NO_SIDE_EFFECTS__ */ (params, constructor) => {
     }
     if (params.withAAD && args[aadStart] !== void 0)
       abytes4(args[aadStart], void 0, "AAD");
-    const cipher = constructor(key, ...args);
+    const cipher = constructor(key2, ...args);
     const checkOutput = (fnLength, output2) => {
       if (output2 !== void 0) {
         if (fnLength !== 2)
@@ -73006,7 +73116,7 @@ var BLOCK_LEN = 64;
 var BLOCK_LEN32 = 16;
 var MAX_COUNTER = /* @__PURE__ */ (() => 2 ** 32 - 1)();
 var U32_EMPTY = /* @__PURE__ */ Uint32Array.of();
-function runCipher(core, sigma, key, nonce, data2, output2, counter, rounds) {
+function runCipher(core, sigma, key2, nonce, data2, output2, counter, rounds) {
   const len = data2.length;
   const block = new Uint8Array(BLOCK_LEN);
   const b32 = u322(block);
@@ -73015,7 +73125,7 @@ function runCipher(core, sigma, key, nonce, data2, output2, counter, rounds) {
   const o32 = isAligned ? u322(output2) : U32_EMPTY;
   if (!isLE2) {
     for (let pos = 0; pos < len; counter++) {
-      core(sigma, key, nonce, b32, counter, rounds);
+      core(sigma, key2, nonce, b32, counter, rounds);
       swap32IfBE2(b32);
       if (counter >= MAX_COUNTER)
         throw new Error("arx: counter overflow");
@@ -73029,7 +73139,7 @@ function runCipher(core, sigma, key, nonce, data2, output2, counter, rounds) {
     return;
   }
   for (let pos = 0; pos < len; counter++) {
-    core(sigma, key, nonce, b32, counter, rounds);
+    core(sigma, key2, nonce, b32, counter, rounds);
     if (counter >= MAX_COUNTER)
       throw new Error("arx: counter overflow");
     const take = Math.min(BLOCK_LEN, len - pos);
@@ -73059,8 +73169,8 @@ function createCipher(core, opts) {
   anumber4(rounds);
   abool2(counterRight);
   abool2(allowShortKeys);
-  return (key, nonce, data2, output2, counter = 0) => {
-    abytes4(key, void 0, "key");
+  return (key2, nonce, data2, output2, counter = 0) => {
+    abytes4(key2, void 0, "key");
     abytes4(nonce, void 0, "nonce");
     abytes4(data2, void 0, "data");
     const len = data2.length;
@@ -73069,20 +73179,20 @@ function createCipher(core, opts) {
     if (counter < 0 || counter >= MAX_COUNTER)
       throw new Error("arx: counter overflow");
     const toClean = [];
-    let l = key.length;
+    let l = key2.length;
     let k;
     let sigma;
     if (l === 32) {
-      toClean.push(k = copyBytes4(key));
+      toClean.push(k = copyBytes4(key2));
       sigma = sigma32_32;
     } else if (l === 16 && allowShortKeys) {
       k = new Uint8Array(32);
-      k.set(key);
-      k.set(key, 16);
+      k.set(key2);
+      k.set(key2, 16);
       sigma = sigma16_32;
       toClean.push(k);
     } else {
-      abytes4(key, 32, "arx key");
+      abytes4(key2, 32, "arx key");
       throw new Error("invalid key size");
     }
     if (!isLE2 || !isAligned32(nonce))
@@ -73138,16 +73248,16 @@ var Poly1305 = class {
   finished = false;
   destroyed = false;
   // Can be speed-up using BigUint64Array, at the cost of complexity
-  constructor(key) {
-    key = copyBytes4(abytes4(key, 32, "key"));
-    const t0 = u8to16(key, 0);
-    const t1 = u8to16(key, 2);
-    const t2 = u8to16(key, 4);
-    const t3 = u8to16(key, 6);
-    const t4 = u8to16(key, 8);
-    const t5 = u8to16(key, 10);
-    const t6 = u8to16(key, 12);
-    const t7 = u8to16(key, 14);
+  constructor(key2) {
+    key2 = copyBytes4(abytes4(key2, 32, "key"));
+    const t0 = u8to16(key2, 0);
+    const t1 = u8to16(key2, 2);
+    const t2 = u8to16(key2, 4);
+    const t3 = u8to16(key2, 6);
+    const t4 = u8to16(key2, 8);
+    const t5 = u8to16(key2, 10);
+    const t6 = u8to16(key2, 12);
+    const t7 = u8to16(key2, 14);
     this.r[0] = t0 & 8191;
     this.r[1] = (t0 >>> 13 | t1 << 3) & 8191;
     this.r[2] = (t1 >>> 10 | t2 << 6) & 7939;
@@ -73159,7 +73269,7 @@ var Poly1305 = class {
     this.r[8] = (t6 >>> 8 | t7 << 8) & 8191;
     this.r[9] = t7 >>> 5 & 127;
     for (let i = 0; i < 8; i++)
-      this.pad[i] = u8to16(key, 16 + 2 * i);
+      this.pad[i] = u8to16(key2, 16 + 2 * i);
   }
   process(data2, offset2, isLast = false) {
     const hibit = isLast ? 0 : 1 << 11;
@@ -73371,7 +73481,7 @@ var Poly1305 = class {
     return res;
   }
 };
-var poly1305 = /* @__PURE__ */ wrapMacConstructor(32, (key) => new Poly1305(key));
+var poly1305 = /* @__PURE__ */ wrapMacConstructor(32, (key2) => new Poly1305(key2));
 
 // node_modules/@noble/ciphers/chacha.js
 function chachaCore(s, k, n, out, cnt, rounds = 20) {
@@ -73474,10 +73584,10 @@ var updatePadded = (h, msg) => {
     h.update(ZEROS16.subarray(leftover));
 };
 var ZEROS32 = /* @__PURE__ */ new Uint8Array(32);
-function computeTag(fn, key, nonce, ciphertext, AAD) {
+function computeTag(fn, key2, nonce, ciphertext, AAD) {
   if (AAD !== void 0)
     abytes4(AAD, void 0, "AAD");
-  const authKey = fn(key, nonce, ZEROS32);
+  const authKey = fn(key2, nonce, ZEROS32);
   const lengths = u64Lengths(ciphertext.length, AAD ? AAD.length : 0, true);
   const h = poly1305.create(authKey);
   if (AAD)
@@ -73488,7 +73598,7 @@ function computeTag(fn, key, nonce, ciphertext, AAD) {
   clean3(authKey, lengths);
   return res;
 }
-var _poly1305_aead = (xorStream) => (key, nonce, AAD) => {
+var _poly1305_aead = (xorStream) => (key2, nonce, AAD) => {
   const tagLength = 16;
   return {
     encrypt(plaintext, output2) {
@@ -73496,8 +73606,8 @@ var _poly1305_aead = (xorStream) => (key, nonce, AAD) => {
       output2 = getOutput(plength + tagLength, output2, false);
       output2.set(plaintext);
       const oPlain = output2.subarray(0, -tagLength);
-      xorStream(key, nonce, oPlain, oPlain, 1);
-      const tag = computeTag(xorStream, key, nonce, oPlain, AAD);
+      xorStream(key2, nonce, oPlain, oPlain, 1);
+      const tag = computeTag(xorStream, key2, nonce, oPlain, AAD);
       output2.set(tag, plength);
       clean3(tag);
       return output2;
@@ -73506,13 +73616,13 @@ var _poly1305_aead = (xorStream) => (key, nonce, AAD) => {
       output2 = getOutput(ciphertext.length - tagLength, output2, false);
       const data2 = ciphertext.subarray(0, -tagLength);
       const passedTag = ciphertext.subarray(-tagLength);
-      const tag = computeTag(xorStream, key, nonce, data2, AAD);
+      const tag = computeTag(xorStream, key2, nonce, data2, AAD);
       if (!equalBytes2(passedTag, tag)) {
         clean3(tag);
         throw new Error("invalid tag");
       }
       output2.set(ciphertext.subarray(0, -tagLength));
-      xorStream(key, nonce, output2, output2, 1);
+      xorStream(key2, nonce, output2, output2, 1);
       clean3(tag);
       return output2;
     }
@@ -73542,43 +73652,43 @@ var chachaPoly = /* @__PURE__ */ (() => {
     name: "ChaChaPoly",
     keyLen,
     tagLen,
-    encrypt(key, nonce, ad, plaintext, out) {
-      const ct = chacha20poly1305(key, chachaNonce(nonce), ad).encrypt(plaintext);
+    encrypt(key2, nonce, ad, plaintext, out) {
+      const ct = chacha20poly1305(key2, chachaNonce(nonce), ad).encrypt(plaintext);
       out.set(ct);
     },
-    encryptInPlace(key, nonce, ad, inOut, plaintextLen) {
+    encryptInPlace(key2, nonce, ad, inOut, plaintextLen) {
       const sub = inOut.subarray(0, plaintextLen + tagLen);
       const pt = inOut.subarray(0, plaintextLen);
       try {
-        const ct = chacha20poly1305(key, chachaNonce(nonce), ad).encrypt(pt);
+        const ct = chacha20poly1305(key2, chachaNonce(nonce), ad).encrypt(pt);
         sub.set(ct);
         return ct.length;
       } catch (e) {
         throw asErr(e, "Encrypt");
       }
     },
-    decrypt(key, nonce, ad, ciphertext, out) {
+    decrypt(key2, nonce, ad, ciphertext, out) {
       try {
-        const pt = chacha20poly1305(key, chachaNonce(nonce), ad).decrypt(ciphertext);
+        const pt = chacha20poly1305(key2, chachaNonce(nonce), ad).decrypt(ciphertext);
         out.set(pt);
       } catch (e) {
         throw asErr(e, "Decrypt");
       }
     },
-    decryptInPlace(key, nonce, ad, inOut, ciphertextLen) {
+    decryptInPlace(key2, nonce, ad, inOut, ciphertextLen) {
       const sub = inOut.subarray(0, ciphertextLen);
       try {
-        const pt = chacha20poly1305(key, chachaNonce(nonce), ad).decrypt(sub);
+        const pt = chacha20poly1305(key2, chachaNonce(nonce), ad).decrypt(sub);
         inOut.set(pt);
         return pt.length;
       } catch (e) {
         throw asErr(e, "Decrypt");
       }
     },
-    rekey(key) {
+    rekey(key2) {
       const kNew = new Uint8Array(MAX_KEY_LEN + MAX_TAG_LEN);
       const z2 = new Uint8Array(keyLen);
-      const ct = chacha20poly1305(key, chachaNonce(U64_MAX2), new Uint8Array(0)).encrypt(z2);
+      const ct = chacha20poly1305(key2, chachaNonce(U64_MAX2), new Uint8Array(0)).encrypt(z2);
       kNew.set(ct);
       return kNew.subarray(0, keyLen);
     }
@@ -73626,10 +73736,10 @@ var NoiseIkSession = class {
       cipher: options.encryptChaChaPoly || options.decryptChaChaPoly ? {
         ...chachaPoly,
         ...options.encryptChaChaPoly ? {
-          encrypt(key, nonce, ad, plaintext, out) {
-            const encrypted = options.encryptChaChaPoly(key, nonce, ad, plaintext);
+          encrypt(key2, nonce, ad, plaintext, out) {
+            const encrypted = options.encryptChaChaPoly(key2, nonce, ad, plaintext);
             if (encrypted === void 0)
-              return chachaPoly.encrypt(key, nonce, ad, plaintext, out);
+              return chachaPoly.encrypt(key2, nonce, ad, plaintext, out);
             if (encrypted.byteLength !== plaintext.byteLength + chachaPoly.tagLen) {
               throw new NoiseSessionError("INVALID_ENCRYPTION_OUTPUT", "ChaChaPoly accelerator returned an invalid length.");
             }
@@ -73637,13 +73747,13 @@ var NoiseIkSession = class {
           }
         } : {},
         ...options.decryptChaChaPoly ? {
-          decrypt(key, nonce, ad, ciphertext, out) {
+          decrypt(key2, nonce, ad, ciphertext, out) {
             if (ciphertext.byteLength < chachaPoly.tagLen) {
-              return chachaPoly.decrypt(key, nonce, ad, ciphertext, out);
+              return chachaPoly.decrypt(key2, nonce, ad, ciphertext, out);
             }
-            const decrypted = options.decryptChaChaPoly(key, nonce, ad, ciphertext);
+            const decrypted = options.decryptChaChaPoly(key2, nonce, ad, ciphertext);
             if (decrypted === void 0)
-              return chachaPoly.decrypt(key, nonce, ad, ciphertext, out);
+              return chachaPoly.decrypt(key2, nonce, ad, ciphertext, out);
             if (decrypted.byteLength !== ciphertext.byteLength - chachaPoly.tagLen) {
               throw new NoiseSessionError("INVALID_DECRYPTION_OUTPUT", "ChaChaPoly accelerator returned an invalid length.");
             }
@@ -73754,10 +73864,10 @@ function createNoisePrologue(connectionId, hostDeviceId, clientDeviceId) {
   return new TextEncoder().encode(`DSH-REMOTE\0v=1\0connection=${connectionId}\0host=${hostDeviceId}\0client=${clientDeviceId}`);
 }
 function requireKey(value, label) {
-  const key = fromBase64Url(value);
-  if (key.byteLength !== 32)
+  const key2 = fromBase64Url(value);
+  if (key2.byteLength !== 32)
     throw new NoiseSessionError("INVALID_KEY", `${label} must be a 32-byte X25519 key.`);
-  return Uint8Array.from(key);
+  return Uint8Array.from(key2);
 }
 function constantTimeEqual(left, right) {
   if (left.byteLength !== right.byteLength)
@@ -73906,13 +74016,13 @@ var ServerCredentialStore = class {
     return void 0;
   }
   async save(credentials, keepPairing = false) {
-    const record13 = credentialSchema.parse({ schemaVersion: 1, ...credentials });
+    const record14 = credentialSchema.parse({ schemaVersion: 1, ...credentials });
     if (!keepPairing) await rm(join(dirname(this.path), "host-pairing.json"), { force: true });
     const revision = await this.advanceGeneration();
-    revisions.set(record13, revision);
-    await atomicWritePrivate(this.path, `${JSON.stringify(record13, null, 2)}
+    revisions.set(record14, revision);
+    await atomicWritePrivate(this.path, `${JSON.stringify(record14, null, 2)}
 `);
-    return record13;
+    return record14;
   }
   async advanceGeneration(revision = uuidV7()) {
     await atomicWritePrivate(this.generationPath, JSON.stringify(revision));
@@ -74058,9 +74168,9 @@ async function participants(lock) {
     const id7 = name2.slice(prefix.length);
     if (!/^\d+-[0-9a-f-]{36}$/.test(id7)) throw new ServerCredentialsBusyError();
     const path = join(dirname(lock), name2);
-    const record13 = await readLockRecord(path);
-    if (record13 === void 0) continue;
-    const match = new RegExp(`^${id7} (choosing|[1-9]\\d*)\\n$`).exec(record13);
+    const record14 = await readLockRecord(path);
+    if (record14 === void 0) continue;
+    const match = new RegExp(`^${id7} (choosing|[1-9]\\d*)\\n$`).exec(record14);
     if (match === null) throw new ServerCredentialsBusyError();
     const pid = Number(id7.slice(0, id7.indexOf("-")));
     if (await ownerExited(pid)) {
@@ -74075,9 +74185,9 @@ async function participants(lock) {
 }
 var HARD_LINK_UNSUPPORTED_CODES = /* @__PURE__ */ new Set(["EXDEV", "EOPNOTSUPP", "ENOTSUP", "ENOSYS"]);
 var HARD_LINK_PERMISSION_CODES = /* @__PURE__ */ new Set(["EPERM", "EACCES"]);
-async function publishExclusive(path, record13) {
+async function publishExclusive(path, record14) {
   const temporary = `${path}.${process.pid}.${uuidV7()}.tmp`;
-  await writeFile(temporary, record13, { mode: 384, flag: "wx" });
+  await writeFile(temporary, record14, { mode: 384, flag: "wx" });
   try {
     try {
       await link(temporary, path);
@@ -74188,15 +74298,15 @@ function isPlainObject2(data2) {
   return data2 && typeof data2 === "object" && !Array.isArray(data2);
 }
 function filterKeys(object6, filter) {
-  return Object.fromEntries(Object.entries(object6).filter(([key, value]) => filter(key, value)));
+  return Object.fromEntries(Object.entries(object6).filter(([key2, value]) => filter(key2, value)));
 }
 function mapValues(object6, transform2) {
-  return Object.fromEntries(Object.entries(object6).map(([key, value]) => [key, transform2(value, key)]));
+  return Object.fromEntries(Object.entries(object6).map(([key2, value]) => [key2, transform2(value, key2)]));
 }
 function pick2(source, keys, forced) {
   if (!keys) return { ...source };
   const result = {};
-  for (const key of keys) if (forced || source[key] !== void 0) result[key] = source[key];
+  for (const key2 of keys) if (forced || source[key2] !== void 0) result[key2] = source[key2];
   return result;
 }
 var write = Symbol.for("cosmokit.volatile.write");
@@ -74208,7 +74318,7 @@ function snapshot(value, ancestors = /* @__PURE__ */ new Set()) {
   try {
     if (Array.isArray(value)) return Object.freeze(value.map((item) => snapshot(item, ancestors)));
     if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) throw new TypeError("volatile config objects must be plain objects or arrays");
-    return Object.freeze(Object.fromEntries(Object.entries(value).map(([key, item]) => [key, snapshot(item, ancestors)])));
+    return Object.freeze(Object.fromEntries(Object.entries(value).map(([key2, item]) => [key2, snapshot(item, ancestors)])));
   } finally {
     ancestors.delete(value);
   }
@@ -74295,10 +74405,10 @@ function clone2(source, refs = /* @__PURE__ */ new Map()) {
   }
   const result = Object.create(Object.getPrototypeOf(source));
   refs.set(source, result);
-  for (const key of Reflect.ownKeys(source)) {
-    const descriptor = { ...Reflect.getOwnPropertyDescriptor(source, key) };
+  for (const key2 of Reflect.ownKeys(source)) {
+    const descriptor = { ...Reflect.getOwnPropertyDescriptor(source, key2) };
     if ("value" in descriptor) descriptor.value = Reflect.apply(clone2, null, [descriptor.value, refs]);
-    Reflect.defineProperty(result, key, descriptor);
+    Reflect.defineProperty(result, key2, descriptor);
   }
   return result;
 }
@@ -74328,7 +74438,7 @@ function deepEqual(a, b, strict) {
       }) ?? ((!strict || [a2, b2].every((value) => Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) && Object.keys({
         ...a2,
         ...b2
-      }).every((key) => compare(a2[key], b2[key])));
+      }).every((key2) => compare(a2[key2], b2[key2])));
     } finally {
       ancestors.delete(a2);
     }
@@ -74434,8 +74544,8 @@ var Schema = function(options) {
   if (options.refs) {
     const refs = mapValues(options.refs, (options2) => new Schema(options2));
     const getRef = (uid) => refs[uid];
-    for (const key in refs) {
-      const options2 = refs[key];
+    for (const key2 in refs) {
+      const options2 = refs[key2];
       options2.sKey = getRef(options2.sKey);
       options2.inner = getRef(options2.inner);
       options2.list = options2.list && options2.list.map(getRef);
@@ -74488,8 +74598,8 @@ Schema.prototype.toJSON = function toJSON() {
   globalThis.__schemastery_refs__ = void 0;
   return result;
 };
-Schema.prototype.set = function set2(key, value) {
-  this.dict[key] = value;
+Schema.prototype.set = function set2(key2, value) {
+  this.dict[key2] = value;
   return this;
 };
 Schema.prototype.push = function push(value) {
@@ -74509,14 +74619,14 @@ function getInner(value) {
   return value?.$value ?? value?.$inner;
 }
 function extractKeys(data2) {
-  return filterKeys(data2 ?? {}, (key) => !key.startsWith("$"));
+  return filterKeys(data2 ?? {}, (key2) => !key2.startsWith("$"));
 }
 Schema.prototype.i18n = function i18n(messages) {
   const schema = Schema(this);
   const desc = mergeDesc(schema.meta.description, messages);
   if (Object.keys(desc).length) schema.meta.description = desc;
-  if (schema.dict) schema.dict = mapValues(schema.dict, (inner, key) => {
-    return inner.i18n(mapValues(messages, (data2) => getInner(data2)?.[key] ?? data2?.[key]));
+  if (schema.dict) schema.dict = mapValues(schema.dict, (inner, key2) => {
+    return inner.i18n(mapValues(messages, (data2) => getInner(data2)?.[key2] ?? data2?.[key2]));
   });
   if (schema.list) schema.list = schema.list.map((inner, index) => {
     return inner.i18n(mapValues(messages, (data2 = {}) => {
@@ -74532,25 +74642,25 @@ Schema.prototype.i18n = function i18n(messages) {
   if (schema.sKey) schema.sKey = schema.sKey.i18n(mapValues(messages, (data2) => data2?.$key));
   return schema;
 };
-Schema.prototype.extra = function extra(key, value) {
+Schema.prototype.extra = function extra(key2, value) {
   const schema = Schema(this);
   schema.meta = {
     ...schema.meta,
-    [key]: value
+    [key2]: value
   };
   return schema;
 };
-for (const key of [
+for (const key2 of [
   "required",
   "disabled",
   "collapse",
   "hidden",
   "loose"
-]) Object.assign(Schema.prototype, { [key](value = true) {
+]) Object.assign(Schema.prototype, { [key2](value = true) {
   const schema = Schema(this);
   schema.meta = {
     ...schema.meta,
-    [key]: value
+    [key2]: value
   };
   return schema;
 } });
@@ -74587,9 +74697,9 @@ Schema.prototype.simplify = function simplify(value) {
   if (isNullable(value)) return value;
   if (this.type === "object" || this.type === "dict") {
     const result = {};
-    for (const key in value) {
-      const item = (this.type === "object" ? this.dict[key] : this.inner)?.simplify(value[key]);
-      if (this.type === "dict" || !isNullable(item)) result[key] = item;
+    for (const key2 in value) {
+      const item = (this.type === "object" ? this.dict[key2] : this.inner)?.simplify(value[key2]);
+      if (this.type === "dict" || !isNullable(item)) result[key2] = item;
     }
     if (deepEqual(result, this.meta.default, this.type === "dict")) return null;
     return result;
@@ -74624,7 +74734,7 @@ Schema.prototype.role = function role(role, extra2) {
   };
   return schema;
 };
-for (const key of [
+for (const key2 of [
   "default",
   "link",
   "comment",
@@ -74632,11 +74742,11 @@ for (const key of [
   "max",
   "min",
   "step"
-]) Object.assign(Schema.prototype, { [key](value) {
+]) Object.assign(Schema.prototype, { [key2](value) {
   const schema = Schema(this);
   schema.meta = {
     ...schema.meta,
-    [key]: value
+    [key2]: value
   };
   return schema;
 } });
@@ -74653,7 +74763,7 @@ function validateVolatileSchema(schema, path = [], blocked = false, seen = /* @_
   seen.set(schema, states);
   if (schema.meta?.volatile && blocked) throw new ValidationError("volatile fields require a fixed object path without an enclosing volatile field", { path });
   const nested = blocked || !!schema.meta?.volatile;
-  if (schema.dict) for (const [key, child] of Object.entries(schema.dict)) validateVolatileSchema(child, [...path, key], nested, seen);
+  if (schema.dict) for (const [key2, child] of Object.entries(schema.dict)) validateVolatileSchema(child, [...path, key2], nested, seen);
   if (schema.sKey) validateVolatileSchema(schema.sKey, [...path, "<key>"], true, seen);
   if (schema.inner && (schema.type !== "lazy" || schema.inner[kSchema])) validateVolatileSchema(schema.inner, [...path, "*"], true, seen);
   if (schema.list) for (let index = 0; index < schema.list.length; index++) validateVolatileSchema(schema.list[index], [...path, String(index)], true, seen);
@@ -74850,12 +74960,12 @@ Schema.extend("bitset", (data2, { bits, meta: meta3 }, options) => {
   let value = 0, keys = [];
   if (typeof data2 === "number") {
     value = data2;
-    for (const key in bits) if (data2 & bits[key]) keys.push(key);
+    for (const key2 in bits) if (data2 & bits[key2]) keys.push(key2);
   } else if (Array.isArray(data2)) {
     keys = data2;
-    for (const key of keys) {
-      if (typeof key !== "string") throw new ValidationError(`expected string but got ${key}`, options);
-      if (key in bits) value |= bits[key];
+    for (const key2 of keys) {
+      if (typeof key2 !== "string") throw new ValidationError(`expected string but got ${key2}`, options);
+      if (key2 in bits) value |= bits[key2];
     }
   } else throw new ValidationError(`expected number or array but got ${data2}`, options);
   if (value === meta3.default) return [value];
@@ -74879,17 +74989,17 @@ Schema.extend("is", (data2, { constructor }, options) => {
     throw new ValidationError(`expected ${constructor} but got ${data2}`, options);
   }
 });
-function property(data2, key, schema, options) {
+function property(data2, key2, schema, options) {
   try {
-    const [value, adapted] = Schema.resolve(data2[key], schema, {
+    const [value, adapted] = Schema.resolve(data2[key2], schema, {
       ...options,
-      path: [...options.path || [], key]
+      path: [...options.path || [], key2]
     });
-    if (adapted !== void 0) data2[key] = adapted;
+    if (adapted !== void 0) data2[key2] = adapted;
     return value;
   } catch (e) {
     if (!options?.autofix) throw e;
-    delete data2[key];
+    delete data2[key2];
     return schema.meta.volatile ? createVolatile(schema.meta.default) : schema.meta.default;
   }
 }
@@ -74901,17 +75011,17 @@ Schema.extend("array", (data2, { inner, meta: meta3 }, options) => {
 Schema.extend("dict", (data2, { inner, sKey }, options, strict) => {
   if (!isPlainObject2(data2)) throw new ValidationError(`expected object but got ${data2}`, options);
   const result = {};
-  for (const key in data2) {
+  for (const key2 in data2) {
     let rKey;
     try {
-      rKey = Schema.resolve(key, sKey, options)[0];
+      rKey = Schema.resolve(key2, sKey, options)[0];
     } catch (error62) {
       if (strict) continue;
       throw error62;
     }
-    result[rKey] = property(data2, key, inner, options);
-    data2[rKey] = data2[key];
-    if (key !== rKey) delete data2[key];
+    result[rKey] = property(data2, key2, inner, options);
+    data2[rKey] = data2[key2];
+    if (key2 !== rKey) delete data2[key2];
   }
   return [result];
 });
@@ -74923,17 +75033,17 @@ Schema.extend("tuple", (data2, { list: list2 }, options, strict) => {
   return [result];
 });
 function merge2(result, data2) {
-  for (const key in data2) {
-    if (key in result) continue;
-    result[key] = data2[key];
+  for (const key2 in data2) {
+    if (key2 in result) continue;
+    result[key2] = data2[key2];
   }
 }
 Schema.extend("object", (data2, { dict }, options, strict) => {
   if (!isPlainObject2(data2)) throw new ValidationError(`expected object but got ${data2}`, options);
   const result = {};
-  for (const key in dict) {
-    const value = property(data2, key, dict[key], options);
-    if (!isNullable(value) || key in data2) result[key] = value;
+  for (const key2 in dict) {
+    const value = property(data2, key2, dict[key2], options);
+    if (!isNullable(value) || key2 in data2) result[key2] = value;
   }
   if (!strict) merge2(result, data2);
   return [result];
@@ -74971,8 +75081,8 @@ function defineMethod(name2, keys, format) {
   formatters[name2] = format;
   Object.assign(Schema, { [name2](...args) {
     const schema = new Schema({ type: name2 });
-    keys.forEach((key, index) => {
-      switch (key) {
+    keys.forEach((key2, index) => {
+      switch (key2) {
         case "sKey":
           schema.sKey = args[index] ?? Schema.string();
           break;
@@ -74987,9 +75097,9 @@ function defineMethod(name2, keys, format) {
           break;
         case "bits":
           schema.bits = {};
-          for (const key2 in args[index]) {
-            if (typeof args[index][key2] !== "number") continue;
-            schema.bits[key2] = args[index][key2];
+          for (const key3 in args[index]) {
+            if (typeof args[index][key3] !== "number") continue;
+            schema.bits[key3] = args[index][key3];
           }
           break;
         case "callback": {
@@ -75003,7 +75113,7 @@ function defineMethod(name2, keys, format) {
           break;
         }
         default:
-          schema[key] = args[index];
+          schema[key2] = args[index];
       }
     });
     if (name2 === "object" || name2 === "dict") schema.meta.default = {};
@@ -75029,8 +75139,8 @@ defineMethod("dict", ["inner", "sKey"], ({ inner, sKey }) => `{ [key: ${sKey.toS
 defineMethod("tuple", ["list"], ({ list: list2 }) => `[${list2.map((inner) => inner.toString()).join(", ")}]`);
 defineMethod("object", ["dict"], ({ dict }) => {
   if (Object.keys(dict).length === 0) return "{}";
-  return `{ ${Object.entries(dict).map(([key, inner]) => {
-    return `${key}${inner.meta.required ? "" : "?"}: ${inner.toString()}`;
+  return `{ ${Object.entries(dict).map(([key2, inner]) => {
+    return `${key2}${inner.meta.required ? "" : "?"}: ${inner.toString()}`;
   }).join(", ")} }`;
 });
 defineMethod("union", ["list"], ({ list: list2 }, inline) => {
@@ -75813,6 +75923,41 @@ var HostServerApi = class {
     const result = await this.request(`/api/v1/devices/${encodeURIComponent(peerDeviceId)}`, { signal });
     return parseAuthorizedPeer(result);
   }
+  async listHostClients(hostDeviceId, signal) {
+    const result = requireRecord(await this.request(`/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients?limit=500`, { signal }), "Host client list");
+    if (!Array.isArray(result.items)) {
+      throw new ServerApiError("INVALID_MESSAGE", "The Server returned an invalid Host client list.", false);
+    }
+    const items = result.items.map(parseAuthorizedPeer);
+    if (new Set(items.map((item) => item.deviceId)).size !== items.length) {
+      throw new ServerApiError("INVALID_MESSAGE", "The Server returned a duplicate Host client.", false);
+    }
+    return items;
+  }
+  async renameDevice(deviceId, name2, expectedNameVersion, signal) {
+    const result = await this.request(`/api/v1/devices/${encodeURIComponent(deviceId)}/name`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name2, ...expectedNameVersion === void 0 ? {} : { expectedNameVersion } }),
+      signal
+    });
+    return parseAuthorizedPeer(result);
+  }
+  async renameSelf(name2, expectedNameVersion, signal) {
+    const result = await this.request("/api/v1/devices/self/name", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name2, ...expectedNameVersion === void 0 ? {} : { expectedNameVersion } }),
+      signal
+    });
+    return parseAuthorizedPeer(result);
+  }
+  async revokeMembership(membershipId, signal) {
+    await this.request(`/api/v1/memberships/${encodeURIComponent(membershipId)}`, {
+      method: "DELETE",
+      signal
+    });
+  }
   async discoverHostGateway(identity3) {
     this.bindIdentity(identity3);
     const cached2 = await this.store.cachedGateway(this.baseUrl, identity3.deviceId);
@@ -75951,8 +76096,8 @@ var HostServerApi = class {
       });
     });
   }
-  async saveEnrollmentWhileLocked(epoch, record13, keepPairing = false) {
-    const saved = await this.store.save(record13, keepPairing);
+  async saveEnrollmentWhileLocked(epoch, record14, keepPairing = false) {
+    const saved = await this.store.save(record14, keepPairing);
     if (epoch !== this.credentialsEpoch) {
       await this.store.clearWhileLocked();
       this.assertCredentialsEpoch(epoch);
@@ -76141,7 +76286,8 @@ function parseHostDevice(value) {
     ...typeof item.online === "boolean" ? { online: item.online } : {},
     ...typeof item.lastSeenAt === "number" && Number.isSafeInteger(item.lastSeenAt) ? { lastSeenAt: item.lastSeenAt } : {},
     ...typeof item.clientVersion === "string" ? { clientVersion: item.clientVersion } : {},
-    ...typeof item.harnessVersion === "string" ? { harnessVersion: item.harnessVersion } : {}
+    ...typeof item.harnessVersion === "string" ? { harnessVersion: item.harnessVersion } : {},
+    ...deviceMetadataFields(item)
   };
 }
 function parseAuthorizedPeer(value) {
@@ -76157,7 +76303,21 @@ function parseAuthorizedPeer(value) {
     identityKey: item.identityKey,
     membershipId: item.membershipId,
     ...typeof item.online === "boolean" ? { online: item.online } : {},
-    ...typeof item.lastSeenAt === "number" && Number.isSafeInteger(item.lastSeenAt) ? { lastSeenAt: item.lastSeenAt } : {}
+    ...typeof item.lastSeenAt === "number" && Number.isSafeInteger(item.lastSeenAt) ? { lastSeenAt: item.lastSeenAt } : {},
+    ...deviceMetadataFields(item)
+  };
+}
+function deviceMetadataFields(item) {
+  return {
+    ...typeof item.nameVersion === "number" && Number.isSafeInteger(item.nameVersion) && item.nameVersion > 0 ? { nameVersion: item.nameVersion } : {},
+    ...typeof item.productId === "string" ? { productId: item.productId } : {},
+    ...typeof item.appId === "string" ? { appId: item.appId } : {},
+    ...item.appVariant === "stable" || item.appVariant === "beta" || item.appVariant === "dev" ? { appVariant: item.appVariant } : {},
+    ...typeof item.channel === "string" ? { channel: item.channel } : {},
+    ...typeof item.installationId === "string" ? { installationId: item.installationId } : {},
+    ...typeof item.deviceModel === "string" ? { deviceModel: item.deviceModel } : {},
+    ...typeof item.osVersion === "string" ? { osVersion: item.osVersion } : {},
+    ...typeof item.buildNumber === "string" ? { buildNumber: item.buildNumber } : {}
   };
 }
 function parseIceServer(value) {
@@ -77125,19 +77285,19 @@ function deriveCodexCwdWorkspaces(values) {
     const path = session2.cwd;
     if (!isAbsoluteWorkspacePath(path))
       continue;
-    const key = normalizeWorkspacePath(path);
-    const existing = byPath.get(key);
+    const key2 = normalizeWorkspacePath(path);
+    const existing = byPath.get(key2);
     if (existing !== void 0) {
       existing.createdAt = earliestTimestamp(existing.createdAt, session2.createdAt);
       existing.updatedAt = Math.max(existing.updatedAt, session2.updatedAt);
       continue;
     }
-    const baseId = `cwd-${hashWorkspacePath(key)}`;
+    const baseId = `cwd-${hashWorkspacePath(key2)}`;
     let id7 = baseId;
     for (let suffix = 2; usedIds.has(id7); suffix += 1)
       id7 = `${baseId}-${suffix}`;
     usedIds.add(id7);
-    byPath.set(key, {
+    byPath.set(key2, {
       id: id7,
       name: workspaceBasename(path),
       path,
@@ -77882,8 +78042,8 @@ function rpcTimeoutForMethod(method) {
     return ACP_HISTORY_RPC_TIMEOUT_MS;
   return void 0;
 }
-function readString(value, key) {
-  return isRecord2(value) && typeof value[key] === "string" ? value[key] : void 0;
+function readString(value, key2) {
+  return isRecord2(value) && typeof value[key2] === "string" ? value[key2] : void 0;
 }
 function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -78598,10 +78758,10 @@ var RtcDataChannelTransport = class {
     if (this.channel?.readyState !== "open")
       return endpoints;
     await this.refreshStatsDiagnostics((local, port, remote) => {
-      const key = `${local}:${port}`;
-      const endpoint = endpoints.get(key) ?? { local, remotes: /* @__PURE__ */ new Set() };
+      const key2 = `${local}:${port}`;
+      const endpoint = endpoints.get(key2) ?? { local, remotes: /* @__PURE__ */ new Set() };
       endpoint.remotes.add(remote);
-      endpoints.set(key, endpoint);
+      endpoints.set(key2, endpoint);
     });
     return endpoints;
   }
@@ -79065,12 +79225,12 @@ function candidateAddress(candidate) {
   const port = numberStat(candidate, "port");
   return port === void 0 ? address2 : `${address2}:${port}`;
 }
-function stringStat(entry, key) {
-  const value = entry?.[key];
+function stringStat(entry, key2) {
+  const value = entry?.[key2];
   return typeof value === "string" && value.length > 0 ? value : void 0;
 }
-function numberStat(entry, key) {
-  const value = entry?.[key];
+function numberStat(entry, key2) {
+  const value = entry?.[key2];
   return typeof value === "number" && Number.isFinite(value) ? value : void 0;
 }
 function emptyCandidateTelemetry() {
@@ -79163,8 +79323,8 @@ function isLocalNetworkScope(scope3) {
 function isExplicitlyNonLanScope(scope3) {
   return scope3 === "public" || scope3 === "cgnat" || scope3 === "reserved";
 }
-function increment(map2, key) {
-  map2[key] = (map2[key] ?? 0) + 1;
+function increment(map2, key2) {
+  map2[key2] = (map2[key2] ?? 0) + 1;
 }
 function selectedPathTelemetry(details2) {
   return {
@@ -80424,9 +80584,9 @@ function cloneStructured(value) {
     return JSON.parse(JSON.stringify(value));
   }
 }
-function touchLru(map2, key, value, maxEntries) {
-  map2.delete(key);
-  map2.set(key, value);
+function touchLru(map2, key2, value, maxEntries) {
+  map2.delete(key2);
+  map2.set(key2, value);
   while (map2.size > maxEntries) {
     const oldest = map2.keys().next().value;
     if (oldest === void 0) break;
@@ -80605,23 +80765,23 @@ var RemoteSessionHistoryCache = class {
       this.invalidatedAt.delete(oldestKey);
     }
     entry?.unary.clear();
-    for (const [key, pending] of this.pendingUnary.entries()) {
-      if (key.startsWith(`${sessionId}:`)) {
+    for (const [key2, pending] of this.pendingUnary.entries()) {
+      if (key2.startsWith(`${sessionId}:`)) {
         pending.settled = true;
-        this.pendingUnary.delete(key);
+        this.pendingUnary.delete(key2);
       }
     }
   }
-  getUnary(client, sessionId, key) {
+  getUnary(client, sessionId, key2) {
     const entry = this.sessions.get(sessionId);
     if (entry === void 0 || entry.client !== client) return void 0;
-    const cached2 = entry.unary.get(key);
+    const cached2 = entry.unary.get(key2);
     if (cached2 === void 0 || cached2.client !== client) return void 0;
-    touchLru(entry.unary, key, cached2, MAX_UNARY_PAGES_PER_SESSION);
+    touchLru(entry.unary, key2, cached2, MAX_UNARY_PAGES_PER_SESSION);
     touchLru(this.sessions, sessionId, entry, MAX_CACHED_SESSIONS);
     return cloneStructured(cached2.value);
   }
-  setUnary(client, sessionId, key, value, readEpoch) {
+  setUnary(client, sessionId, key2, value, readEpoch) {
     if (readEpoch !== void 0 && !this.isReadEpochValid(sessionId, readEpoch)) return;
     const existing = this.sessions.get(sessionId);
     const entry = existing ?? { unary: /* @__PURE__ */ new Map() };
@@ -80629,13 +80789,13 @@ var RemoteSessionHistoryCache = class {
       entry.unary.clear();
     }
     entry.client = client;
-    touchLru(entry.unary, key, { client, value: cloneStructured(value) }, MAX_UNARY_PAGES_PER_SESSION);
+    touchLru(entry.unary, key2, { client, value: cloneStructured(value) }, MAX_UNARY_PAGES_PER_SESSION);
     touchLru(this.sessions, sessionId, entry, MAX_CACHED_SESSIONS);
   }
-  getFallbackUnary(sessionId, endpoint, key, payload) {
+  getFallbackUnary(sessionId, endpoint, key2, payload) {
     const entry = this.sessions.get(sessionId);
     if (entry === void 0) return void 0;
-    const exact = entry.unary.get(key);
+    const exact = entry.unary.get(key2);
     if (exact !== void 0) return cloneStructured(exact.value);
     if (entry.snapshot === void 0) return void 0;
     const snapshot2 = entry.snapshot;
@@ -80685,11 +80845,11 @@ var RemoteSessionHistoryCache = class {
       ...typeof snapshot2.cursor === "number" ? { cursor: snapshot2.cursor } : {}
     });
   }
-  runSingleFlightUnary(client, sessionId, key, signal, factory) {
+  runSingleFlightUnary(client, sessionId, key2, signal, factory) {
     if (signal.aborted) {
       return Promise.reject(signal.reason ?? new DOMException("The operation was aborted.", "AbortError"));
     }
-    const composite = `${sessionId}:${key}`;
+    const composite = `${sessionId}:${key2}`;
     const existing = this.pendingUnary.get(composite);
     if (existing !== void 0 && existing.client === client && !existing.settled) {
       return attachSharedInFlight(existing, signal);
@@ -80729,10 +80889,10 @@ var RemoteSessionHistoryCache = class {
       entry.snapshot = void 0;
       this.sessions.delete(sessionId);
     }
-    for (const [key, pending] of this.pendingUnary.entries()) {
-      if (key.startsWith(`${sessionId}:`)) {
+    for (const [key2, pending] of this.pendingUnary.entries()) {
+      if (key2.startsWith(`${sessionId}:`)) {
         pending.settled = true;
-        this.pendingUnary.delete(key);
+        this.pendingUnary.delete(key2);
       }
     }
   }
@@ -80774,10 +80934,10 @@ var CodexSessionHistoryCache = class _CodexSessionHistoryCache {
       entry.stale = true;
       return void 0;
     }
-    const key = _CodexSessionHistoryCache.pageKey(generation, page);
-    const cached2 = entry.pages.get(key);
+    const key2 = _CodexSessionHistoryCache.pageKey(generation, page);
+    const cached2 = entry.pages.get(key2);
     if (cached2 === void 0) return void 0;
-    touchLru(entry.pages, key, cached2, MAX_UNARY_PAGES_PER_SESSION);
+    touchLru(entry.pages, key2, cached2, MAX_UNARY_PAGES_PER_SESSION);
     touchLru(this.threads, threadId, entry, MAX_CACHED_SESSIONS);
     return cloneStructured(cached2);
   }
@@ -80795,8 +80955,8 @@ var CodexSessionHistoryCache = class _CodexSessionHistoryCache {
   getStalePage(threadId, generation, page) {
     const entry = this.threads.get(threadId);
     if (entry === void 0) return void 0;
-    const key = _CodexSessionHistoryCache.pageKey(generation, page);
-    const cached2 = entry.pages.get(key);
+    const key2 = _CodexSessionHistoryCache.pageKey(generation, page);
+    const cached2 = entry.pages.get(key2);
     return cached2 === void 0 ? void 0 : cloneStructured(cached2);
   }
   setPage(threadId, generation, page, value, knownUpdatedAt, readEpoch) {
@@ -80812,8 +80972,8 @@ var CodexSessionHistoryCache = class _CodexSessionHistoryCache {
       entry.updatedAt = knownUpdatedAt;
     }
     const cloned = cloneStructured(value);
-    const key = _CodexSessionHistoryCache.pageKey(generation, page);
-    touchLru(entry.pages, key, cloned, MAX_UNARY_PAGES_PER_SESSION);
+    const key2 = _CodexSessionHistoryCache.pageKey(generation, page);
+    touchLru(entry.pages, key2, cloned, MAX_UNARY_PAGES_PER_SESSION);
     if (page.beforeSeq === void 0 && page.throughSeq === void 0) {
       entry.tailPage = cloned;
     }
@@ -80860,10 +81020,10 @@ var CodexSessionHistoryCache = class _CodexSessionHistoryCache {
     if (entry !== void 0) {
       entry.stale = true;
     }
-    for (const [key, pending] of this.pendingPages.entries()) {
-      if (key.startsWith(`${threadId}:`)) {
+    for (const [key2, pending] of this.pendingPages.entries()) {
+      if (key2.startsWith(`${threadId}:`)) {
         pending.settled = true;
-        this.pendingPages.delete(key);
+        this.pendingPages.delete(key2);
       }
     }
   }
@@ -81019,9 +81179,9 @@ function containsErrorFlag(value, depth = 0) {
   }
   return false;
 }
-function setSafeProperty(target3, key, value) {
-  if (key === "__proto__") return;
-  Object.defineProperty(target3, key, {
+function setSafeProperty(target3, key2, value) {
+  if (key2 === "__proto__") return;
+  Object.defineProperty(target3, key2, {
     value,
     enumerable: true,
     configurable: true,
@@ -81043,20 +81203,20 @@ function stripInlineImagePayloads(value, state2, depth = 0, seen = /* @__PURE__ 
     if ((value.type === "image" || value.type === "input_image") && ("data" in value || "url" in value || "image_url" in value)) {
       state2.changed = true;
       const next2 = {};
-      for (const [key, child] of Object.entries(value)) {
-        if (key === "data" || key === "url" || key === "image_url") continue;
-        setSafeProperty(next2, key, child);
+      for (const [key2, child] of Object.entries(value)) {
+        if (key2 === "data" || key2 === "url" || key2 === "image_url") continue;
+        setSafeProperty(next2, key2, child);
       }
       next2.truncated = true;
       return next2;
     }
     const next = {};
-    for (const [key, child] of Object.entries(value)) {
-      if (key === "__proto__") {
+    for (const [key2, child] of Object.entries(value)) {
+      if (key2 === "__proto__") {
         state2.changed = true;
         continue;
       }
-      setSafeProperty(next, key, stripInlineImagePayloads(child, state2, depth + 1, seen));
+      setSafeProperty(next, key2, stripInlineImagePayloads(child, state2, depth + 1, seen));
     }
     return next;
   } finally {
@@ -81095,16 +81255,16 @@ function compactValueForBudget(value, maxStringBytes, state2, depth = 0, seen = 
     }
     if (!isPlainRecord(value)) return value;
     const next = {};
-    for (const [key, child] of Object.entries(value)) {
-      if (key === "__proto__") {
+    for (const [key2, child] of Object.entries(value)) {
+      if (key2 === "__proto__") {
         state2.changed = true;
         continue;
       }
-      if (PRESERVED_DATA_KEYS.has(key)) {
-        setSafeProperty(next, key, child);
+      if (PRESERVED_DATA_KEYS.has(key2)) {
+        setSafeProperty(next, key2, child);
         continue;
       }
-      setSafeProperty(next, key, compactValueForBudget(child, maxStringBytes, state2, depth + 1, seen));
+      setSafeProperty(next, key2, compactValueForBudget(child, maxStringBytes, state2, depth + 1, seen));
     }
     return next;
   } finally {
@@ -81113,16 +81273,16 @@ function compactValueForBudget(value, maxStringBytes, state2, depth = 0, seen = 
 }
 function pickSafeScalars(source) {
   const out = {};
-  for (const [key, child] of Object.entries(source)) {
-    if (isSafeScalar(child)) setSafeProperty(out, key, child);
+  for (const [key2, child] of Object.entries(source)) {
+    if (isSafeScalar(child)) setSafeProperty(out, key2, child);
   }
   return out;
 }
 function pickSafeScalarIdentity(source) {
   const out = {};
-  for (const key of SCALAR_IDENTITY_KEYS) {
-    const child = source[key];
-    if (isSafeScalar(child)) setSafeProperty(out, key, child);
+  for (const key2 of SCALAR_IDENTITY_KEYS) {
+    const child = source[key2];
+    if (isSafeScalar(child)) setSafeProperty(out, key2, child);
   }
   if (isPlainRecord(source.source)) {
     const safeSource = pickSafeScalars(source.source);
@@ -81787,9 +81947,9 @@ function readSessionUpstreamFailure(error62) {
   }
   return void 0;
 }
-function isSensitiveDiagnosticKey(key) {
-  if (PROTOTYPE_POLLUTION_KEYS.has(key.toLowerCase())) return true;
-  const normalized = key.toLowerCase().replace(/[_-]/g, "");
+function isSensitiveDiagnosticKey(key2) {
+  if (PROTOTYPE_POLLUTION_KEYS.has(key2.toLowerCase())) return true;
+  const normalized = key2.toLowerCase().replace(/[_-]/g, "");
   return SENSITIVE_DIAGNOSTIC_KEYS.has(normalized) || SENSITIVE_DIAGNOSTIC_KEY_SUFFIX_RE.test(normalized);
 }
 function redactDiagnosticText(raw) {
@@ -81816,7 +81976,7 @@ function redactDiagnosticText(raw) {
     }
     return "[path]";
   });
-  text = text.replace(AUTH_HEADER_RE, (_match, key, sep6) => sep6 === ":" ? `${key}: [redacted]` : `${key}=[redacted]`).replace(BEARER_BASIC_RE, "$1 [redacted]").replace(API_KEY_PREFIX_RE, "[redacted]").replace(JWT_RE, "[redacted]").replace(CREDENTIAL_KV_RE, "$1$2[redacted]");
+  text = text.replace(AUTH_HEADER_RE, (_match, key2, sep6) => sep6 === ":" ? `${key2}: [redacted]` : `${key2}=[redacted]`).replace(BEARER_BASIC_RE, "$1 [redacted]").replace(API_KEY_PREFIX_RE, "[redacted]").replace(JWT_RE, "[redacted]").replace(CREDENTIAL_KV_RE, "$1$2[redacted]");
   return text.replace(/\n{3,}/g, "\n\n").trim();
 }
 function sanitizeUrlToken(token) {
@@ -81827,9 +81987,9 @@ function sanitizeUrlToken(token) {
     const parsed = new URL(rawUrl);
     parsed.username = "";
     parsed.password = "";
-    for (const key of [...parsed.searchParams.keys()]) {
-      if (SENSITIVE_QUERY_PARAM_RE.test(key)) {
-        parsed.searchParams.set(key, "REDACTED");
+    for (const key2 of [...parsed.searchParams.keys()]) {
+      if (SENSITIVE_QUERY_PARAM_RE.test(key2)) {
+        parsed.searchParams.set(key2, "REDACTED");
       }
     }
     return `${parsed.toString()}${trailing}`;
@@ -81931,20 +82091,20 @@ function projectRecord(source, depth, budget, seen) {
     const result = {};
     let keyCount = 0;
     const processed = /* @__PURE__ */ new Set();
-    const tryAdd = (key, producer) => {
-      if (processed.has(key) || keyCount >= MAX_OBJECT_KEYS) return;
-      processed.add(key);
-      if (PROTOTYPE_POLLUTION_KEYS.has(key.toLowerCase())) return;
-      if (!Object.prototype.hasOwnProperty.call(source, key)) return;
-      if (isSensitiveDiagnosticKey(key)) return;
-      const overhead = utf8Bytes(JSON.stringify(key)) + (keyCount > 0 ? 2 : 1);
+    const tryAdd = (key2, producer) => {
+      if (processed.has(key2) || keyCount >= MAX_OBJECT_KEYS) return;
+      processed.add(key2);
+      if (PROTOTYPE_POLLUTION_KEYS.has(key2.toLowerCase())) return;
+      if (!Object.prototype.hasOwnProperty.call(source, key2)) return;
+      if (isSensitiveDiagnosticKey(key2)) return;
+      const overhead = utf8Bytes(JSON.stringify(key2)) + (keyCount > 0 ? 2 : 1);
       if (budget.remaining <= overhead) return;
       const available = budget.remaining - overhead;
       const value = producer(available);
       if (value === void 0) return;
       const valueBytes = jsonBytes(value);
       if (valueBytes > available) return;
-      Object.defineProperty(result, key, {
+      Object.defineProperty(result, key2, {
         value,
         enumerable: true,
         writable: true,
@@ -81954,35 +82114,35 @@ function projectRecord(source, depth, budget, seen) {
       keyCount += 1;
     };
     tryAdd("code", (available) => projectScalarCode(source.code, available));
-    for (const key of SCALAR_NUMBER_OR_STRING_KEYS) {
-      tryAdd(key, (available) => projectNumberOrString(source[key], available));
+    for (const key2 of SCALAR_NUMBER_OR_STRING_KEYS) {
+      tryAdd(key2, (available) => projectNumberOrString(source[key2], available));
     }
-    for (const key of SCALAR_TEXT_KEYS) {
-      tryAdd(key, (available) => projectStringOnly(source[key], available));
+    for (const key2 of SCALAR_TEXT_KEYS) {
+      tryAdd(key2, (available) => projectStringOnly(source[key2], available));
     }
-    for (const key of CODEX_INFO_KEYS) {
-      tryAdd(key, (available) => projectCodexErrorInfo(source[key], depth, Math.min(available, MAX_CODEX_INFO_OBJECT_BYTES), seen));
+    for (const key2 of CODEX_INFO_KEYS) {
+      tryAdd(key2, (available) => projectCodexErrorInfo(source[key2], depth, Math.min(available, MAX_CODEX_INFO_OBJECT_BYTES), seen));
     }
     tryAdd("retryable", () => typeof source.retryable === "boolean" ? source.retryable : void 0);
-    for (const key of RETRY_SCALAR_KEYS) {
-      tryAdd(key, (available) => projectNumberOrString(source[key], available));
+    for (const key2 of RETRY_SCALAR_KEYS) {
+      tryAdd(key2, (available) => projectNumberOrString(source[key2], available));
     }
-    for (const key of CONTEXT_TEXT_KEYS) {
-      tryAdd(key, (available) => projectStringOnly(source[key], available));
+    for (const key2 of CONTEXT_TEXT_KEYS) {
+      tryAdd(key2, (available) => projectStringOnly(source[key2], available));
     }
     tryAdd("message", (available) => projectStringOnly(source.message, Math.min(available, MAX_PRIMARY_MESSAGE_BYTES)));
     if (depth + 1 < MAX_DIAGNOSTIC_DEPTH) {
-      for (const key of STRUCTURED_CHILD_KEYS) {
-        tryAdd(key, (available) => {
+      for (const key2 of STRUCTURED_CHILD_KEYS) {
+        tryAdd(key2, (available) => {
           const childBudget = { remaining: available };
-          return projectChildValue(source[key], depth + 1, childBudget, seen);
+          return projectChildValue(source[key2], depth + 1, childBudget, seen);
         });
       }
-      for (const key of Object.keys(source)) {
+      for (const key2 of Object.keys(source)) {
         if (keyCount >= MAX_OBJECT_KEYS) break;
-        tryAdd(key, (available) => {
+        tryAdd(key2, (available) => {
           const childBudget = { remaining: available };
-          return projectChildValue(source[key], depth + 1, childBudget, seen);
+          return projectChildValue(source[key2], depth + 1, childBudget, seen);
         });
       }
     }
@@ -82383,16 +82543,16 @@ var AcpEventCarrier = class {
     await this.context.client.respond(pending.requestHandle, decision, result, signal);
     return void 0;
   }
-  publishProjection(sessionId, key, value, seq = this.context.nextProjectionSeq()) {
+  publishProjection(sessionId, key2, value, seq = this.context.nextProjectionSeq()) {
     for (const queue of this.context.controlStreams) {
       queue.push({
         type: "projection",
         sessionId,
         seq,
-        key,
+        key: key2,
         value,
         asOfSeq: seq,
-        changes: [{ key, val: value }]
+        changes: [{ key: key2, val: value }]
       });
     }
   }
@@ -84665,8 +84825,8 @@ var AcpVirtualHarness = class _AcpVirtualHarness {
       queue.push({ type: "pinned", pinnedSessionIds: [...this.pinnedSessionIds] });
     }
   }
-  publishProjection(sessionId, key, value, seq = this.nextProjectionSeq(sessionId)) {
-    this.events.publishProjection(sessionId, key, value, seq);
+  publishProjection(sessionId, key2, value, seq = this.nextProjectionSeq(sessionId)) {
+    this.events.publishProjection(sessionId, key2, value, seq);
   }
   nextProjectionSeq(sessionId) {
     this.lastProjectionSeq += 1;
@@ -86551,14 +86711,14 @@ function sanitizeBotRequestBody(body) {
   if (body.endpoint === "set-prefs" && payload !== void 0) {
     const hasCss = Object.hasOwn(payload, "css");
     const rawAppearance = isPlainRecord3(payload.appearance) ? payload.appearance : void 0;
-    const hasRestrictedAppearance = rawAppearance !== void 0 && Object.keys(rawAppearance).some((key) => COMPUTER_APPEARANCE_KEYS.has(key));
+    const hasRestrictedAppearance = rawAppearance !== void 0 && Object.keys(rawAppearance).some((key2) => COMPUTER_APPEARANCE_KEYS.has(key2));
     if (hasCss || hasRestrictedAppearance) {
       const nextPayload = { ...payload };
       delete nextPayload.css;
       if (rawAppearance !== void 0) {
         const nextAppearance = {};
-        for (const [key, value] of Object.entries(rawAppearance)) {
-          if (!COMPUTER_APPEARANCE_KEYS.has(key)) nextAppearance[key] = value;
+        for (const [key2, value] of Object.entries(rawAppearance)) {
+          if (!COMPUTER_APPEARANCE_KEYS.has(key2)) nextAppearance[key2] = value;
         }
         nextPayload.appearance = nextAppearance;
       }
@@ -86580,8 +86740,8 @@ function sanitizeBotPayloadValue(endpoint, value) {
     nextValue ??= { ...value };
     return nextValue;
   };
-  for (const key of REMOTE_STATE_OMIT_KEYS) {
-    if (Object.hasOwn(value, key)) delete ensureCopy()[key];
+  for (const key2 of REMOTE_STATE_OMIT_KEYS) {
+    if (Object.hasOwn(value, key2)) delete ensureCopy()[key2];
   }
   if (isPlainRecord3(value.phone) && Object.hasOwn(value.phone, "pairing")) {
     const nextPhone = { ...value.phone };
@@ -87543,9 +87703,9 @@ function collectImageBlocks(value, output2 = []) {
   }
   if (!isRecord6(value)) return output2;
   if (value.type === "image") output2.push(value);
-  for (const [key, child] of Object.entries(value)) {
-    if (key === "attachment") continue;
-    if (key === "content" || key === "message" || key === "inserted" || key === "chunk" || key === "block") {
+  for (const [key2, child] of Object.entries(value)) {
+    if (key2 === "attachment") continue;
+    if (key2 === "content" || key2 === "message" || key2 === "inserted" || key2 === "chunk" || key2 === "block") {
       collectImageBlocks(child, output2);
     }
   }
@@ -87829,9 +87989,9 @@ var CodexEventCarrier = class {
     await this.context.client.respond(pending.requestHandle, decision, signal);
     return void 0;
   }
-  publishProjection(sessionId, key, value, seq) {
+  publishProjection(sessionId, key2, value, seq) {
     for (const queue of this.context.controlStreams) {
-      queue.push({ type: "projection", sessionId, seq, key, value, changes: [{ key, val: value }] });
+      queue.push({ type: "projection", sessionId, seq, key: key2, value, changes: [{ key: key2, val: value }] });
     }
   }
 };
@@ -88561,8 +88721,8 @@ var CodexLiveProjection = class {
       const itemId = string4(params.itemId);
       const delta = string4(params.delta);
       if (itemId === void 0 || delta === void 0) return;
-      const key = frame.method === "item/plan/delta" ? `plan:${itemId}` : frame.method === "item/reasoning/summaryTextDelta" ? `reasoning-summary:${itemId}:${integer2(params.summaryIndex) ?? 0}` : `reasoning-content:${itemId}:${integer2(params.contentIndex) ?? 0}`;
-      this.appendStreamDelta(follow, key, itemId, "reasoning", delta);
+      const key2 = frame.method === "item/plan/delta" ? `plan:${itemId}` : frame.method === "item/reasoning/summaryTextDelta" ? `reasoning-summary:${itemId}:${integer2(params.summaryIndex) ?? 0}` : `reasoning-content:${itemId}:${integer2(params.contentIndex) ?? 0}`;
+      this.appendStreamDelta(follow, key2, itemId, "reasoning", delta);
       return;
     }
     if (frame.method === "turn/plan/updated") {
@@ -88761,17 +88921,17 @@ var CodexLiveProjection = class {
       this.context.imageAttachments.set(attachmentId, { sessionId, attachment, data: data2 });
     }
   }
-  ensureStreamBlock(follow, key, itemId, kind) {
-    const current = follow.streamedBlocks.get(key);
+  ensureStreamBlock(follow, key2, itemId, kind) {
+    const current = follow.streamedBlocks.get(key2);
     if (current !== void 0) return current;
     const block = { itemId, index: follow.nextBlockIndex++, kind, text: "" };
-    follow.streamedBlocks.set(key, block);
+    follow.streamedBlocks.set(key2, block);
     follow.streamActive = true;
     this.pushAssistantChunk(follow, { type: "block-start", index: block.index, blockType: kind });
     return block;
   }
-  appendStreamDelta(follow, key, itemId, kind, delta) {
-    const block = this.ensureStreamBlock(follow, key, itemId, kind);
+  appendStreamDelta(follow, key2, itemId, kind, delta) {
+    const block = this.ensureStreamBlock(follow, key2, itemId, kind);
     block.text = appendBoundedText(block.text, delta);
     this.pushAssistantChunk(follow, {
       type: kind === "reasoning" ? "reasoning-delta" : "text-delta",
@@ -88781,14 +88941,14 @@ var CodexLiveProjection = class {
   }
   closeItemStreamBlocks(follow, itemId, fallback) {
     const matches = [...follow.streamedBlocks].filter(([, block]) => block.itemId === itemId);
-    for (const [key, block] of matches) {
+    for (const [key2, block] of matches) {
       const text = block.text || fallback || "";
       this.pushAssistantChunk(follow, {
         type: "block-end",
         index: block.index,
         block: { type: block.kind, text }
       });
-      follow.streamedBlocks.delete(key);
+      follow.streamedBlocks.delete(key2);
     }
   }
   closeAllStreamBlocks(follow) {
@@ -89997,14 +90157,14 @@ function requestSignal(req) {
 }
 function clientRequest(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return void 0;
-  const record13 = value;
-  if (record13.type !== "client-request" || typeof record13.rpcId !== "string" || typeof record13.method !== "string") return void 0;
-  return { type: "client-request", rpcId: record13.rpcId, method: record13.method, payload: record13.payload };
+  const record14 = value;
+  if (record14.type !== "client-request" || typeof record14.rpcId !== "string" || typeof record14.method !== "string") return void 0;
+  return { type: "client-request", rpcId: record14.rpcId, method: record14.method, payload: record14.payload };
 }
 function rpcId(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return INVALID_REQUEST_RPC_ID;
-  const record13 = value;
-  return typeof record13.rpcId === "string" ? record13.rpcId : INVALID_REQUEST_RPC_ID;
+  const record14 = value;
+  return typeof record14.rpcId === "string" ? record14.rpcId : INVALID_REQUEST_RPC_ID;
 }
 function errorResponse(rpcId2, error62) {
   return fullResponse(rpcId2, { ok: false, error: error62 });
@@ -90145,9 +90305,9 @@ async function readHarnessDistributionVersion(entrypoint = process.argv[1], cont
   };
   const addManifest = (value, name2, rank) => {
     if (typeof value !== "string" || value.length === 0) return;
-    const key = `${name2}\0${value}`;
-    if (seen.has(key)) return;
-    seen.add(key);
+    const key2 = `${name2}\0${value}`;
+    if (seen.has(key2)) return;
+    seen.add(key2);
     candidates.push({ path: value, name: name2, rank, anchor: anchorIndex });
   };
   const addModuleManifests = (directory) => {
@@ -90258,15 +90418,15 @@ function normalizeRecords(value) {
   if (!Array.isArray(value)) return value;
   const records = [];
   let previousSeq;
-  for (const record13 of value) {
-    if (!isEventEntry(record13)) continue;
-    const seq = entrySeq(record13);
+  for (const record14 of value) {
+    if (!isEventEntry(record14)) continue;
+    const seq = entrySeq(record14);
     if (previousSeq !== void 0 && seq !== void 0 && seq > previousSeq + 1) {
       for (let fillerSeq = previousSeq + 1; fillerSeq < seq; fillerSeq += 1) {
-        records.push(createLegacyGapRecord(fillerSeq, record13));
+        records.push(createLegacyGapRecord(fillerSeq, record14));
       }
     }
-    records.push(normalizeEntry(record13));
+    records.push(normalizeEntry(record14));
     if (seq !== void 0) previousSeq = seq;
   }
   return records;
@@ -90352,20 +90512,20 @@ function normalizeRequestHeaderData(value) {
 function normalizeRequestHeader(value) {
   let changed = false;
   const next = {};
-  for (const [key, field] of Object.entries(value)) {
-    if (key === "system") {
+  for (const [key2, field] of Object.entries(value)) {
+    if (key2 === "system") {
       changed = true;
       continue;
     }
-    if (key === "tools" && Array.isArray(field) && field.length === 0) {
+    if (key2 === "tools" && Array.isArray(field) && field.length === 0) {
       changed = true;
       continue;
     }
-    if (key === "adapterDefaults" && isRecord7(field) && Object.keys(field).length === 0) {
+    if (key2 === "adapterDefaults" && isRecord7(field) && Object.keys(field).length === 0) {
       changed = true;
       continue;
     }
-    next[key] = field;
+    next[key2] = field;
   }
   return changed ? next : value;
 }
@@ -90432,25 +90592,25 @@ var RemoteTypertGateway2 = class {
     if (endpoint === "session/page" || endpoint === "session/history" || endpoint === "session/projections") {
       const sessionId = extractSessionIdFromGatewayPayload(payload);
       if (sessionId !== void 0) {
-        const key = canonicalUnaryHistoryKey(endpoint, payload);
-        const cached2 = this.historyCache.getUnary(this.client, sessionId, key) ?? (endpoint === "session/page" ? this.historyCache.slicePageFromSnapshot(this.client, sessionId, payload) : void 0);
+        const key2 = canonicalUnaryHistoryKey(endpoint, payload);
+        const cached2 = this.historyCache.getUnary(this.client, sessionId, key2) ?? (endpoint === "session/page" ? this.historyCache.slicePageFromSnapshot(this.client, sessionId, payload) : void 0);
         if (cached2 !== void 0) return { ok: true, value: cached2 };
         return await this.historyCache.runSingleFlightUnary(
           this.client,
           sessionId,
-          key,
+          key2,
           signal,
           async (sharedSignal) => {
             const readEpoch = this.historyCache.beginReadEpoch();
             try {
               const result2 = await this.dispatchRemote(endpoint, payload, sharedSignal);
               if (result2.ok) {
-                this.historyCache.setUnary(this.client, sessionId, key, result2.value, readEpoch);
+                this.historyCache.setUnary(this.client, sessionId, key2, result2.value, readEpoch);
               }
               return result2;
             } catch (error62) {
               if (!sharedSignal.aborted && !(isRecord8(error62) && error62.isDSHRemoteError === true)) {
-                const fallback = this.historyCache.getFallbackUnary(sessionId, endpoint, key, payload);
+                const fallback = this.historyCache.getFallbackUnary(sessionId, endpoint, key2, payload);
                 if (fallback !== void 0) return { ok: true, value: fallback };
               }
               throw error62;
@@ -90613,7 +90773,7 @@ var RemoteTypertGateway2 = class {
         return void 0;
       }
       const records = backfilled.value.records.filter(
-        (record13) => isRecord8(record13) && isRecord8(record13.event) && typeof record13.event.seq === "number" && record13.event.seq > fromExclusive && record13.event.seq <= toInclusive
+        (record14) => isRecord8(record14) && isRecord8(record14.event) && typeof record14.event.seq === "number" && record14.event.seq > fromExclusive && record14.event.seq <= toInclusive
       );
       if (records.length !== missingCount) return void 0;
       for (let index = 0; index < records.length; index += 1) {
@@ -90639,12 +90799,12 @@ var RemoteTypertGateway2 = class {
           }
           if (Array.isArray(item.records)) {
             const newerRecords = item.records.filter(
-              (record13) => isRecord8(record13) && isRecord8(record13.event) && typeof record13.event.seq === "number" && record13.event.seq > lastCursor
+              (record14) => isRecord8(record14) && isRecord8(record14.event) && typeof record14.event.seq === "number" && record14.event.seq > lastCursor
             );
-            for (const record13 of newerRecords) {
-              if (record13.event.seq <= lastCursor) continue;
-              if (record13.event.seq > lastCursor + 1) {
-                const recovered = await backfillRange(lastCursor, record13.event.seq - 1);
+            for (const record14 of newerRecords) {
+              if (record14.event.seq <= lastCursor) continue;
+              if (record14.event.seq > lastCursor + 1) {
+                const recovered = await backfillRange(lastCursor, record14.event.seq - 1);
                 if (recovered === void 0) {
                   this.historyCache.recordFollowSnapshot(this.client, sessionId, item);
                   resyncRequired = true;
@@ -90656,8 +90816,8 @@ var RemoteTypertGateway2 = class {
                   yield missing;
                 }
               }
-              lastCursor = record13.event.seq;
-              yield record13;
+              lastCursor = record14.event.seq;
+              yield record14;
             }
           }
           if (upstreamCursor > lastCursor) {
@@ -90676,9 +90836,9 @@ var RemoteTypertGateway2 = class {
           if (isRecord8(item.projections) && isRecord8(item.projections.values)) {
             const cachedProjections = isRecord8(cachedSnapshot.projections) && isRecord8(cachedSnapshot.projections.values) ? cachedSnapshot.projections.values : void 0;
             const asOfSeq = typeof item.projections.asOfSeq === "number" ? item.projections.asOfSeq : lastCursor;
-            for (const [key, value] of Object.entries(item.projections.values)) {
-              if (cachedProjections === void 0 || JSON.stringify(cachedProjections[key]) !== JSON.stringify(value)) {
-                yield { type: "projection", key, seq: asOfSeq, value };
+            for (const [key2, value] of Object.entries(item.projections.values)) {
+              if (cachedProjections === void 0 || JSON.stringify(cachedProjections[key2]) !== JSON.stringify(value)) {
+                yield { type: "projection", key: key2, seq: asOfSeq, value };
               }
             }
           }
@@ -91871,8 +92031,8 @@ var ObservedState = class {
     if (event2.type === "tool/call" && (data2.name ?? data2.toolName) === "ask_user_question" && typeof callId === "string") this.questions.add(callId);
     if (event2.type === "tool/result" && typeof callId === "string") this.questions.delete(callId);
   }
-  projection(key, value) {
-    if (key === "inbox") this.queued = Array.isArray(record8(value)["next-turn"]) && record8(value)["next-turn"].length > 0;
+  projection(key2, value) {
+    if (key2 === "inbox") this.queued = Array.isArray(record8(value)["next-turn"]) && record8(value)["next-turn"].length > 0;
     this.update();
   }
   update() {
@@ -91946,8 +92106,8 @@ var TerminalCarrierCompat = class {
   async open(payload, signal) {
     signal.throwIfAborted();
     const args = attachmentArgs.parse(external_exports.object({ args: external_exports.unknown() }).strict().parse(payload).args);
-    const key = `${args.agentId}/${args.id}`;
-    this.attachments.get(key)?.control.abort();
+    const key2 = `${args.agentId}/${args.id}`;
+    this.attachments.get(key2)?.control.abort();
     const control = new AbortController();
     const queue = new Queue();
     const entry = { args, control, queue, sequence: 0, writable: false, pending: /* @__PURE__ */ new Map() };
@@ -91956,11 +92116,11 @@ var TerminalCarrierCompat = class {
       queue.close(void 0, true);
       for (const pending of entry.pending.values()) pending.reject(new RpcError("TRANSPORT_CLOSED", "The terminal attachment closed. Input will not be replayed."));
       entry.pending.clear();
-      if (this.attachments.get(key) === entry) this.attachments.delete(key);
+      if (this.attachments.get(key2) === entry) this.attachments.delete(key2);
     };
     lifetime2.addEventListener("abort", close, { once: true });
     lifetime2.throwIfAborted();
-    this.attachments.set(key, entry);
+    this.attachments.set(key2, entry);
     let source;
     try {
       source = await this.gateway.open("terminal/attach", { args: { agentId: args.agentId, id: args.id } }, lifetime2, queue);
@@ -92473,10 +92633,10 @@ function isUsableExternalNode(candidate, requireFrom) {
 }
 function isExecutableFile(candidate) {
   try {
-    const stat13 = statSync(candidate);
-    if (!stat13.isFile()) return false;
+    const stat14 = statSync(candidate);
+    if (!stat14.isFile()) return false;
     if (process.platform === "win32") return true;
-    return (stat13.mode & 73) !== 0;
+    return (stat14.mode & 73) !== 0;
   } catch {
     return false;
   }
@@ -94588,14 +94748,14 @@ Attached workspace file: ${JSON.stringify(uploaded.path)}
     return cache;
   }
   acpHistoryCache(deviceId, backend) {
-    const key = `${deviceId}:${backend}`;
-    let cache = this.acpHistoryCaches.get(key);
+    const key2 = `${deviceId}:${backend}`;
+    let cache = this.acpHistoryCaches.get(key2);
     if (cache === void 0) {
       cache = new AcpSessionHistoryCache();
     } else {
-      this.acpHistoryCaches.delete(key);
+      this.acpHistoryCaches.delete(key2);
     }
-    this.acpHistoryCaches.set(key, cache);
+    this.acpHistoryCaches.set(key2, cache);
     while (this.acpHistoryCaches.size > 32) {
       const oldest = this.acpHistoryCaches.keys().next().value;
       if (oldest === void 0) break;
@@ -94625,9 +94785,9 @@ Attached workspace file: ${JSON.stringify(uploaded.path)}
     this.codexVirtualSelection = void 0;
     if (selection !== void 0 && virtual !== void 0) {
       for (const [workspaceId, sessionId] of virtual.openedSessions) {
-        const key = JSON.stringify([selection.targetDeviceId, workspaceId]);
-        this.codexOpenedSessions.delete(key);
-        this.codexOpenedSessions.set(key, sessionId);
+        const key2 = JSON.stringify([selection.targetDeviceId, workspaceId]);
+        this.codexOpenedSessions.delete(key2);
+        this.codexOpenedSessions.set(key2, sessionId);
         if (this.codexOpenedSessions.size > 64) {
           this.codexOpenedSessions.delete(this.codexOpenedSessions.keys().next().value);
         }
@@ -94642,9 +94802,9 @@ Attached workspace file: ${JSON.stringify(uploaded.path)}
     this.cursorVirtualSelection = void 0;
     if (selection !== void 0 && virtual !== void 0 && virtual.openedSessions !== void 0) {
       for (const [workspaceId, sessionId] of virtual.openedSessions) {
-        const key = JSON.stringify([selection.targetDeviceId, selection.backend, workspaceId]);
-        this.acpOpenedSessions.delete(key);
-        this.acpOpenedSessions.set(key, sessionId);
+        const key2 = JSON.stringify([selection.targetDeviceId, selection.backend, workspaceId]);
+        this.acpOpenedSessions.delete(key2);
+        this.acpOpenedSessions.set(key2, sessionId);
         if (this.acpOpenedSessions.size > 64) {
           this.acpOpenedSessions.delete(this.acpOpenedSessions.keys().next().value);
         }
@@ -94680,13 +94840,13 @@ Attached workspace file: ${JSON.stringify(uploaded.path)}
     );
   }
   async refreshRemoteFeatures(remote) {
-    const key = remote.client;
-    let pending = this.featureProbePromises.get(key);
+    const key2 = remote.client;
+    let pending = this.featureProbePromises.get(key2);
     if (pending === void 0) {
       pending = probeRemoteHostFeatures(remote.client, remote.clientVersion);
-      this.featureProbePromises.set(key, pending);
+      this.featureProbePromises.set(key2, pending);
       void pending.finally(() => {
-        if (this.featureProbePromises.get(key) === pending) this.featureProbePromises.delete(key);
+        if (this.featureProbePromises.get(key2) === pending) this.featureProbePromises.delete(key2);
       }).catch(() => void 0);
     }
     const features = await pending;
@@ -94905,6 +95065,17 @@ var trustedPeersSchema = external_exports.object({
   // Discovery can persist multiple pages; reading must accept every record we write.
   peers: external_exports.array(trustedPeerSchema)
 }).strict();
+var localDevicePolicySchema = external_exports.object({
+  deviceId: external_exports.string().min(1).max(128),
+  state: external_exports.enum(["trusted", "suspended", "revoked"]),
+  suspendedUntil: external_exports.number().int().nonnegative().optional(),
+  reason: external_exports.string().min(1).max(256).optional(),
+  updatedAt: external_exports.number().int().nonnegative()
+}).strict();
+var localDevicePoliciesSchema = external_exports.object({
+  schemaVersion: external_exports.literal(1),
+  policies: external_exports.array(localDevicePolicySchema)
+}).strict();
 var STORAGE_CONFLICT_MESSAGE = "Remote storage ownership could not be verified; nothing was moved. Inspect the legacy directory manually.";
 var STORAGE_CONFLICT_FOREIGN_MESSAGE = "Remote storage ownership could not be verified; nothing was moved. Legacy directory contains no Remote identity records and may belong to another plugin. Skip legacy migration in Remote settings, or inspect it manually.";
 var STORAGE_CONFLICT_TUNNEL_PLUGIN_MESSAGE = "Remote storage ownership could not be verified; nothing was moved. Legacy directory contains no Remote identity records and matches another Remote/tunnel plugin layout. Skip legacy migration in Remote settings to start with fresh ds-harness-remote storage.";
@@ -94918,7 +95089,8 @@ var LEGACY_IDENTITY_RECORD_NAMES = /* @__PURE__ */ new Set([
   "authorization-generation.json",
   "server-credentials.json.refresh-lock",
   "host-pairing.json",
-  "pairing-host-only.json"
+  "pairing-host-only.json",
+  "device-policies.json"
 ]);
 var IdentityInvalidError = class extends Error {
   constructor(message, code = "IDENTITY_INVALID") {
@@ -94934,7 +95106,9 @@ var IdentityStore = class {
   identity;
   peers = /* @__PURE__ */ new Map();
   revokedPeers = /* @__PURE__ */ new Set();
+  devicePolicies = /* @__PURE__ */ new Map();
   peerSaveChain = Promise.resolve();
+  policySaveChain = Promise.resolve();
   defaultOptions;
   role;
   constructor(options = {}) {
@@ -94965,13 +95139,13 @@ var IdentityStore = class {
     }
     await assertPrivateMode(keyPath);
     try {
-      const record13 = identitySchema.parse(JSON.parse(await readFile4(devicePath, "utf8")));
+      const record14 = identitySchema.parse(JSON.parse(await readFile4(devicePath, "utf8")));
       const privateKey = (await readFile4(keyPath, "utf8")).trim();
       const regenerated = generateKeyPair(fromBase64Url(privateKey));
-      if (regenerated.publicKey !== record13.publicKey) {
+      if (regenerated.publicKey !== record14.publicKey) {
         throw new IdentityInvalidError("device public and private keys do not match");
       }
-      return { ...record13, privateKey, fingerprint: fingerprint2(record13.publicKey) };
+      return { ...record14, privateKey, fingerprint: fingerprint2(record14.publicKey) };
     } catch (error62) {
       if (error62 instanceof IdentityInvalidError) throw error62;
       throw new IdentityInvalidError(`device identity is invalid: ${safeErrorMessage(error62)}`);
@@ -95009,10 +95183,10 @@ var IdentityStore = class {
   }
   async createAndReadIdentityLocked(devicePath, keyPath, deviceName) {
     const keys = generateKeyPair();
-    const record13 = { schemaVersion: 1, deviceId: uuidV7(), name: deviceName, publicKey: keys.publicKey };
+    const record14 = { schemaVersion: 1, deviceId: uuidV7(), name: deviceName, publicKey: keys.publicKey };
     await atomicTextWrite(keyPath, `${keys.privateKey}
 `, 384);
-    await atomicJsonWrite(devicePath, record13, 384);
+    await atomicJsonWrite(devicePath, record14, 384);
     const identity3 = await this.readIdentity(devicePath, keyPath, deviceName);
     await removeStaleTemporaries(this.directory);
     return identity3;
@@ -95020,19 +95194,20 @@ var IdentityStore = class {
   async readIdentity(devicePath, keyPath, deviceName) {
     await assertPrivateMode(keyPath);
     try {
-      let record13 = identitySchema.parse(JSON.parse(await readFile4(devicePath, "utf8")));
+      let record14 = identitySchema.parse(JSON.parse(await readFile4(devicePath, "utf8")));
       const privateKey = (await readFile4(keyPath, "utf8")).trim();
       const regenerated = generateKeyPair(fromBase64Url(privateKey));
-      if (regenerated.publicKey !== record13.publicKey) {
+      if (regenerated.publicKey !== record14.publicKey) {
         throw new IdentityInvalidError("device public and private keys do not match");
       }
-      if (record13.name !== deviceName) {
-        record13 = { ...record13, name: deviceName };
-        await atomicJsonWrite(devicePath, record13, 384);
+      if (record14.name !== deviceName) {
+        record14 = { ...record14, name: deviceName };
+        await atomicJsonWrite(devicePath, record14, 384);
       }
-      this.identity = { ...record13, privateKey, fingerprint: fingerprint2(record13.publicKey) };
+      this.identity = { ...record14, privateKey, fingerprint: fingerprint2(record14.publicKey) };
       await this.loadPeers();
       await this.loadRevokedPeers();
+      await this.loadDevicePolicies();
       return this.identity;
     } catch (error62) {
       if (error62 instanceof IdentityInvalidError) throw error62;
@@ -95080,8 +95255,20 @@ var IdentityStore = class {
   isPeerRevoked(deviceId) {
     return this.revokedPeers.has(deviceId);
   }
+  isPeerSuspended(deviceId, now = Date.now()) {
+    const policy = this.devicePolicies.get(deviceId);
+    return policy?.state === "suspended" && (policy.suspendedUntil === void 0 || policy.suspendedUntil > now);
+  }
   isTrusted(deviceId, publicKey) {
     return this.peers.get(deviceId)?.publicKey === publicKey;
+  }
+  async renamePeer(deviceId, name2) {
+    const current = this.peers.get(deviceId);
+    if (current === void 0) return void 0;
+    const renamed = { ...current, name: name2 };
+    this.peers.set(deviceId, renamed);
+    await this.savePeers();
+    return { ...renamed };
   }
   async trustPeer(input4) {
     this.current();
@@ -95100,12 +95287,38 @@ var IdentityStore = class {
   async revokePeer(deviceId) {
     const removed = this.peers.delete(deviceId);
     this.revokedPeers.add(deviceId);
-    await Promise.all([removed ? this.savePeers() : void 0, this.saveRevokedPeers()]);
+    this.devicePolicies.set(deviceId, { deviceId, state: "revoked", updatedAt: Date.now() });
+    await Promise.all([removed ? this.savePeers() : void 0, this.saveRevokedPeers(), this.saveDevicePolicies()]);
     return removed;
   }
   async clearPeerRevocation(deviceId) {
-    if (!this.revokedPeers.delete(deviceId)) return;
-    await this.saveRevokedPeers();
+    const removedPolicy = this.devicePolicies.delete(deviceId);
+    if (!this.revokedPeers.delete(deviceId)) {
+      if (removedPolicy) await this.saveDevicePolicies();
+      return;
+    }
+    await Promise.all([this.saveRevokedPeers(), removedPolicy ? this.saveDevicePolicies() : void 0]);
+  }
+  async suspendPeer(deviceId, options = {}) {
+    const policy = {
+      deviceId,
+      state: "suspended",
+      ...options.suspendedUntil === void 0 ? {} : { suspendedUntil: options.suspendedUntil },
+      ...options.reason === void 0 ? {} : { reason: options.reason },
+      updatedAt: Date.now()
+    };
+    this.devicePolicies.set(deviceId, policy);
+    await this.saveDevicePolicies();
+    return { ...policy };
+  }
+  async resumePeer(deviceId) {
+    const removed = this.devicePolicies.delete(deviceId);
+    if (removed) await this.saveDevicePolicies();
+    return removed;
+  }
+  devicePolicy(deviceId) {
+    const policy = this.devicePolicies.get(deviceId);
+    return policy === void 0 ? void 0 : { ...policy };
   }
   async loadPeers() {
     const path = join6(this.directory, "trusted-peers.json");
@@ -95150,6 +95363,25 @@ var IdentityStore = class {
       schemaVersion: 1,
       deviceIds: [...this.revokedPeers].sort()
     }, 384);
+  }
+  async loadDevicePolicies() {
+    const path = join6(this.directory, "device-policies.json");
+    if (!await exists2(path)) {
+      this.devicePolicies.clear();
+      return;
+    }
+    const parsed = localDevicePoliciesSchema.parse(JSON.parse(await readFile4(path, "utf8")));
+    this.devicePolicies = new Map(parsed.policies.map((policy) => [policy.deviceId, policy]));
+  }
+  saveDevicePolicies() {
+    const next = this.policySaveChain.catch(() => void 0).then(
+      () => atomicJsonWrite(join6(this.directory, "device-policies.json"), {
+        schemaVersion: 1,
+        policies: [...this.devicePolicies.values()].sort((a, b) => a.deviceId.localeCompare(b.deviceId))
+      }, 384)
+    );
+    this.policySaveChain = next;
+    return next;
   }
 };
 var statIdSchema = external_exports.union([
@@ -95375,11 +95607,11 @@ async function assertOwnedRemoteStorage(root2, options = {}) {
       throw rejected("IDENTITY_INVALID");
     }
     await assertPrivateMode(join6(directory, "device.key"));
-    let record13;
+    let record14;
     try {
-      record13 = identitySchema.parse(JSON.parse(await readFile4(join6(directory, "device.json"), "utf8")));
-      const key = (await readFile4(join6(directory, "device.key"), "utf8")).trim();
-      if (generateKeyPair(fromBase64Url(key)).publicKey !== record13.publicKey) {
+      record14 = identitySchema.parse(JSON.parse(await readFile4(join6(directory, "device.json"), "utf8")));
+      const key2 = (await readFile4(join6(directory, "device.key"), "utf8")).trim();
+      if (generateKeyPair(fromBase64Url(key2)).publicKey !== record14.publicKey) {
         throw new IdentityInvalidError("device public and private keys do not match");
       }
     } catch {
@@ -95400,7 +95632,7 @@ async function assertOwnedRemoteStorage(root2, options = {}) {
     if (names.has("server-credentials.json")) {
       const raw = JSON.parse(await readFile4(join6(directory, "server-credentials.json"), "utf8"));
       if (typeof raw.serverUrl !== "string") throw rejected("IDENTITY_INVALID");
-      const expectedDeviceId = role2 === "client" && typeof raw.deviceId === "string" && external_exports.string().uuid().safeParse(raw.deviceId).success ? raw.deviceId : record13.deviceId;
+      const expectedDeviceId = role2 === "client" && typeof raw.deviceId === "string" && external_exports.string().uuid().safeParse(raw.deviceId).success ? raw.deviceId : record14.deviceId;
       const credentials = await new ServerCredentialStore(directory).load(raw.serverUrl, expectedDeviceId);
       if (credentials === void 0) throw rejected("IDENTITY_INVALID");
       const credentialUrl = new URL(credentials.serverUrl);
@@ -95416,7 +95648,7 @@ async function assertOwnedRemoteStorage(root2, options = {}) {
     if (names.has("host-pairing.json")) {
       await assertPrivateMode(join6(directory, "host-pairing.json"));
       const pairing = savedPairingSchema.parse(JSON.parse(await readFile4(join6(directory, "host-pairing.json"), "utf8")));
-      if (pairing.deviceId !== record13.deviceId || pairing.session.host.deviceId !== record13.deviceId || pairing.session.host.identityKey !== record13.publicKey || pairing.session.host.role !== "host") throw rejected("IDENTITY_INVALID");
+      if (pairing.deviceId !== record14.deviceId || pairing.session.host.deviceId !== record14.deviceId || pairing.session.host.identityKey !== record14.publicKey || pairing.session.host.role !== "host") throw rejected("IDENTITY_INVALID");
       const pairingUrl = new URL(pairing.serverUrl);
       if (!["http:", "https:"].includes(pairingUrl.protocol)) throw rejected("IDENTITY_INVALID");
       if (scope3 !== void 0 && serverStorageScope(pairing.serverUrl) !== scope3) {
@@ -95723,11 +95955,11 @@ async function isLockContention2(error62, lockPath) {
 var MAX_LOCK_TAKEOVER_DEPTH = 8;
 async function takeOverLockOfExitedOwner(lockPath, depth = 0, reclaimed) {
   if (depth >= MAX_LOCK_TAKEOVER_DEPTH) return false;
-  const record13 = await readLockRecord2(lockPath);
-  if (record13 === void 0 || !ownerExited2(record13)) return false;
+  const record14 = await readLockRecord2(lockPath);
+  if (record14 === void 0 || !ownerExited2(record14)) return false;
   const lockName = basename4(lockPath);
-  const claimInput = lockName === LOCK_FILE_NAME ? record13 : `${lockName}
-${record13}`;
+  const claimInput = lockName === LOCK_FILE_NAME ? record14 : `${lockName}
+${record14}`;
   const claimPath = join6(
     dirname5(lockPath),
     `${LOCK_FILE_NAME}.takeover-${createHash5("sha256").update(claimInput).digest("hex").slice(0, 16)}`
@@ -95735,7 +95967,7 @@ ${record13}`;
   if (claimPath === lockPath) return false;
   if (!await acquireTakeoverClaim(claimPath, depth, reclaimed)) return false;
   try {
-    if (await readLockRecord2(lockPath) !== record13 || !ownerExited2(record13)) return false;
+    if (await readLockRecord2(lockPath) !== record14 || !ownerExited2(record14)) return false;
     await rm3(lockPath, { force: true });
     reclaimed?.add(lockPath);
     return true;
@@ -95763,9 +95995,9 @@ async function readLockRecord2(lockPath) {
     return void 0;
   }
 }
-function ownerExited2(record13) {
-  if (!/^\d+\n$/.test(record13)) return false;
-  const pid = Number(record13.trim());
+function ownerExited2(record14) {
+  if (!/^\d+\n$/.test(record14)) return false;
+  const pid = Number(record14.trim());
   if (pid === 0 || pid > 2147483647) return false;
   if (pid === process.pid) return false;
   try {
@@ -95796,9 +96028,9 @@ async function hasVerifiedScopedIdentity(directory) {
             }
           }
           await assertPrivateMode(join6(roleDir, "device.key"));
-          const record13 = identitySchema.parse(JSON.parse(await readFile4(join6(roleDir, "device.json"), "utf8")));
-          const key = (await readFile4(join6(roleDir, "device.key"), "utf8")).trim();
-          if (generateKeyPair(fromBase64Url(key)).publicKey === record13.publicKey) return true;
+          const record14 = identitySchema.parse(JSON.parse(await readFile4(join6(roleDir, "device.json"), "utf8")));
+          const key2 = (await readFile4(join6(roleDir, "device.key"), "utf8")).trim();
+          if (generateKeyPair(fromBase64Url(key2)).publicKey === record14.publicKey) return true;
         } catch {
           continue;
         }
@@ -95872,8 +96104,8 @@ async function readStorageEntries(directory) {
   return result;
 }
 async function isExitedLockArtifact(path) {
-  const record13 = await readLockRecord2(path);
-  return record13 !== void 0 && ownerExited2(record13);
+  const record14 = await readLockRecord2(path);
+  return record14 !== void 0 && ownerExited2(record14);
 }
 function isPeerTempArtifact(name2) {
   return /^trusted-peers\.json\.[1-9]\d*\.[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.tmp$/.test(name2);
@@ -96230,8 +96462,8 @@ var HostAttentionTracker = class {
     if (this.activeHarnessEventStreams > 0) return;
     this.harnessQuestionEventToItemId.clear();
     this.harnessTurnFailed.clear();
-    for (const key of [...this.turnStartedAt.keys()]) {
-      if (key.startsWith("harness:")) this.turnStartedAt.delete(key);
+    for (const key2 of [...this.turnStartedAt.keys()]) {
+      if (key2.startsWith("harness:")) this.turnStartedAt.delete(key2);
     }
     const staleIds = [];
     for (const item of this.items.values()) {
@@ -96344,22 +96576,22 @@ var HostAttentionTracker = class {
   // ── Backend push hooks (Codex / ACP / Harness) ────────────────────────────
   onSessionRunning(info) {
     if (this.closed) return;
-    const key = sessionItemId(info.backend, info.sessionId, info.acpAdapter);
-    this.rememberMeta(key, info);
-    if (!this.turnStartedAt.has(key)) this.turnStartedAt.set(key, this.now());
+    const key2 = sessionItemId(info.backend, info.sessionId, info.acpAdapter);
+    this.rememberMeta(key2, info);
+    if (!this.turnStartedAt.has(key2)) this.turnStartedAt.set(key2, this.now());
     this.harnessTurnFailed.delete(info.sessionId);
-    const item = this.buildItem(key, { ...info, status: "running" });
+    const item = this.buildItem(key2, { ...info, status: "running" });
     this.upsertItem(item, { mode: "debounced", silentKind: null });
   }
   onSessionCompleted(info) {
     if (this.closed) return;
-    const key = sessionItemId(info.backend, info.sessionId, info.acpAdapter);
-    this.rememberMeta(key, info);
-    const startedAt = this.turnStartedAt.get(key);
-    this.turnStartedAt.delete(key);
+    const key2 = sessionItemId(info.backend, info.sessionId, info.acpAdapter);
+    this.rememberMeta(key2, info);
+    const startedAt = this.turnStartedAt.get(key2);
+    this.turnStartedAt.delete(key2);
     const durationMs = info.durationMs ?? (startedAt === void 0 ? 0 : Math.max(0, this.now() - startedAt));
     const status2 = info.failed === true ? "failed_unread" : "completed_unread";
-    const item = this.buildItem(key, { ...info, status: status2 });
+    const item = this.buildItem(key2, { ...info, status: status2 });
     if (info.failed === true) {
       this.upsertItem(item, { mode: "immediate", urgentKind: "turn_failed", urgency: "normal" });
     } else if (durationMs >= this.normalTurnMinMs) {
@@ -96370,12 +96602,12 @@ var HostAttentionTracker = class {
   }
   onSessionCancelled(backend, sessionId, acpAdapter) {
     if (this.closed) return;
-    const key = sessionItemId(backend, sessionId, acpAdapter);
-    this.turnStartedAt.delete(key);
+    const key2 = sessionItemId(backend, sessionId, acpAdapter);
+    this.turnStartedAt.delete(key2);
     this.harnessTurnFailed.delete(sessionId);
-    const existing = this.items.get(key);
+    const existing = this.items.get(key2);
     if (existing !== void 0 && existing.status === "running") {
-      this.removeItem(key);
+      this.removeItem(key2);
     }
   }
   onSessionRemoved(backend, sessionId, acpAdapter) {
@@ -96434,8 +96666,8 @@ var HostAttentionTracker = class {
       this.removeItem(item.id);
     }
     const prefix = acpAdapter === void 0 ? `${backend}:` : `${backend}:${acpAdapter}:`;
-    for (const key of [...this.turnStartedAt.keys()]) {
-      if (key.startsWith(prefix)) this.turnStartedAt.delete(key);
+    for (const key2 of [...this.turnStartedAt.keys()]) {
+      if (key2.startsWith(prefix)) this.turnStartedAt.delete(key2);
     }
   }
   // ── DS-Bot live PluginRouteBridge observation (zero idle polling) ─────────
@@ -97064,9 +97296,9 @@ var HostAttentionTracker = class {
         this.observedControlSessionIds.clear();
         this.observedControlSessionStates.clear();
         for (const id7 of nextIds) this.observedControlSessionIds.add(id7);
-        for (const [sessionId, key, value] of baselineStates) {
+        for (const [sessionId, key2, value] of baselineStates) {
           if (nextIds.has(sessionId)) {
-            this.recordControlSessionStateTransition(sessionId, key, value);
+            this.recordControlSessionStateTransition(sessionId, key2, value);
           }
         }
       } else {
@@ -97078,8 +97310,8 @@ var HostAttentionTracker = class {
             if (!nextIds.has(sessionId)) this.observedControlSessionStates.delete(sessionId);
           }
         }
-        for (const [sessionId, key, value] of baselineStates) {
-          if (nextIds.has(sessionId) && this.recordControlSessionStateTransition(sessionId, key, value)) {
+        for (const [sessionId, key2, value] of baselineStates) {
+          if (nextIds.has(sessionId) && this.recordControlSessionStateTransition(sessionId, key2, value)) {
             catalogChanged = true;
           }
         }
@@ -97135,12 +97367,12 @@ var HostAttentionTracker = class {
     }
     return true;
   }
-  recordControlSessionStateTransition(sessionId, key, value) {
+  recordControlSessionStateTransition(sessionId, key2, value) {
     const signature = controlStateSignature(value);
     const existing = this.observedControlSessionStates.get(sessionId);
-    const previous = existing?.[key];
+    const previous = existing?.[key2];
     this.observedControlSessionStates.delete(sessionId);
-    this.observedControlSessionStates.set(sessionId, { ...existing, [key]: signature });
+    this.observedControlSessionStates.set(sessionId, { ...existing, [key2]: signature });
     while (this.observedControlSessionStates.size > MAX_TRACKED_TITLES) {
       const oldest = this.observedControlSessionStates.keys().next().value;
       if (oldest === void 0) break;
@@ -97154,8 +97386,8 @@ var HostAttentionTracker = class {
     } catch {
     }
   }
-  applyHarnessControlProjection(sessionId, key, value, seq) {
-    if (key === "title") {
+  applyHarnessControlProjection(sessionId, key2, value, seq) {
+    if (key2 === "title") {
       const sessionTitle = firstNonEmptyString(value);
       if (sessionTitle === void 0) return;
       this.rememberMeta(sessionItemId("harness", sessionId), {
@@ -97166,7 +97398,7 @@ var HostAttentionTracker = class {
       });
       return;
     }
-    if (key !== "userQuestions") return;
+    if (key2 !== "userQuestions") return;
     const previousSeq = this.harnessQuestionProjectionSeqs.get(sessionId);
     if (seq !== void 0 && previousSeq !== void 0 && seq < previousSeq) return;
     if (value === null || value === void 0) {
@@ -97275,8 +97507,8 @@ var HostAttentionTracker = class {
         const sessionTitle = firstNonEmptyString(projections?.title, raw.title, raw.name);
         const workspaceId = firstNonEmptyString(raw.workspaceId);
         const workspaceLabel = firstNonEmptyString(raw.workspaceLabel, raw.workspaceName);
-        const key = sessionItemId("harness", sessionId);
-        this.rememberMeta(key, {
+        const key2 = sessionItemId("harness", sessionId);
+        this.rememberMeta(key2, {
           backend: "harness",
           mode: "agent",
           sessionId,
@@ -97306,15 +97538,15 @@ var HostAttentionTracker = class {
         const sessionId = args[0];
         const running = args[1];
         if (typeof sessionId !== "string" || sessionId.length === 0 || typeof running !== "boolean") return;
-        const key = sessionItemId("harness", sessionId);
+        const key2 = sessionItemId("harness", sessionId);
         if (running) {
           this.onSessionRunning({ backend: "harness", mode: "agent", sessionId });
         } else {
-          const wasRunning = this.turnStartedAt.has(key) || this.items.get(key)?.status === "running";
+          const wasRunning = this.turnStartedAt.has(key2) || this.items.get(key2)?.status === "running";
           const failed = this.harnessTurnFailed.delete(sessionId);
           if (!wasRunning && !failed) return;
-          if (failed && this.items.get(key)?.status === "failed_unread") {
-            this.turnStartedAt.delete(key);
+          if (failed && this.items.get(key2)?.status === "failed_unread") {
+            this.turnStartedAt.delete(key2);
             return;
           }
           this.onSessionCompleted({ backend: "harness", mode: "agent", sessionId, failed });
@@ -97325,10 +97557,10 @@ var HostAttentionTracker = class {
         const sessionId = args[0];
         const updatedAt = args[1];
         if (typeof sessionId !== "string" || sessionId.length === 0 || typeof updatedAt !== "number" || !Number.isFinite(updatedAt) || updatedAt < 0) return;
-        const key = sessionItemId("harness", sessionId);
-        const existing = this.items.get(key);
+        const key2 = sessionItemId("harness", sessionId);
+        const existing = this.items.get(key2);
         if (existing === void 0 || existing.status !== "running" || updatedAt <= existing.updatedAt) return;
-        this.items.set(key, { ...existing, updatedAt: Math.floor(updatedAt) });
+        this.items.set(key2, { ...existing, updatedAt: Math.floor(updatedAt) });
         return;
       }
       case "api-session/error": {
@@ -97404,16 +97636,16 @@ var HostAttentionTracker = class {
       this.titleBySessionId.delete(oldest);
     }
   }
-  rememberMeta(key, info) {
-    const prev = this.sessionMeta.get(key);
+  rememberMeta(key2, info) {
+    const prev = this.sessionMeta.get(key2);
     const next = {
       sessionTitle: info.sessionTitle ?? prev?.sessionTitle,
       workspaceId: info.workspaceId ?? prev?.workspaceId,
       workspaceLabel: info.workspaceLabel ?? prev?.workspaceLabel
     };
     if (next.sessionTitle === void 0 && next.workspaceId === void 0 && next.workspaceLabel === void 0) return;
-    this.sessionMeta.delete(key);
-    this.sessionMeta.set(key, next);
+    this.sessionMeta.delete(key2);
+    this.sessionMeta.set(key2, next);
     while (this.sessionMeta.size > MAX_SESSION_METADATA_ENTRIES) {
       const oldest = this.sessionMeta.keys().next().value;
       if (oldest === void 0) break;
@@ -98596,10 +98828,10 @@ function toolValue(value, budget) {
   if (Array.isArray(value)) return value.map((item) => toolValue(item, budget));
   if (!object3(value)) return value;
   const result = { ...value };
-  for (const [key, child] of Object.entries(value)) {
-    if (["input", "arguments", "output", "result", "rawInput", "rawOutput", "uiResultMeta", "meta", "argumentsDelta", "code"].includes(key)) {
-      result[key] = typeof child === "string" ? summary2(child, budget) : { summary: summary2(child, budget) };
-    } else if (key === "content" && Array.isArray(child)) {
+  for (const [key2, child] of Object.entries(value)) {
+    if (["input", "arguments", "output", "result", "rawInput", "rawOutput", "uiResultMeta", "meta", "argumentsDelta", "code"].includes(key2)) {
+      result[key2] = typeof child === "string" ? summary2(child, budget) : { summary: summary2(child, budget) };
+    } else if (key2 === "content" && Array.isArray(child)) {
       let previews = 0;
       const blocks = child.flatMap((block) => {
         if (object3(block) && (block.type === "tool-call" || block.type === "tool-result")) return [toolValue(block, budget)];
@@ -98610,9 +98842,9 @@ function toolValue(value, budget) {
         return [{ type: "text", text: summary2(preview, budget) }];
       });
       if (child.some((block) => object3(block) && block.isError === true) && object3(blocks[0])) blocks[0].isError = true;
-      result[key] = blocks;
-    } else if (key === "text" && typeof child === "string") result[key] = summary2(child, budget);
-    else result[key] = toolValue(child, budget);
+      result[key2] = blocks;
+    } else if (key2 === "text" && typeof child === "string") result[key2] = summary2(child, budget);
+    else result[key2] = toolValue(child, budget);
   }
   return result;
 }
@@ -98649,10 +98881,10 @@ function messageValue(value, budget, isInjectedUser = false) {
     if (round !== void 0) return { ...value, text: round.text };
   }
   const out = {};
-  for (const [key, child] of Object.entries(value)) {
-    if (key === "stream") continue;
-    if (key === "source") out[key] = compactMessageSource(child, isInjectedUser);
-    else out[key] = messageValue(child, budget, isInjectedUser);
+  for (const [key2, child] of Object.entries(value)) {
+    if (key2 === "stream") continue;
+    if (key2 === "source") out[key2] = compactMessageSource(child, isInjectedUser);
+    else out[key2] = messageValue(child, budget, isInjectedUser);
   }
   if (value.usage === void 0 || value.usage === null) {
     const usage = streamUsage(value.stream);
@@ -98694,7 +98926,7 @@ function project(value, budget) {
     if (value.type === "assistant/message") return messageValue(value, budget, false);
     if (value.type === "user/message") return messageValue(value, budget, isInjectedUserEvent(value));
   }
-  return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, project(child, budget)]));
+  return Object.fromEntries(Object.entries(value).map(([key2, child]) => [key2, project(child, budget)]));
 }
 function compactHistory(value) {
   return project(value, { remaining: ROUND_BUDGET });
@@ -98726,9 +98958,9 @@ async function previewCall(peer, input4, invoke) {
   const pending = /* @__PURE__ */ new Map();
   let pendingBytes = 0;
   const records = result.records.map((raw) => {
-    const record13 = object4(raw), event2 = object4(record13.event), data2 = object4(event2.data);
-    if (event2.type !== "tool/result" || size(record13) < 4096) return raw;
-    const bytes = size(record13);
+    const record14 = object4(raw), event2 = object4(record14.event), data2 = object4(event2.data);
+    if (event2.type !== "tool/result" || size(record14) < 4096) return raw;
+    const bytes = size(record14);
     if (bytes > MAX_CACHE) return raw;
     if (pending.size >= 64 || pendingBytes + bytes > MAX_CACHE) {
       throw new RpcError("RESPONSE_TOO_LARGE", "History requires chunked transfer.");
@@ -98737,7 +98969,7 @@ async function previewCall(peer, input4, invoke) {
     pending.set(id7, { threadId: params.threadId, record: raw, bytes, until: Date.now() + 10 * 6e4 });
     pendingBytes += bytes;
     const message = object4(data2.message);
-    return { ...record13, view: void 0, event: { ...event2, data: {
+    return { ...record14, view: void 0, event: { ...event2, data: {
       id: data2.id,
       callId: data2.callId,
       name: data2.name,
@@ -100827,8 +101059,8 @@ var CodexRemoteDomain = class {
       this.pendingRequestThreads.set(pendingToken.id, pendingToken);
     }
     const chainThreadId = explicitThreadId ?? (message.kind === "notification" && message.method === "serverRequest/resolved" ? this.findInboundThreadForResolved(message.params) : void 0);
-    const key = chainThreadId === void 0 ? "__global__" : `thread:${chainThreadId}`;
-    const prev = this.inboundChains.get(key) ?? Promise.resolve();
+    const key2 = chainThreadId === void 0 ? "__global__" : `thread:${chainThreadId}`;
+    const prev = this.inboundChains.get(key2) ?? Promise.resolve();
     const next = prev.then(async () => {
       try {
         if (this.closed || this.appServer !== appServer) return;
@@ -100841,9 +101073,9 @@ var CodexRemoteDomain = class {
         }
       }
     });
-    this.inboundChains.set(key, next);
+    this.inboundChains.set(key2, next);
     void next.finally(() => {
-      if (this.inboundChains.get(key) === next) this.inboundChains.delete(key);
+      if (this.inboundChains.get(key2) === next) this.inboundChains.delete(key2);
     });
   }
   findInboundThreadForResolved(params) {
@@ -101300,13 +101532,13 @@ function windowsBundledCodexCandidates(userHome) {
   }
 }
 function parseCallEnvelope(input4) {
-  if (!isRecord14(input4) || typeof input4.method !== "string" || !("params" in input4) || Object.keys(input4).some((key) => key !== "method" && key !== "params")) {
+  if (!isRecord14(input4) || typeof input4.method !== "string" || !("params" in input4) || Object.keys(input4).some((key2) => key2 !== "method" && key2 !== "params")) {
     throw new RpcError("INVALID_MESSAGE", "The Codex call envelope is invalid.");
   }
   return { method: input4.method, params: input4.params };
 }
 function parseRespond(input4) {
-  if (!isRecord14(input4) || typeof input4.requestHandle !== "string" || !["accept", "decline", "cancel"].includes(String(input4.decision)) || Object.keys(input4).some((key) => key !== "requestHandle" && key !== "decision")) {
+  if (!isRecord14(input4) || typeof input4.requestHandle !== "string" || !["accept", "decline", "cancel"].includes(String(input4.decision)) || Object.keys(input4).some((key2) => key2 !== "requestHandle" && key2 !== "decision")) {
     throw new RpcError("INVALID_MESSAGE", "The Codex approval response is invalid.");
   }
   return input4;
@@ -101361,7 +101593,7 @@ function filterThreadListByWorkspaceAuthority(result, authority) {
   }
   return {
     ...result,
-    data: result.data.map((record13) => isRecord14(record13) ? record13 : void 0).filter((thread) => thread !== void 0 && isThreadAllowedByWorkspaceAuthority(thread, authority))
+    data: result.data.map((record14) => isRecord14(record14) ? record14 : void 0).filter((thread) => thread !== void 0 && isThreadAllowedByWorkspaceAuthority(thread, authority))
   };
 }
 function sanitizeProject(value) {
@@ -101624,10 +101856,10 @@ function sanitizeCodexErrorItem(item) {
   }
   const extra2 = {};
   let hasExtra = false;
-  for (const key of Object.keys(item)) {
-    if (CODEX_ERROR_ITEM_EXPLICIT_KEYS.has(key)) continue;
-    Object.defineProperty(extra2, key, {
-      value: item[key],
+  for (const key2 of Object.keys(item)) {
+    if (CODEX_ERROR_ITEM_EXPLICIT_KEYS.has(key2)) continue;
+    Object.defineProperty(extra2, key2, {
+      value: item[key2],
       enumerable: true,
       writable: true,
       configurable: true
@@ -101637,10 +101869,10 @@ function sanitizeCodexErrorItem(item) {
   if (hasExtra) {
     const projectedExtra = projectSessionUpstreamFailure(extra2);
     if (projectedExtra !== void 0) {
-      for (const key of Object.keys(projectedExtra)) {
-        if (Object.prototype.hasOwnProperty.call(next, key)) continue;
-        Object.defineProperty(next, key, {
-          value: projectedExtra[key],
+      for (const key2 of Object.keys(projectedExtra)) {
+        if (Object.prototype.hasOwnProperty.call(next, key2)) continue;
+        Object.defineProperty(next, key2, {
+          value: projectedExtra[key2],
           enumerable: true,
           writable: true,
           configurable: true
@@ -102895,8 +103127,8 @@ var IsolatedAcpClient = class {
         this.updateConfiguration(id8, { kind: "notification", method: "session/update", params: {
           update: { sessionUpdate: "config_option_update", configOptions: config2.configOptions }
         } }, config2);
-        for (const key of ["models", "modes", "sessionModes"]) {
-          if (replayConfiguration[key]) config2[key] = { ...config2[key], ...replayConfiguration[key] };
+        for (const key2 of ["models", "modes", "sessionModes"]) {
+          if (replayConfiguration[key2]) config2[key2] = { ...config2[key2], ...replayConfiguration[key2] };
         }
         if (typeof replayConfiguration.sessionModeConfigId === "string") {
           config2.sessionModeConfigId = replayConfiguration.sessionModeConfigId;
@@ -103163,7 +103395,7 @@ var IsolatedAcpClient = class {
       signal?.removeEventListener("abort", onAbort);
       unsubscribe?.();
       if (client) {
-        for (const [key, pending] of this.callbacks) if (pending.client === client) this.callbacks.delete(key);
+        for (const [key2, pending] of this.callbacks) if (pending.client === client) this.callbacks.delete(key2);
       }
       const stop = currentStop;
       try {
@@ -103197,7 +103429,7 @@ var IsolatedAcpClient = class {
   async dispose(client) {
     await client.close();
     this.all.delete(client);
-    for (const [key, pending] of this.callbacks) if (pending.client === client) this.callbacks.delete(key);
+    for (const [key2, pending] of this.callbacks) if (pending.client === client) this.callbacks.delete(key2);
   }
   async close() {
     this.closed = true;
@@ -103238,11 +103470,11 @@ async function localExecutable(file2, _env, signal) {
   signal?.throwIfAborted();
   const extensions = process.platform === "win32" && !/\.[^\\/]+$/.test(file2) ? (process.env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";") : [""];
   const paths = isAbsolute4(file2) ? [file2] : (process.env.PATH ?? "").split(delimiter2).filter(Boolean).map((dir) => join8(dir, file2));
-  for (const path of paths) for (const extension2 of extensions) {
+  for (const path of paths) for (const extension3 of extensions) {
     try {
-      await access(path + extension2, process.platform === "win32" ? constants3.F_OK : constants3.X_OK);
+      await access(path + extension3, process.platform === "win32" ? constants3.F_OK : constants3.X_OK);
       signal?.throwIfAborted();
-      return path + extension2;
+      return path + extension3;
     } catch (error62) {
       if (signal?.aborted) throw error62;
     }
@@ -103776,8 +104008,8 @@ var RemoteTerminalController = class {
   }
   async create(sessionId, cwd2, args, signal) {
     const request2 = typeof args.request === "object" && args.request !== null ? args.request : {};
-    const id7 = identifier(request2.id), key = `${sessionId}/${id7}`;
-    const existing = this.shared.terminals.get(key);
+    const id7 = identifier(request2.id), key2 = `${sessionId}/${id7}`;
+    const existing = this.shared.terminals.get(key2);
     if (existing) {
       if (existing.closing) throw this.scopeError("TERMINAL_NOT_FOUND", "The terminal is closing.");
       await existing.pending;
@@ -103793,15 +104025,15 @@ var RemoteTerminalController = class {
       dimension(request2.cols ?? 80, MAX_COLS),
       dimension(request2.rows ?? 24, MAX_ROWS),
       () => {
-        if (this.shared.terminals.get(key) === terminal) {
-          this.shared.terminals.delete(key);
-          this.shared.onRemoved(key);
+        if (this.shared.terminals.get(key2) === terminal) {
+          this.shared.terminals.delete(key2);
+          this.shared.onRemoved(key2);
           this.shared.notifyRoster(sessionId);
         }
       },
       () => this.shared.notifyRoster(sessionId)
     );
-    this.shared.terminals.set(key, terminal);
+    this.shared.terminals.set(key2, terminal);
     const allocationSignal = AbortSignal.any([signal, terminal.allocation.signal]);
     terminal.pending = (async () => {
       const shells = await this.shells(allocationSignal);
@@ -104171,9 +104403,9 @@ var TerminalPolicy = class _TerminalPolicy {
   attachments = /* @__PURE__ */ new Map();
   claims;
   /** Host process cleanup releases the exact terminal identity for every connection. */
-  static releaseOwner(owners, key) {
-    owners.delete(key);
-    _TerminalPolicy.claims.get(owners)?.delete(key);
+  static releaseOwner(owners, key2) {
+    owners.delete(key2);
+    _TerminalPolicy.claims.get(owners)?.delete(key2);
   }
   check(endpoint, payload) {
     if (!(typeof this.enabled === "function" ? this.enabled() : this.enabled)) throw new RpcError(
@@ -104184,7 +104416,7 @@ var TerminalPolicy = class _TerminalPolicy {
       rosterPayload.parse(payload);
       return {};
     }
-    for (const [key2, attachment] of this.attachments) if (this.owners.get(key2) !== this.deviceId || this.claims.get(key2) !== attachment.claim) this.attachments.delete(key2);
+    for (const [key3, attachment] of this.attachments) if (this.owners.get(key3) !== this.deviceId || this.claims.get(key3) !== attachment.claim) this.attachments.delete(key3);
     const args = external_exports.object({ args: external_exports.record(external_exports.string(), external_exports.unknown()) }).strict().parse(payload).args;
     const rawSessionId = args.agentId ?? args.sessionId;
     const sessionId = id5.parse(rawSessionId);
@@ -104193,21 +104425,21 @@ var TerminalPolicy = class _TerminalPolicy {
     if (endpoint === "terminal/environment" || endpoint === "terminal/shells" || endpoint === "terminal/list") return {};
     const request2 = endpoint === "terminal/create" ? external_exports.object({ id: id5 }).passthrough().parse(args.request) : void 0;
     const terminalId = id5.parse(request2?.id ?? args.id);
-    const key = `${sessionId}/${terminalId}`;
+    const key2 = `${sessionId}/${terminalId}`;
     if (endpoint === "terminal/create") {
-      if (this.owners.has(key) && this.owners.get(key) !== this.deviceId) this.deny();
-      if (!this.owners.has(key) && this.owners.size >= 256) throw new RpcError("RATE_LIMITED", "Too many retained remote terminals.");
-      const created = !this.owners.has(key);
-      this.owners.set(key, this.deviceId);
-      if (created || !this.claims.has(key)) this.claims.set(key, {});
-      return { key, created, claim: this.claims.get(key) };
+      if (this.owners.has(key2) && this.owners.get(key2) !== this.deviceId) this.deny();
+      if (!this.owners.has(key2) && this.owners.size >= 256) throw new RpcError("RATE_LIMITED", "Too many retained remote terminals.");
+      const created = !this.owners.has(key2);
+      this.owners.set(key2, this.deviceId);
+      if (created || !this.claims.has(key2)) this.claims.set(key2, {});
+      return { key: key2, created, claim: this.claims.get(key2) };
     }
-    if (this.owners.get(key) !== this.deviceId) this.deny();
-    if (endpoint === "terminal/follow") this.attachments.set(key, { id: id5.parse(args.attachmentId), claim: this.claims.get(key) });
+    if (this.owners.get(key2) !== this.deviceId) this.deny();
+    if (endpoint === "terminal/follow") this.attachments.set(key2, { id: id5.parse(args.attachmentId), claim: this.claims.get(key2) });
     if (endpoint === "terminal/write" || endpoint === "terminal/resize") {
-      if (this.attachments.get(key)?.id !== id5.parse(args.attachmentId)) this.deny();
+      if (this.attachments.get(key2)?.id !== id5.parse(args.attachmentId)) this.deny();
     }
-    return { key, claim: this.claims.get(key) };
+    return { key: key2, claim: this.claims.get(key2) };
   }
   result(endpoint, payload, result, reservation) {
     const releases = !result.ok && reservation.created && result.error.code !== "TERMINAL_CLEANUP_FAILED" || result.ok && endpoint === "terminal/close";
@@ -104413,16 +104645,16 @@ var ClaudeAcpClient = class extends CursorAcpClient {
     if (current.timer !== void 0) clearTimeout(current.timer);
     while (this.loadSuppressions.size > MAX_LOAD_TOMBSTONES) {
       let evictKey;
-      for (const [key, entry] of this.loadSuppressions) {
-        if (key !== sessionId && entry.timer !== void 0) {
-          evictKey = key;
+      for (const [key2, entry] of this.loadSuppressions) {
+        if (key2 !== sessionId && entry.timer !== void 0) {
+          evictKey = key2;
           break;
         }
       }
       if (evictKey === void 0) {
-        for (const key of this.loadSuppressions.keys()) {
-          if (key !== sessionId) {
-            evictKey = key;
+        for (const key2 of this.loadSuppressions.keys()) {
+          if (key2 !== sessionId) {
+            evictKey = key2;
             break;
           }
         }
@@ -105158,16 +105390,16 @@ var TranscriptWatcher = class extends EventEmitter2 {
     return this.readTail;
   }
   async readNewLines() {
-    let stat13;
+    let stat14;
     try {
-      stat13 = await fs2.stat(this.transcriptPath);
+      stat14 = await fs2.stat(this.transcriptPath);
     } catch {
       return;
     }
-    if (stat13.size <= this.offset) return;
+    if (stat14.size <= this.offset) return;
     const handle = await fs2.open(this.transcriptPath, "r");
     try {
-      const bytesToRead = stat13.size - this.offset;
+      const bytesToRead = stat14.size - this.offset;
       const buffer3 = Buffer.alloc(bytesToRead);
       const { bytesRead } = await handle.read(buffer3, 0, bytesToRead, this.offset);
       if (this.closed || bytesRead === 0) return;
@@ -105186,50 +105418,50 @@ var TranscriptWatcher = class extends EventEmitter2 {
     }
   }
   async parseAndDispatch(rawLine) {
-    let record13;
+    let record14;
     try {
-      record13 = JSON.parse(rawLine);
+      record14 = JSON.parse(rawLine);
     } catch {
       return;
     }
-    if (Array.isArray(record13.truncated_fields) && record13.truncated_fields.length > 0) {
-      record13 = await this.enrichFromFullTranscript(record13);
+    if (Array.isArray(record14.truncated_fields) && record14.truncated_fields.length > 0) {
+      record14 = await this.enrichFromFullTranscript(record14);
     }
-    this.emit("step", record13);
-    if (record13.type === "PLANNER_RESPONSE") {
-      if (record13.thinking && record13.thinking.trim() !== "") {
+    this.emit("step", record14);
+    if (record14.type === "PLANNER_RESPONSE") {
+      if (record14.thinking && record14.thinking.trim() !== "") {
         this.emit("thinking", {
-          stepIndex: record13.step_index,
-          thinking: record13.thinking,
-          createdAt: record13.created_at
+          stepIndex: record14.step_index,
+          thinking: record14.thinking,
+          createdAt: record14.created_at
         });
       }
-      if (Array.isArray(record13.tool_calls) && record13.tool_calls.length > 0) {
+      if (Array.isArray(record14.tool_calls) && record14.tool_calls.length > 0) {
         this.emit("toolCall", {
-          stepIndex: record13.step_index,
-          toolCalls: record13.tool_calls,
-          createdAt: record13.created_at
+          stepIndex: record14.step_index,
+          toolCalls: record14.tool_calls,
+          createdAt: record14.created_at
         });
       }
-      if (record13.content && record13.content.trim() !== "") {
+      if (record14.content && record14.content.trim() !== "") {
         this.emit("message", {
-          stepIndex: record13.step_index,
-          text: record13.content,
-          createdAt: record13.created_at
+          stepIndex: record14.step_index,
+          text: record14.content,
+          createdAt: record14.created_at
         });
       }
-    } else if (record13.type === "USER_INPUT" && record13.content) {
+    } else if (record14.type === "USER_INPUT" && record14.content) {
       this.emit("message", {
-        stepIndex: record13.step_index,
-        text: record13.content,
-        createdAt: record13.created_at
+        stepIndex: record14.step_index,
+        text: record14.content,
+        createdAt: record14.created_at
       });
     }
-    if (record13.status === "DONE" && record13.type === "PLANNER_RESPONSE") {
+    if (record14.status === "DONE" && record14.type === "PLANNER_RESPONSE") {
       this.emit("complete", this.conversationId);
     }
   }
-  async enrichFromFullTranscript(record13) {
+  async enrichFromFullTranscript(record14) {
     try {
       const content = await fs2.readFile(this.transcriptFullPath, "utf-8");
       const lines = content.split("\n");
@@ -105237,13 +105469,13 @@ var TranscriptWatcher = class extends EventEmitter2 {
         const trimmed = line.trim();
         if (!trimmed) continue;
         const full = JSON.parse(trimmed);
-        if (full.step_index === record13.step_index) {
+        if (full.step_index === record14.step_index) {
           return full;
         }
       }
     } catch {
     }
-    return record13;
+    return record14;
   }
 };
 
@@ -105941,9 +106173,9 @@ function extractAntigravityResultError(result) {
     return result.error;
   }
   const extracted = {};
-  for (const key of AGY_RESULT_ERROR_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(result, key) && result[key] !== void 0) {
-      extracted[key] = result[key];
+  for (const key2 of AGY_RESULT_ERROR_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(result, key2) && result[key2] !== void 0) {
+      extracted[key2] = result[key2];
     }
   }
   return Object.keys(extracted).length > 0 ? extracted : void 0;
@@ -105966,13 +106198,13 @@ var NEGATIVE_CACHE_TTL_MS = 3e4;
 var NATIVE_PROBE_TIMEOUT_MS = 5e3;
 var nativeAcpSupportCache = /* @__PURE__ */ new Map();
 function supportsAntigravityNativeAcp(binary = "agy") {
-  const key = binary.trim() || "agy";
-  const cached2 = nativeAcpSupportCache.get(key);
+  const key2 = binary.trim() || "agy";
+  const cached2 = nativeAcpSupportCache.get(key2);
   if (cached2 && (cached2.expiresAt === void 0 || cached2.expiresAt > Date.now())) {
     return cached2.promise;
   }
   const entry = {
-    promise: execFileCommand(key, ["acp", "--help"], {
+    promise: execFileCommand(key2, ["acp", "--help"], {
       timeout: NATIVE_PROBE_TIMEOUT_MS,
       windowsHide: true
     }).then(
@@ -105983,7 +106215,7 @@ function supportsAntigravityNativeAcp(binary = "agy") {
       }
     )
   };
-  nativeAcpSupportCache.set(key, entry);
+  nativeAcpSupportCache.set(key2, entry);
   return entry.promise;
 }
 function isLegacyAntigravityStreamJsonArgs(args) {
@@ -106966,21 +107198,21 @@ async function* readLinesReverse(handle, endOffset, maxLineBytes, signal) {
 function parseTranscriptLine(offset2, text) {
   const trimmed = text.trim();
   if (!trimmed) return void 0;
-  let record13;
+  let record14;
   try {
-    record13 = JSON.parse(trimmed);
+    record14 = JSON.parse(trimmed);
   } catch {
     return void 0;
   }
-  if (record13.type === "USER_INPUT") {
-    return { offset: offset2, record: record13, visibleCount: 1 };
+  if (record14.type === "USER_INPUT") {
+    return { offset: offset2, record: record14, visibleCount: 1 };
   }
-  if (record13.type === "PLANNER_RESPONSE") {
-    const toolCount = Array.isArray(record13.tool_calls) ? record13.tool_calls.length : 0;
-    const hasContent = typeof record13.content === "string" && record13.content.trim() !== "";
+  if (record14.type === "PLANNER_RESPONSE") {
+    const toolCount = Array.isArray(record14.tool_calls) ? record14.tool_calls.length : 0;
+    const hasContent = typeof record14.content === "string" && record14.content.trim() !== "";
     const visibleCount = toolCount + (hasContent ? 1 : 0);
     if (visibleCount === 0) return void 0;
-    return { offset: offset2, record: record13, visibleCount };
+    return { offset: offset2, record: record14, visibleCount };
   }
   return void 0;
 }
@@ -106992,10 +107224,10 @@ async function hydrateTranscriptRecords(conversationId, sessionId, records, opti
     options.signal?.throwIfAborted();
     const entry = records[index];
     const next = records[index + 1];
-    const { record: record13 } = entry;
+    const { record: record14 } = entry;
     const baseSeq = entry.offset * TRANSCRIPT_SEQ_SCALE;
     let subIndex = 0;
-    const time3 = record13.created_at ? new Date(record13.created_at).getTime() : Date.now();
+    const time3 = record14.created_at ? new Date(record14.created_at).getTime() : Date.now();
     const push2 = (type, data2, eventTime2, surface = false) => {
       const seq = baseSeq + subIndex++;
       if (options.beforeSeq !== void 0 && seq >= options.beforeSeq) return;
@@ -107010,33 +107242,33 @@ async function hydrateTranscriptRecords(conversationId, sessionId, records, opti
         }
       });
     };
-    if (record13.type === "USER_INPUT") {
+    if (record14.type === "USER_INPUT") {
       currentTurn = entry.offset + 1;
       turnOpen = true;
       push2("turn/start", { turn: currentTurn }, time3);
       push2("step/start", { turn: currentTurn, step: 1 }, time3);
-      const text = cleanUserPrompt(record13.content);
-      const images = (await Promise.all(agyImageReferences(record13.content ?? "").map((path) => options.readImage(conversationId, path)))).filter((image) => image !== void 0);
+      const text = cleanUserPrompt(record14.content);
+      const images = (await Promise.all(agyImageReferences(record14.content ?? "").map((path) => options.readImage(conversationId, path)))).filter((image) => image !== void 0);
       push2("user/message", {
-        id: `user:${record13.step_index}`,
+        id: `user:${record14.step_index}`,
         role: "user",
         content: [...text ? [{ type: "text", text }] : [], ...images],
         source: { kind: "user" }
       }, time3, true);
-    } else if (record13.type === "PLANNER_RESPONSE") {
+    } else if (record14.type === "PLANNER_RESPONSE") {
       if (!turnOpen) {
         currentTurn = entry.offset + 1;
         turnOpen = true;
         push2("turn/start", { turn: currentTurn }, time3);
         push2("step/start", { turn: currentTurn, step: 1 }, time3);
       }
-      if (Array.isArray(record13.tool_calls)) {
+      if (Array.isArray(record14.tool_calls)) {
         const seenNames = /* @__PURE__ */ new Map();
-        for (const call of record13.tool_calls) {
+        for (const call of record14.tool_calls) {
           const toolName = typeof call.name === "string" && call.name.length > 0 ? call.name : "tool";
           const count = seenNames.get(toolName) ?? 0;
           seenNames.set(toolName, count + 1);
-          const callId = count === 0 ? `${record13.step_index}:${toolName}` : `${record13.step_index}:${toolName}:${count}`;
+          const callId = count === 0 ? `${record14.step_index}:${toolName}` : `${record14.step_index}:${toolName}:${count}`;
           const isError = call.status === "ERROR";
           push2("tool/call", {
             turn: currentTurn,
@@ -107063,7 +107295,7 @@ async function hydrateTranscriptRecords(conversationId, sessionId, records, opti
               turn: currentTurn,
               step: 1,
               message: {
-                id: `${sessionId}:${record13.step_index}:tool-result:${callId}`,
+                id: `${sessionId}:${record14.step_index}:tool-result:${callId}`,
                 role: "user",
                 source: { kind: "tool", callId },
                 content: [{
@@ -107077,17 +107309,17 @@ async function hydrateTranscriptRecords(conversationId, sessionId, records, opti
           }
         }
       }
-      if (record13.content && record13.content.trim() !== "") {
+      if (record14.content && record14.content.trim() !== "") {
         const contentBlocks2 = [];
-        if (record13.thinking && record13.thinking.trim() !== "") {
-          contentBlocks2.push({ type: "reasoning", text: record13.thinking.trim() });
+        if (record14.thinking && record14.thinking.trim() !== "") {
+          contentBlocks2.push({ type: "reasoning", text: record14.thinking.trim() });
         }
-        contentBlocks2.push({ type: "text", text: record13.content.trim() });
+        contentBlocks2.push({ type: "text", text: record14.content.trim() });
         push2("assistant/message", {
           turn: currentTurn,
           step: 1,
           message: {
-            id: `${sessionId}:${record13.step_index}`,
+            id: `${sessionId}:${record14.step_index}`,
             role: "assistant",
             content: contentBlocks2
           },
@@ -107295,16 +107527,16 @@ async function readTranscriptSummary(baseDir, conversationId) {
   try {
     const path = await transcriptPath(baseDir, conversationId);
     if (path === void 0) return void 0;
-    const stat13 = await fs3.stat(path);
+    const stat14 = await fs3.stat(path);
     const handle = await fs3.open(path, "r");
     try {
       const firstLine = await readFirstLine(handle);
       if (!firstLine) return void 0;
-      const record13 = JSON.parse(firstLine);
-      if (record13.type !== "USER_INPUT") return void 0;
-      const title = cleanUserPrompt(record13.content).split("\n")[0]?.trim().slice(0, 40) || (agyImageReferences(record13.content ?? "").length > 0 ? "Image" : void 0);
+      const record14 = JSON.parse(firstLine);
+      if (record14.type !== "USER_INPUT") return void 0;
+      const title = cleanUserPrompt(record14.content).split("\n")[0]?.trim().slice(0, 40) || (agyImageReferences(record14.content ?? "").length > 0 ? "Image" : void 0);
       if (!title) return void 0;
-      return { conversationId, title, createdAt: record13.created_at ? new Date(record13.created_at).getTime() : stat13.mtimeMs, updatedAt: stat13.mtimeMs };
+      return { conversationId, title, createdAt: record14.created_at ? new Date(record14.created_at).getTime() : stat14.mtimeMs, updatedAt: stat14.mtimeMs };
     } finally {
       await handle.close();
     }
@@ -107950,8 +108182,8 @@ function normalizeStore(value) {
   if (!isRecord24(value) || value.version !== 1) return createEmptyStore();
   const backends = emptyBackends();
   if (isRecord24(value.backends)) {
-    for (const [key, raw] of Object.entries(value.backends)) {
-      if (PROTOTYPE_KEYS.has(key) || !isRecord24(raw)) continue;
+    for (const [key2, raw] of Object.entries(value.backends)) {
+      if (PROTOTYPE_KEYS.has(key2) || !isRecord24(raw)) continue;
       const workspaces = Array.isArray(raw.workspaces) ? raw.workspaces.flatMap((item) => isRecord24(item) && typeof item.path === "string" && item.path.length > 0 ? [{
         path: item.path,
         ...typeof item.title === "string" && item.title.trim() ? { title: item.title.trim() } : {},
@@ -107965,14 +108197,14 @@ function normalizeStore(value) {
           if (typeof title === "string" && title.trim()) sessionTitles[id7] = title;
         }
       }
-      backends[key] = { workspaces, deletedPaths, pinnedSessionIds, sessionTitles };
+      backends[key2] = { workspaces, deletedPaths, pinnedSessionIds, sessionTitles };
     }
   }
   const sessionPermissions = emptyPermissions();
   if (isRecord24(value.sessionPermissions)) {
-    for (const [key, preset] of Object.entries(value.sessionPermissions)) {
-      if (!PROTOTYPE_KEYS.has(key) && (preset === "workspace-write" || preset === "danger-full-access")) {
-        sessionPermissions[key] = preset;
+    for (const [key2, preset] of Object.entries(value.sessionPermissions)) {
+      if (!PROTOTYPE_KEYS.has(key2) && (preset === "workspace-write" || preset === "danger-full-access")) {
+        sessionPermissions[key2] = preset;
       }
     }
   }
@@ -108039,7 +108271,7 @@ var AcpRemoteGateway = class {
   }
   backendInstances = /* @__PURE__ */ new Map();
   sessionCwds = /* @__PURE__ */ new Map();
-  workspaceState = new WorkspaceBridgeState((key) => TerminalPolicy.releaseOwner(this.terminalOwners, key));
+  workspaceState = new WorkspaceBridgeState((key2) => TerminalPolicy.releaseOwner(this.terminalOwners, key2));
   terminalOwners = /* @__PURE__ */ new Map();
   workspaceTools = /* @__PURE__ */ new Map();
   peers = /* @__PURE__ */ new Map();
@@ -108993,12 +109225,12 @@ var AcpRemoteGateway = class {
       this.minValidHistoryEpoch = Math.max(this.minValidHistoryEpoch, oldestEpoch);
       this.historyInvalidatedAt.delete(oldestKey);
     }
-    for (const key of this.pagedHistoryCache.keys()) {
-      if (key.endsWith(`:${sessionId}`)) this.deletePagedHistoryCacheEntry(key);
+    for (const key2 of this.pagedHistoryCache.keys()) {
+      if (key2.endsWith(`:${sessionId}`)) this.deletePagedHistoryCacheEntry(key2);
     }
-    for (const key of this.pendingHistoryReads.keys()) {
-      if (key.endsWith(`:${sessionId}`)) {
-        this.pendingHistoryReads.delete(key);
+    for (const key2 of this.pendingHistoryReads.keys()) {
+      if (key2.endsWith(`:${sessionId}`)) {
+        this.pendingHistoryReads.delete(key2);
       }
     }
     for (const instance of this.backendInstances.values()) {
@@ -109006,37 +109238,37 @@ var AcpRemoteGateway = class {
       instance.client.invalidateHistoryMetadata?.(sessionId);
     }
   }
-  deletePagedHistoryCacheEntry(key) {
-    const existing = this.pagedHistoryCache.get(key);
+  deletePagedHistoryCacheEntry(key2) {
+    const existing = this.pagedHistoryCache.get(key2);
     if (!existing) return;
-    this.pagedHistoryCache.delete(key);
+    this.pagedHistoryCache.delete(key2);
     this.pagedHistoryCacheBytes = Math.max(0, this.pagedHistoryCacheBytes - existing.bytes);
   }
   clearPagedHistoryCachePrefix(prefix) {
-    for (const key of [...this.pagedHistoryCache.keys()]) {
-      if (key.startsWith(prefix)) this.deletePagedHistoryCacheEntry(key);
+    for (const key2 of [...this.pagedHistoryCache.keys()]) {
+      if (key2.startsWith(prefix)) this.deletePagedHistoryCacheEntry(key2);
     }
   }
-  getPagedHistoryCache(key, client, conversationId, cwd2) {
-    const entry = this.pagedHistoryCache.get(key);
+  getPagedHistoryCache(key2, client, conversationId, cwd2) {
+    const entry = this.pagedHistoryCache.get(key2);
     if (!entry) return void 0;
     if (entry.client !== client || entry.cwd !== cwd2 || !this.isHistoryEpochValid(conversationId, entry.readEpoch) || Date.now() - entry.cachedAt > 5 * 6e4) {
-      this.deletePagedHistoryCacheEntry(key);
+      this.deletePagedHistoryCacheEntry(key2);
       return void 0;
     }
-    this.pagedHistoryCache.delete(key);
-    this.pagedHistoryCache.set(key, entry);
+    this.pagedHistoryCache.delete(key2);
+    this.pagedHistoryCache.set(key2, entry);
     return entry;
   }
-  setPagedHistoryCache(key, input4) {
+  setPagedHistoryCache(key2, input4) {
     const now = Date.now();
     for (const [candidateKey, candidate] of [...this.pagedHistoryCache.entries()]) {
       if (now - candidate.cachedAt > 5 * 6e4) this.deletePagedHistoryCacheEntry(candidateKey);
     }
     const bytes = Buffer.byteLength(JSON.stringify(input4.events));
     if (bytes > 8 * 1024 * 1024) return;
-    this.deletePagedHistoryCacheEntry(key);
-    this.pagedHistoryCache.set(key, { ...input4, bytes, cachedAt: now });
+    this.deletePagedHistoryCacheEntry(key2);
+    this.pagedHistoryCache.set(key2, { ...input4, bytes, cachedAt: now });
     this.pagedHistoryCacheBytes += bytes;
     while (this.pagedHistoryCache.size > 8 || this.pagedHistoryCacheBytes > 16 * 1024 * 1024) {
       const oldestKey = this.pagedHistoryCache.keys().next().value;
@@ -109049,8 +109281,8 @@ var AcpRemoteGateway = class {
   }
   async readCatalogHistory(backend, client, history2, conversationId, cwd2, assertCurrent, signal) {
     assertCurrent();
-    const key = `${backend}:${conversationId}`;
-    let read = this.pendingHistoryReads.get(key);
+    const key2 = `${backend}:${conversationId}`;
+    let read = this.pendingHistoryReads.get(key2);
     if (read === void 0 || read.client !== client || read.controller.signal.aborted || !this.isHistoryEpochValid(conversationId, read.readEpoch)) {
       const readEpoch = ++this.historyEpoch;
       const controller2 = new AbortController();
@@ -109075,12 +109307,12 @@ var AcpRemoteGateway = class {
         return history2(conversationId, cwd2, controller2.signal);
       }).finally(() => {
         if (this.backendHistoryChains.get(backend) === nextChain) this.backendHistoryChains.delete(backend);
-        if (this.pendingHistoryReads.get(key)?.promise === promise3) this.pendingHistoryReads.delete(key);
+        if (this.pendingHistoryReads.get(key2)?.promise === promise3) this.pendingHistoryReads.delete(key2);
       });
       const nextChain = promise3.then(() => void 0, () => void 0);
       this.backendHistoryChains.set(backend, nextChain);
       read = { client, readEpoch, controller: controller2, waiters: waiters2, promise: promise3 };
-      this.pendingHistoryReads.set(key, read);
+      this.pendingHistoryReads.set(key2, read);
     }
     const { controller, waiters, promise: promise2 } = read;
     waiters.add(assertCurrent);
@@ -110145,7 +110377,7 @@ function parseCallEnvelope2(input4) {
   return { method: input4.method, params: input4.params ?? {} };
 }
 function parseRespondEnvelope(input4) {
-  if (!isRecord25(input4) || typeof input4.requestHandle !== "string" || input4.requestHandle.length === 0 || Object.keys(input4).some((key) => !["requestHandle", "decision", "result"].includes(key)) || typeof input4.decision !== "string" || !["allow-once", "reject-once", "cancel"].includes(input4.decision)) {
+  if (!isRecord25(input4) || typeof input4.requestHandle !== "string" || input4.requestHandle.length === 0 || Object.keys(input4).some((key2) => !["requestHandle", "decision", "result"].includes(key2)) || typeof input4.decision !== "string" || !["allow-once", "reject-once", "cancel"].includes(input4.decision)) {
     throw new RpcError("INVALID_MESSAGE", "The ACP respond envelope is invalid.");
   }
   return input4;
@@ -110182,7 +110414,7 @@ function mapPermissionDecision(params, pending) {
     const outcomeKind = typeof outcomeRecord.outcome === "string" ? outcomeRecord.outcome : "answered";
     if (outcomeKind !== "answered" && outcomeKind !== "selected") throw invalid();
     const allowedKeys = /* @__PURE__ */ new Set(["outcome", "answers", "selectedOptionIds", "response"]);
-    if (Object.keys(outcomeRecord).some((key) => !allowedKeys.has(key))) throw invalid();
+    if (Object.keys(outcomeRecord).some((key2) => !allowedKeys.has(key2))) throw invalid();
     return {
       outcome: {
         outcome: outcomeKind,
@@ -110210,9 +110442,9 @@ function readNestedSessionId(value) {
 function sanitizeSessionResult(value) {
   if (!isRecord25(value)) return value;
   const next = {};
-  for (const [key, entry] of Object.entries(value)) {
-    if (key === "sessionId" || key === "stopReason" || key === "mode" || key === "currentModeId" || key === "modes") {
-      next[key] = entry;
+  for (const [key2, entry] of Object.entries(value)) {
+    if (key2 === "sessionId" || key2 === "stopReason" || key2 === "mode" || key2 === "currentModeId" || key2 === "modes") {
+      next[key2] = entry;
     }
   }
   return Object.keys(next).length > 0 ? next : value;
@@ -110400,8 +110632,8 @@ function acpApprovalSummary(method, params) {
       const title = typeof params.toolCall.title === "string" && params.toolCall.title.trim().length > 0 ? params.toolCall.title.trim() : void 0;
       if (title !== void 0) return title;
     }
-    for (const key of ["question", "title", "reason", "command", "prompt", "message"]) {
-      const candidate = params[key];
+    for (const key2 of ["question", "title", "reason", "command", "prompt", "message"]) {
+      const candidate = params[key2];
       if (typeof candidate === "string" && candidate.trim().length > 0) return candidate.trim();
     }
   }
@@ -110478,8 +110710,8 @@ function isBuiltinAcpBackend(id7) {
 function defaultCheckExecutable(candidate, platform3 = process.platform) {
   try {
     if (!existsSync4(candidate)) return false;
-    const stat13 = statSync4(candidate);
-    if (!stat13.isFile()) return false;
+    const stat14 = statSync4(candidate);
+    if (!stat14.isFile()) return false;
     if (platform3 === "win32") return isWindowsExecutablePath(candidate);
     accessSync2(candidate, constants5.X_OK);
     return true;
@@ -110839,7 +111071,7 @@ var PluginControlRuntime = class {
         const action = endpoint.slice("host.pairing.".length);
         if (action !== "start" && action !== "status" && action !== "confirm" && action !== "cancel") throw new ClientModeError("METHOD_NOT_ALLOWED", "Unknown pairing action.");
         const input4 = record10(payload);
-        if (Object.keys(input4).some((key) => key !== "sessionId" && key !== "verificationCode") || input4.sessionId !== void 0 && typeof input4.sessionId !== "string" || input4.verificationCode !== void 0 && typeof input4.verificationCode !== "string") throw new ClientModeError("INVALID_MESSAGE", "Invalid pairing request.");
+        if (Object.keys(input4).some((key2) => key2 !== "sessionId" && key2 !== "verificationCode") || input4.sessionId !== void 0 && typeof input4.sessionId !== "string" || input4.verificationCode !== void 0 && typeof input4.verificationCode !== "string") throw new ClientModeError("INVALID_MESSAGE", "Invalid pairing request.");
         if (action === "start") await this.client?.handleControl("mode.set", { mode: "local" }, signal);
         const view = await this.host.pairingControl(action, input4);
         if (view?.localSaved) {
@@ -110944,6 +111176,28 @@ var PluginControlRuntime = class {
         await this.persistHostControlEnabled(true, { onlyIfChanged: true });
         return ok3(authorization);
       }
+      if (endpoint === "host.devices.list") {
+        if (this.host?.listManagedDevices === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device management.");
+        }
+        return ok3(await this.host.listManagedDevices());
+      }
+      if (endpoint === "host.device.rename") {
+        if (this.host?.renameManagedDevice === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device renaming.");
+        }
+        const value = record10(payload);
+        const deviceId = value.deviceId;
+        const name2 = value.name;
+        const expectedNameVersion = value.expectedNameVersion;
+        if (typeof deviceId !== "string" || deviceId.trim() === "" || typeof name2 !== "string" || name2.trim() === "") {
+          throw new ClientModeError("INVALID_MESSAGE", "A device ID and display name are required.");
+        }
+        if (expectedNameVersion !== void 0 && (typeof expectedNameVersion !== "number" || !Number.isSafeInteger(expectedNameVersion) || expectedNameVersion < 1)) {
+          throw new ClientModeError("INVALID_MESSAGE", "The expected device name version is invalid.");
+        }
+        return ok3(await this.host.renameManagedDevice(deviceId, name2.trim(), expectedNameVersion));
+      }
       if (endpoint === "host.device.revoke") {
         if (this.host === void 0 || this.host.revokePeer === void 0) {
           throw new ClientModeError("METHOD_NOT_ALLOWED", "This host does not expose peer revocation.");
@@ -110953,6 +111207,43 @@ var PluginControlRuntime = class {
           throw new ClientModeError("INVALID_MESSAGE", "A device ID is required.");
         }
         return ok3({ revoked: await this.host.revokePeer(deviceId) });
+      }
+      if (endpoint === "host.device.disconnect") {
+        if (this.host?.disconnectManagedDevice === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device disconnection.");
+        }
+        const deviceId = record10(payload).deviceId;
+        if (typeof deviceId !== "string" || deviceId.trim() === "") throw new ClientModeError("INVALID_MESSAGE", "A device ID is required.");
+        return ok3(await this.host.disconnectManagedDevice(deviceId));
+      }
+      if (endpoint === "host.device.suspend") {
+        if (this.host?.suspendManagedDevice === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device suspension.");
+        }
+        const value = record10(payload);
+        if (typeof value.deviceId !== "string" || value.deviceId.trim() === "") throw new ClientModeError("INVALID_MESSAGE", "A device ID is required.");
+        if (value.suspendedUntil !== void 0 && (typeof value.suspendedUntil !== "number" || !Number.isSafeInteger(value.suspendedUntil) || value.suspendedUntil < 0)) {
+          throw new ClientModeError("INVALID_MESSAGE", "The suspension expiry is invalid.");
+        }
+        return ok3(await this.host.suspendManagedDevice(value.deviceId, value.suspendedUntil));
+      }
+      if (endpoint === "host.device.resume") {
+        if (this.host?.resumeManagedDevice === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device resumption.");
+        }
+        const deviceId = record10(payload).deviceId;
+        if (typeof deviceId !== "string" || deviceId.trim() === "") throw new ClientModeError("INVALID_MESSAGE", "A device ID is required.");
+        return ok3(await this.host.resumeManagedDevice(deviceId));
+      }
+      if (endpoint === "host.device.forget") {
+        if (this.host?.forgetManagedDevice === void 0) {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "This Host does not expose device forgetting.");
+        }
+        const value = record10(payload);
+        if (typeof value.deviceId !== "string" || value.deviceId.trim() === "" || typeof value.membershipId !== "string" || value.membershipId.trim() === "") {
+          throw new ClientModeError("INVALID_MESSAGE", "A device ID and membership ID are required.");
+        }
+        return ok3(await this.host.forgetManagedDevice(value.deviceId, value.membershipId));
       }
       if (this.client !== void 0) return this.client.handleControl(endpoint, payload, signal);
       if (endpoint === "devices") return ok3([]);
@@ -111953,8 +112244,8 @@ var SafeLogger = class {
     this.sink[level](`[ds-harness-remote] ${message}${safeFields}`);
   }
 };
-function redact(value, key = "") {
-  if (secretKey.test(key)) return "[REDACTED]";
+function redact(value, key2 = "") {
+  if (secretKey.test(key2)) return "[REDACTED]";
   if (Array.isArray(value)) return value.map((item) => redact(item));
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, redact(child, childKey)]));
@@ -112432,10 +112723,10 @@ var SessionTransferPeer = class {
         if (state2.received !== input4.totalBytes || createHash7("sha256").update(data2).digest("hex") !== input4.sha256) {
           fail5("INVALID_PARAMS", "The imported data does not match its size or digest.");
         }
-        const key = this.commitKey(state2.batchId, input4.requestId);
+        const key2 = this.commitKey(state2.batchId, input4.requestId);
         const fingerprint3 = JSON.stringify([state2.workspaceId, state2.sourceSessionId, input4.sha256]);
         for (const [entry, commit2] of this.commits) if (commit2.expires <= Date.now()) this.commits.delete(entry);
-        const previous = this.commits.get(key);
+        const previous = this.commits.get(key2);
         if (previous) {
           if (previous.fingerprint !== fingerprint3) fail5("INVALID_PARAMS", "The request ID was used for another import.");
           this.incoming = void 0;
@@ -112445,7 +112736,7 @@ var SessionTransferPeer = class {
         this.incoming = void 0;
         const result = this.write(state2.workspaceId, data2);
         const commit = { fingerprint: fingerprint3, result, expires: Infinity };
-        this.commits.set(key, commit);
+        this.commits.set(key2, commit);
         try {
           return await result;
         } finally {
@@ -112755,17 +113046,17 @@ function pairingProof(privateKey, serverKey, id7, path, raw, side = "host") {
   const local = createPrivateKey4({ key: Buffer.concat([Buffer.from("302e020100300506032b656e04220420", "hex"), rawKey(privateKey)]), format: "der", type: "pkcs8" });
   const peer = createPublicKey2({ key: Buffer.concat([Buffer.from("302a300506032b656e032100", "hex"), rawKey(serverKey)]), format: "der", type: "spki" });
   const shared = diffieHellman2({ privateKey: local, publicKey: peer });
-  const key = Buffer.from(hkdfSync("sha256", shared, Buffer.from(id7), Buffer.from("dsh-pairing-v1/" + side), 32));
+  const key2 = Buffer.from(hkdfSync("sha256", shared, Buffer.from(id7), Buffer.from("dsh-pairing-v1/" + side), 32));
   try {
-    return createHmac6("sha256", key).update(`POST
+    return createHmac6("sha256", key2).update(`POST
 ${path}
 ${createHash8("sha256").update(raw).digest("hex")}`).digest("base64url");
   } finally {
     shared.fill(0);
-    key.fill(0);
+    key2.fill(0);
   }
 }
-var fullFingerprint = (key) => createHash8("sha256").update(rawKey(key)).digest("hex");
+var fullFingerprint = (key2) => createHash8("sha256").update(rawKey(key2)).digest("hex");
 var HostPairing = class {
   constructor(serverUrl, directory, identity3, descriptor, adopt, fetcher = fetch, httpServerAllowlist = []) {
     this.identity = identity3;
@@ -112873,12 +113164,12 @@ var HostPairing = class {
     return s;
   }
   save(s, expectedSession) {
-    const { generation, ...record13 } = s;
+    const { generation, ...record14 } = s;
     return this.store.withRefreshLock(async () => {
       await this.store.requireGeneration(generation);
       await this.store.requireIdentity(this.identity.deviceId);
       if (await this.store.pendingPairingId() !== expectedSession) throw new AuthorizationChangedError();
-      await atomicWritePrivate(this.path, JSON.stringify(record13));
+      await atomicWritePrivate(this.path, JSON.stringify(record14));
     });
   }
   async poll(s) {
@@ -112973,22 +113264,22 @@ var HostPairing = class {
     }
   }
   crypt(value, id7, encrypt) {
-    const key = createHash8("sha256").update("dsh-pairing-host-submission-v1\0").update(rawKey(this.identity.privateKey)).digest();
+    const key2 = createHash8("sha256").update("dsh-pairing-host-submission-v1\0").update(rawKey(this.identity.privateKey)).digest();
     try {
       if (encrypt) {
         const iv = randomBytes16(12);
-        const c2 = createCipheriv5("aes-256-gcm", key, iv);
+        const c2 = createCipheriv5("aes-256-gcm", key2, iv);
         c2.setAAD(Buffer.from(id7));
         const data2 = Buffer.concat([c2.update(value, "utf8"), c2.final()]);
         return Buffer.concat([iv, c2.getAuthTag(), data2]).toString("base64url");
       }
       const b = Buffer.from(value, "base64url");
-      const c = createDecipheriv4("aes-256-gcm", key, b.subarray(0, 12));
+      const c = createDecipheriv4("aes-256-gcm", key2, b.subarray(0, 12));
       c.setAAD(Buffer.from(id7));
       c.setAuthTag(b.subarray(12, 28));
       return Buffer.concat([c.update(b.subarray(28)), c.final()]).toString("utf8");
     } finally {
-      key.fill(0);
+      key2.fill(0);
     }
   }
 };
@@ -113044,10 +113335,10 @@ var SAFE_GIT_ARGS = [
 ];
 function buildSanitizedGitEnv(baseEnv = process.env) {
   const sanitized = {};
-  for (const [key, value] of Object.entries(baseEnv)) {
+  for (const [key2, value] of Object.entries(baseEnv)) {
     if (value === void 0) continue;
-    if (/^GIT_/i.test(key) || /^PAGER$/i.test(key) || /^SSH_ASKPASS$/i.test(key)) continue;
-    sanitized[key] = value;
+    if (/^GIT_/i.test(key2) || /^PAGER$/i.test(key2) || /^SSH_ASKPASS$/i.test(key2)) continue;
+    sanitized[key2] = value;
   }
   sanitized.GIT_TERMINAL_PROMPT = "0";
   sanitized.GIT_OPTIONAL_LOCKS = "0";
@@ -113669,16 +113960,16 @@ var WorkspaceGitHost = class {
     }
     const { tokens } = splitNulTerminated(configResult.stdout);
     const names = /* @__PURE__ */ new Set();
-    for (const key of tokens) {
-      if (key.length === 0) continue;
-      const lower = key.toLowerCase();
+    for (const key2 of tokens) {
+      if (key2.length === 0) continue;
+      const lower = key2.toLowerCase();
       if (lower === "extensions.partialclone" || lower.startsWith("remote.") && lower.endsWith(".promisor")) {
         throw new RpcError("WORKSPACE_GIT_UNSAFE_REPO", "Partial-clone promisor repositories are not supported for read-only inspection.");
       }
-      const firstDot = key.indexOf(".");
-      const lastDot = key.lastIndexOf(".");
+      const firstDot = key2.indexOf(".");
+      const lastDot = key2.lastIndexOf(".");
       if (firstDot <= 0 || lastDot <= firstDot) continue;
-      const subsection = key.slice(firstDot + 1, lastDot);
+      const subsection = key2.slice(firstDot + 1, lastDot);
       if (subsection.length === 0) continue;
       if (/[\r\n\0]/.test(subsection)) {
         throw new RpcError("WORKSPACE_GIT_UNSAFE_REPO", "Repository filter configuration contains an unsafe filter name.");
@@ -113699,12 +113990,12 @@ var WorkspaceGitHost = class {
         ["process", ""],
         ["required", "false"]
       ]) {
-        const key = `filter.${name2}.${field}`;
-        env[`GIT_CONFIG_KEY_${count}`] = key;
+        const key2 = `filter.${name2}.${field}`;
+        env[`GIT_CONFIG_KEY_${count}`] = key2;
         env[`GIT_CONFIG_VALUE_${count}`] = value;
         count += 1;
         if (!name2.includes("=")) {
-          args.push("-c", `${key}=${value}`);
+          args.push("-c", `${key2}=${value}`);
         }
       }
     }
@@ -113944,8 +114235,8 @@ function readPathEnv(env, platform3) {
   if (platform3 !== "win32") return env.PATH;
   if (typeof env.PATH === "string") return env.PATH;
   if (typeof env.Path === "string") return env.Path;
-  for (const [key, value] of Object.entries(env)) {
-    if (key.toLowerCase() === "path" && typeof value === "string") return value;
+  for (const [key2, value] of Object.entries(env)) {
+    if (key2.toLowerCase() === "path" && typeof value === "string") return value;
   }
   return void 0;
 }
@@ -114879,11 +115170,11 @@ var WorkspaceUploadHost = class {
     const original = await upload.handle.stat();
     const temp = await lstat7(upload.temp);
     if (!temp.isFile() || temp.dev !== original.dev || temp.ino !== original.ino || temp.size !== upload.totalBytes) throw failure3("UPLOAD_WORKSPACE_CHANGED");
-    const extension2 = extname(upload.name);
-    const stem = upload.name.slice(0, upload.name.length - extension2.length);
+    const extension3 = extname(upload.name);
+    const stem = upload.name.slice(0, upload.name.length - extension3.length);
     for (let suffix = 0; suffix < 1e4; suffix++) {
       await this.validateRoot(upload);
-      const name2 = suffix === 0 ? upload.name : `${stem} (${suffix})${extension2}`;
+      const name2 = suffix === 0 ? upload.name : `${stem} (${suffix})${extension3}`;
       try {
         await link2(upload.temp, join19(upload.root, name2));
       } catch (error62) {
@@ -115014,10 +115305,11 @@ function unavailable3() {
 
 // packages/plugin/src/connection-controller.ts
 var ConnectionController = class {
-  constructor(identities, createRouter, logger2) {
+  constructor(identities, createRouter, logger2, onConnectionClosed) {
     this.identities = identities;
     this.createRouter = createRouter;
     this.logger = logger2;
+    this.onConnectionClosed = onConnectionClosed;
   }
   active = /* @__PURE__ */ new Map();
   acceptQueue = Promise.resolve();
@@ -115112,6 +115404,11 @@ var ConnectionController = class {
     const revoked = [...this.active.values()].filter((connection) => connection.channel.peerDeviceId === deviceId);
     await Promise.all(revoked.map((connection) => this.disconnect(connection, "DEVICE_REVOKED")));
   }
+  async disconnectDevice(deviceId, code = "DEVICE_DISCONNECTED") {
+    const matches = [...this.active.values()].filter((connection) => connection.channel.peerDeviceId === deviceId);
+    await Promise.all(matches.map((connection) => this.disconnect(connection, code)));
+    return matches.length;
+  }
   async closeConnection(connectionId, code, detail) {
     const connection = this.active.get(connectionId);
     if (connection === void 0) return false;
@@ -115182,6 +115479,17 @@ var ConnectionController = class {
     if (!this.isActive(connection)) return;
     this.active.delete(connection.channel.security.connectionId);
     connection.unsubscribe();
+    try {
+      this.onConnectionClosed?.({
+        connectionId: connection.channel.security.connectionId,
+        peerDeviceId: connection.channel.peerDeviceId
+      });
+    } catch (error62) {
+      this.logger?.warn("peer close cleanup failed", {
+        peerDeviceId: shortId2(connection.channel.peerDeviceId),
+        reason: error62 instanceof Error ? error62.name : "unknown"
+      });
+    }
     try {
       await connection.router.closePeerStreams();
     } finally {
@@ -115491,6 +115799,222 @@ var TransportUpgradeHost = class {
   }
 };
 
+// packages/plugin/src/collaboration-lease-registry.ts
+import { randomUUID as randomUUID19 } from "node:crypto";
+var CollaborationLeaseError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+    this.name = "CollaborationLeaseError";
+  }
+};
+var DEFAULT_TURN_TTL_MS = 10 * 6e4;
+var DEFAULT_TERMINAL_TTL_MS = 3e4;
+var DEFAULT_DISCONNECT_GRACE_MS = 3e4;
+var DEFAULT_MAX_ACTIVE_LEASES = 64;
+function cloneLease(lease) {
+  return { ...lease, holder: { ...lease.holder } };
+}
+var CollaborationLeaseRegistry = class {
+  resources = /* @__PURE__ */ new Map();
+  leases = /* @__PURE__ */ new Map();
+  now;
+  createId;
+  defaultTurnTtlMs;
+  defaultTerminalTtlMs;
+  disconnectGraceMs;
+  maxActiveLeases;
+  onChange;
+  constructor(options = {}) {
+    this.now = options.now ?? Date.now;
+    this.createId = options.createId ?? randomUUID19;
+    this.defaultTurnTtlMs = positive(options.defaultTurnTtlMs, DEFAULT_TURN_TTL_MS);
+    this.defaultTerminalTtlMs = positive(options.defaultTerminalTtlMs, DEFAULT_TERMINAL_TTL_MS);
+    this.disconnectGraceMs = nonNegative(options.disconnectGraceMs, DEFAULT_DISCONNECT_GRACE_MS);
+    this.maxActiveLeases = positive(options.maxActiveLeases, DEFAULT_MAX_ACTIVE_LEASES);
+    this.onChange = options.onChange;
+  }
+  get activeLimit() {
+    return this.maxActiveLeases;
+  }
+  acquire(input4) {
+    const now = this.now();
+    this.sweep(now);
+    const key2 = resourceKey(input4.resource, input4.resourceId);
+    const state2 = this.resources.get(key2) ?? { generation: 0 };
+    if (!Number.isSafeInteger(input4.expectedGeneration) || input4.expectedGeneration < 0) {
+      throw new CollaborationLeaseError("INVALID_LEASE", "The expected lease generation is invalid.");
+    }
+    if (input4.expectedGeneration !== state2.generation) {
+      throw new CollaborationLeaseError(
+        this.errorCode(input4.resource, "EXPIRED"),
+        `Lease generation ${input4.expectedGeneration} is stale; current generation is ${state2.generation}.`
+      );
+    }
+    if (state2.lease !== void 0 && state2.lease.state !== "released" && state2.lease.state !== "expired") {
+      throw new CollaborationLeaseError(
+        this.errorCode(input4.resource, "OWNED"),
+        `${input4.resource} ${input4.resourceId} is already leased.`
+      );
+    }
+    if (this.activeCount() >= this.maxActiveLeases) {
+      throw new CollaborationLeaseError(this.errorCode(input4.resource, "REQUIRED"), "The active lease limit has been reached.");
+    }
+    if (input4.holder.connectionId.trim() === "" || input4.holder.deviceId.trim() === "") {
+      throw new CollaborationLeaseError("INVALID_LEASE", "An authenticated connection and device are required.");
+    }
+    const ttlMs = positive(input4.ttlMs, input4.resource === "session-turn" ? this.defaultTurnTtlMs : this.defaultTerminalTtlMs);
+    const generation = state2.generation + 1;
+    const lease = {
+      leaseId: this.createId(),
+      generation,
+      resource: input4.resource,
+      resourceId: input4.resourceId,
+      holder: { ...input4.holder },
+      state: "active",
+      acquiredAt: now,
+      expiresAt: now + ttlMs,
+      renewable: input4.renewable ?? input4.resource === "session-turn"
+    };
+    state2.generation = generation;
+    state2.lease = lease;
+    this.resources.set(key2, state2);
+    this.leases.set(lease.leaseId, lease);
+    this.emit({ type: "lease.acquired", lease });
+    return cloneLease(lease);
+  }
+  renew(leaseId, holder, ttlMs) {
+    const now = this.now();
+    this.sweep(now);
+    const lease = this.requireLease(leaseId);
+    this.requireHolder(lease, holder);
+    if (!lease.renewable) throw new CollaborationLeaseError("INVALID_LEASE", "This lease is not renewable.");
+    if (lease.state !== "active") {
+      throw new CollaborationLeaseError(
+        this.errorCode(lease.resource, "EXPIRED"),
+        `Lease is ${lease.state} and cannot be renewed.`
+      );
+    }
+    const duration3 = positive(
+      ttlMs,
+      lease.resource === "session-turn" ? this.defaultTurnTtlMs : this.defaultTerminalTtlMs
+    );
+    lease.expiresAt = now + duration3;
+    this.emit({ type: "lease.renewed", lease });
+    return cloneLease(lease);
+  }
+  release(leaseId, holder) {
+    this.sweep(this.now());
+    const lease = this.requireLease(leaseId);
+    this.requireHolder(lease, holder);
+    if (lease.state === "released" || lease.state === "expired") return cloneLease(lease);
+    this.finish(lease, "released");
+    return cloneLease(lease);
+  }
+  /**
+   * Called when an authenticated connection disappears. Active turn leases get
+   * a short grace window so a reconnect does not hand a running turn to another
+   * writer. Terminal leases are released immediately.
+   */
+  holderDisconnected(holder, leaseId) {
+    const now = this.now();
+    this.sweep(now);
+    const changed = [];
+    for (const lease of [...this.leases.values()]) {
+      if (leaseId !== void 0 && lease.leaseId !== leaseId) continue;
+      if (!sameHolder(lease.holder, holder) || lease.state !== "active") continue;
+      if (lease.resource === "terminal-input") {
+        this.finish(lease, "released");
+      } else {
+        lease.disconnectedAt = now;
+        lease.expiresAt = Math.min(lease.expiresAt, now + this.disconnectGraceMs);
+        this.emit({ type: "lease.holder-disconnected", lease });
+      }
+      changed.push(cloneLease(lease));
+    }
+    return changed;
+  }
+  assertActive(leaseId, generation, holder) {
+    const now = this.now();
+    this.sweep(now);
+    const lease = this.requireLease(leaseId);
+    if (lease.generation !== generation) {
+      throw new CollaborationLeaseError(this.errorCode(lease.resource, "EXPIRED"), "Lease generation is stale.");
+    }
+    if (lease.state !== "active" || !Number.isFinite(lease.expiresAt) || lease.expiresAt <= now) {
+      throw new CollaborationLeaseError(this.errorCode(lease.resource, "EXPIRED"), "Lease is no longer active.");
+    }
+    if (holder !== void 0) this.requireHolder(lease, holder);
+    return cloneLease(lease);
+  }
+  active(resource, resourceId) {
+    this.sweep(this.now());
+    return [...this.leases.values()].filter((lease) => (resource === void 0 || lease.resource === resource) && (resourceId === void 0 || lease.resourceId === resourceId) && (lease.state === "active" || lease.state === "interrupting")).map(cloneLease);
+  }
+  generation(resource, resourceId) {
+    this.sweep(this.now());
+    return this.resources.get(resourceKey(resource, resourceId))?.generation ?? 0;
+  }
+  resourceStates() {
+    this.sweep(this.now());
+    return [...this.resources.entries()].map(([key2, state2]) => {
+      const separator = key2.indexOf(":");
+      return {
+        resource: key2.slice(0, separator),
+        resourceId: key2.slice(separator + 1),
+        generation: state2.generation
+      };
+    });
+  }
+  sweep(now = this.now()) {
+    for (const lease of [...this.leases.values()]) {
+      if (lease.state !== "active" && lease.state !== "interrupting") continue;
+      if (lease.expiresAt > now) continue;
+      this.finish(lease, "expired");
+    }
+  }
+  requireLease(leaseId) {
+    const lease = this.leases.get(leaseId);
+    if (lease === void 0) throw new CollaborationLeaseError("INVALID_LEASE", "Lease not found.");
+    return lease;
+  }
+  requireHolder(lease, holder) {
+    if (!sameHolder(lease.holder, holder)) {
+      throw new CollaborationLeaseError("INVALID_LEASE", "Only the lease holder can mutate this lease.");
+    }
+  }
+  finish(lease, state2) {
+    if (lease.state === "released" || lease.state === "expired") return;
+    lease.state = state2;
+    this.emit({ type: state2 === "expired" ? "lease.expired" : "lease.released", lease });
+  }
+  activeCount() {
+    let count = 0;
+    for (const lease of this.leases.values()) {
+      if (lease.state === "active" || lease.state === "interrupting") count++;
+    }
+    return count;
+  }
+  errorCode(resource, suffix) {
+    return resource === "terminal-input" ? suffix === "OWNED" ? "TERMINAL_LEASE_REQUIRED" : suffix === "EXPIRED" ? "TERMINAL_LEASE_REQUIRED" : "TERMINAL_LEASE_REQUIRED" : `SESSION_LEASE_${suffix}`;
+  }
+  emit(event2) {
+    this.onChange?.({ ...event2, lease: cloneLease(event2.lease) });
+  }
+};
+function resourceKey(resource, resourceId) {
+  return `${resource}:${resourceId}`;
+}
+function sameHolder(a, b) {
+  return a.connectionId === b.connectionId && a.deviceId === b.deviceId && a.membershipId === b.membershipId;
+}
+function positive(value, fallback) {
+  return value !== void 0 && Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
+function nonNegative(value, fallback) {
+  return value !== void 0 && Number.isSafeInteger(value) && value >= 0 ? value : fallback;
+}
+
 // packages/plugin/src/rpc-router.ts
 var wireRequestSchema = external_exports.object({ method: external_exports.string().min(1), params: external_exports.unknown() }).strict();
 var emptyParamsSchema = external_exports.object({}).strict();
@@ -115505,6 +116029,13 @@ var compactionOperationSchema = external_exports.object({
   sessionId: compactionSessionSchema,
   operationId: external_exports.string().uuid()
 }).strict();
+var COLLABORATION_MUTATION_ENDPOINTS = /* @__PURE__ */ new Set([
+  "session/prompt",
+  "session/cancel",
+  "session/selectModel",
+  "session/selectPermission",
+  "session/initializeDefaultModel"
+]);
 var apiMethods = /* @__PURE__ */ new Set([
   ...sessionTransferMethods,
   ...attentionRpcMethods,
@@ -115515,6 +116046,10 @@ var apiMethods = /* @__PURE__ */ new Set([
   "dsh.web.lan.direct.open",
   "dsh.web.lan.direct.close",
   "remote.history.configure",
+  "collaboration.describe",
+  "collaboration.lease.acquire",
+  "collaboration.lease.renew",
+  "collaboration.lease.release",
   "harness.remote.call",
   "harness.remote.transfer.open",
   "harness.remote.transfer.chunk",
@@ -115559,6 +116094,9 @@ var apiMethods = /* @__PURE__ */ new Set([
   "remote.transport.upgrade.abort"
 ]);
 var HOST_CAPABILITIES = [
+  REMOTE_MULTI_CLIENT_CAPABILITY,
+  REMOTE_DEVICE_METADATA_CAPABILITY,
+  REMOTE_COLLABORATION_CAPABILITY,
   "harness.remote.v1",
   "harness.remote.transfer.v1",
   "workspace.upload.v1",
@@ -115569,7 +116107,7 @@ var HOST_CAPABILITIES = [
   "agent.acp.transfer.v1"
 ];
 var RpcRouter = class {
-  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention) {
+  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention, collaboration) {
     this.maxPending = maxPending;
     this.logger = logger2;
     this.harnessRemote = harnessRemote;
@@ -115589,6 +116127,8 @@ var RpcRouter = class {
     this.sameLinkIpv6Endpoints = sameLinkIpv6Endpoints;
     this.workspaceGit = workspaceGit;
     this.attention = attention;
+    this.collaboration = collaboration;
+    harnessRemote?.setCallAuthorizer?.((request2) => this.authorizeHarnessRemote(request2));
   }
   active = 0;
   async closePeerStreams() {
@@ -115707,6 +116247,32 @@ var RpcRouter = class {
           if (bridge !== void 0) bridge.compactHistoryEnabled = compact;
         }
         return { compact };
+      }
+      case "collaboration.describe": {
+        emptyParamsSchema.parse(params);
+        return this.collaborationCall((route) => this.collaborationDescription(route));
+      }
+      case "collaboration.lease.acquire": {
+        const request2 = collaborationLeaseAcquireRequestSchema.parse(params);
+        return this.collaborationCall((route) => this.collaborationView(route.leases.acquire({
+          ...request2,
+          holder: route.holder
+        })));
+      }
+      case "collaboration.lease.renew": {
+        const request2 = collaborationLeaseRenewRequestSchema.parse(params);
+        return this.collaborationCall((route) => {
+          route.leases.assertActive(request2.leaseId, request2.generation, route.holder);
+          return this.collaborationView(route.leases.renew(request2.leaseId, route.holder, request2.ttlMs));
+        });
+      }
+      case "collaboration.lease.release": {
+        const request2 = collaborationLeaseReleaseRequestSchema.parse(params);
+        return this.collaborationCall((route) => {
+          const lease = route.leases.assertActive(request2.leaseId, request2.generation, route.holder);
+          route.leases.release(request2.leaseId, route.holder);
+          return { leaseId: lease.leaseId, generation: lease.generation, released: true };
+        });
       }
       case "harness.remote.compaction.submit": {
         const route = this.requireCompaction();
@@ -115840,6 +116406,74 @@ var RpcRouter = class {
     }
     return this.compaction;
   }
+  requireCollaboration() {
+    if (this.collaboration === void 0) {
+      throw new RpcError("CAPABILITY_NOT_SUPPORTED", "This Host does not provide collaboration leases.");
+    }
+    return this.collaboration;
+  }
+  authorizeHarnessRemote(request2) {
+    if (!COLLABORATION_MUTATION_ENDPOINTS.has(request2.endpoint) || (this.collaboration?.peerCount() ?? 0) <= 1) {
+      return;
+    }
+    const sessionId = harnessSessionId(request2.payload);
+    const reference = request2.collaborationLease;
+    if (sessionId === void 0 || reference === void 0) {
+      throw new RpcError("SESSION_LEASE_REQUIRED", "A collaboration lease is required while multiple clients are connected.");
+    }
+    try {
+      const route = this.requireCollaboration();
+      const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder);
+      if (lease.resource !== "session-turn" || lease.resourceId !== sessionId) {
+        throw new RpcError("SESSION_LEASE_REQUIRED", "The collaboration lease does not cover this session.");
+      }
+    } catch (error62) {
+      if (error62 instanceof CollaborationLeaseError) throw new RpcError(error62.code, error62.message);
+      throw error62;
+    }
+  }
+  collaborationCall(operation) {
+    try {
+      return operation(this.requireCollaboration());
+    } catch (error62) {
+      if (error62 instanceof CollaborationLeaseError) {
+        throw new RpcError(error62.code, error62.message);
+      }
+      throw error62;
+    }
+  }
+  collaborationDescription(route) {
+    return collaborationDescribeResultSchema.parse({
+      version: 1,
+      self: route.holder,
+      limits: {
+        maxWritersPerSession: 1,
+        maxActiveLeases: route.leases.activeLimit
+      },
+      leases: route.leases.active().map((lease) => this.collaborationView(lease)),
+      resources: route.leases.resourceStates()
+    });
+  }
+  collaborationView(lease) {
+    if (lease.state !== "active" && lease.state !== "interrupting") {
+      throw new RpcError(
+        lease.resource === "terminal-input" ? "TERMINAL_LEASE_REQUIRED" : "SESSION_LEASE_EXPIRED",
+        "The lease is no longer active."
+      );
+    }
+    return {
+      leaseId: lease.leaseId,
+      generation: lease.generation,
+      resource: lease.resource,
+      resourceId: lease.resourceId,
+      holder: lease.holder,
+      state: lease.state,
+      acquiredAt: lease.acquiredAt,
+      expiresAt: lease.expiresAt,
+      renewable: lease.renewable,
+      ...lease.disconnectedAt === void 0 ? {} : { disconnectedAt: lease.disconnectedAt }
+    };
+  }
   requireRemoteGateway() {
     if (this.harnessRemote === void 0) {
       throw new RpcError("FEATURE_NOT_SUPPORTED", "This Harness version does not provide the Remote Gateway transport.");
@@ -115882,6 +116516,17 @@ var LOGGED_ENDPOINT_METHODS = /* @__PURE__ */ new Set([
   "harness.remote.stream.open",
   "fileviewer.call"
 ]);
+function harnessSessionId(payload) {
+  const root2 = isRecord28(payload) ? payload : {};
+  const args = isRecord28(root2.args) ? root2.args : root2;
+  const request2 = isRecord28(args.request) ? args.request : isRecord28(args._request) ? args._request : args;
+  if (typeof request2.sessionId === "string" && request2.sessionId.length > 0) return request2.sessionId;
+  const address2 = isRecord28(request2.address) ? request2.address : void 0;
+  return address2?.kind === "session" && typeof address2.sessionId === "string" && address2.sessionId.length > 0 ? address2.sessionId : void 0;
+}
+function isRecord28(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 function safeLogEndpoint(method, params) {
   if (!LOGGED_ENDPOINT_METHODS.has(method)) {
     return void 0;
@@ -115943,7 +116588,7 @@ function resolveWebRtcNegotiateTimeoutMs(hint) {
   return Math.min(MAX_WEBRTC_NEGOTIATE_TIMEOUT_MS, Math.max(MIN_WEBRTC_NEGOTIATE_TIMEOUT_MS, hint));
 }
 var HostServerConnection = class {
-  constructor(config2, identity3, identities, api, connections, logger2, createWebSocket = (url2) => createNodeWebSocket(url2), rtcFactoryProvider, hostCapabilities = () => [], harnessVersion, onOnline) {
+  constructor(config2, identity3, identities, api, connections, logger2, createWebSocket = (url2) => createNodeWebSocket(url2), rtcFactoryProvider, hostCapabilities = () => [], harnessVersion, onOnline, onDeviceUpdated) {
     this.config = config2;
     this.identity = identity3;
     this.identities = identities;
@@ -115955,6 +116600,7 @@ var HostServerConnection = class {
     this.hostCapabilities = hostCapabilities;
     this.harnessVersion = harnessVersion;
     this.onOnline = onOnline;
+    this.onDeviceUpdated = onDeviceUpdated;
   }
   socket;
   forceCloseSocket;
@@ -116418,6 +117064,15 @@ var HostServerConnection = class {
       return;
     }
     if (frame.type === "pong") return;
+    if (frame.type === "device.updated") {
+      const payload = frame.payload;
+      if (typeof payload.deviceId !== "string" || payload.deviceId.length === 0 || payload.deviceId.length > 128 || typeof payload.name !== "string" || payload.name.trim().length === 0 || payload.name.length > 80 || typeof payload.nameVersion !== "number" || !Number.isSafeInteger(payload.nameVersion) || payload.nameVersion < 1) {
+        throw new ControlConnectionError("INVALID_MESSAGE", "Server sent an invalid device update.");
+      }
+      await this.identities.renamePeer(payload.deviceId, payload.name.trim());
+      this.onDeviceUpdated?.();
+      return;
+    }
     if (frame.type === "connect.incoming") {
       await this.handleConnectIncoming(requireConnectIncoming(frame.payload));
       return;
@@ -116518,8 +117173,15 @@ var HostServerConnection = class {
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId);
     if (this.identities.isPeerRevoked?.(descriptor.deviceId) === true) {
-      this.sendControl("connect.rejected", { connectionId: payload.connectionId });
+      this.sendControl("connect.rejected", { connectionId: payload.connectionId, code: "DEVICE_REVOKED" });
       this.logger.warn("connection rejected by local device revocation", {
+        clientDeviceId: shortId3(descriptor.deviceId)
+      });
+      return;
+    }
+    if (this.identities.isPeerSuspended?.(descriptor.deviceId) === true) {
+      this.sendControl("connect.rejected", { connectionId: payload.connectionId, code: "DEVICE_SUSPENDED" });
+      this.logger.warn("connection rejected by local device suspension", {
         clientDeviceId: shortId3(descriptor.deviceId)
       });
       return;
@@ -117583,8 +118245,8 @@ function requireObject(value) {
   }
   return value;
 }
-function objectValue(value, key) {
-  return requireObject(value)[key];
+function objectValue(value, key2) {
+  return requireObject(value)[key2];
 }
 function shortId3(value) {
   return value.length <= 12 ? value : `${value.slice(0, 8)}\u2026${value.slice(-4)}`;
@@ -117635,10 +118297,10 @@ function closeCode(code) {
 }
 
 // packages/plugin/src/harness-remote-bridge.ts
-import { randomUUID as randomUUID19 } from "node:crypto";
+import { randomUUID as randomUUID20 } from "node:crypto";
 import { homedir as homedir10 } from "node:os";
-import { lstat as lstat8, realpath as realpath10, stat as stat11 } from "node:fs/promises";
-import { dirname as dirname11, isAbsolute as isAbsolute11, join as join21, parse as parse6, relative as relative6, resolve as resolve11, sep as sep5 } from "node:path";
+import { lstat as lstat9, realpath as realpath10, stat as stat12 } from "node:fs/promises";
+import { dirname as dirname11, isAbsolute as isAbsolute11, join as join22, parse as parse6, relative as relative6, resolve as resolve11, sep as sep5 } from "node:path";
 
 // packages/plugin/src/remote-directory-browser.ts
 import { mkdir as mkdir6, realpath as realpath9, readdir as readdir6, stat as stat10 } from "node:fs/promises";
@@ -117706,6 +118368,7 @@ function crumbs(path) {
 
 // packages/plugin/src/message-file-attachment.ts
 var PREFIX = ".dsh-remote-message-file/";
+var REMOTE_MESSAGE_IMAGE_PREFIX = ".dsh-remote-message-image/";
 var attachmentIdPattern = /^sha256:[a-f0-9]{64}$/;
 function record11(value) {
   return typeof value === "object" && value !== null ? value : void 0;
@@ -117720,7 +118383,7 @@ function messageFilePath(ref) {
   return `${PREFIX}${ref.attachmentId}/${ref.name}`;
 }
 function isMessageFilePath(path) {
-  return typeof path === "string" && path.startsWith(PREFIX);
+  return typeof path === "string" && (path.startsWith(PREFIX) || path.startsWith(REMOTE_MESSAGE_IMAGE_PREFIX));
 }
 var MessageFileAttachments = class {
   references = /* @__PURE__ */ new Map();
@@ -117734,9 +118397,9 @@ var MessageFileAttachments = class {
       for (const block of data2.content) {
         const ref = messageFileAttachment(block);
         if (ref === void 0) continue;
-        const key = this.key(sessionId, messageFilePath(ref));
-        this.references.delete(key);
-        this.references.set(key, ref);
+        const key2 = this.key(sessionId, messageFilePath(ref));
+        this.references.delete(key2);
+        this.references.set(key2, ref);
         if (this.references.size > 4096) this.references.delete(this.references.keys().next().value);
       }
     }
@@ -117749,6 +118412,340 @@ var MessageFileAttachments = class {
   }
   key(sessionId, path) {
     return JSON.stringify([sessionId, path]);
+  }
+};
+
+// packages/plugin/src/remote-markdown-image.ts
+import { createHash as createHash9 } from "node:crypto";
+import { lookup } from "node:dns/promises";
+import { lstat as lstat8, mkdir as mkdir7, readFile as readFile7, readdir as readdir7, rename as rename5, rm as rm6, stat as stat11, writeFile as writeFile5 } from "node:fs/promises";
+import { isIP as isIP5 } from "node:net";
+import { tmpdir as tmpdir2 } from "node:os";
+import { join as join21 } from "node:path";
+var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+var MAX_IMAGES_PER_MESSAGE = 8;
+var MAX_REDIRECTS = 3;
+var FETCH_TIMEOUT_MS = 8e3;
+var MAX_CACHE_BYTES = 512 * 1024 * 1024;
+var MAX_CACHE_FILES = 512;
+var MAX_REFERENCES = 4096;
+var CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1e3;
+var SUPPORTED_MEDIA_TYPES = /* @__PURE__ */ new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif"
+]);
+var MARKDOWN_IMAGE = /!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)(\s+(?:"[^"\n]*"|'[^'\n]*'))?\)/gu;
+var PROJECTED_EVENT_TYPES = /* @__PURE__ */ new Set(["assistant/message", "tool/result"]);
+function record12(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
+}
+function normalizeMediaType(value) {
+  const mediaType = value?.split(";", 1)[0]?.trim().toLocaleLowerCase();
+  if (mediaType === "image/jpg") return "image/jpeg";
+  return mediaType !== void 0 && SUPPORTED_MEDIA_TYPES.has(mediaType) ? mediaType : void 0;
+}
+function sniffRemoteImageMediaType(bytes) {
+  if (bytes.length >= 8 && bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10) {
+    return "image/png";
+  }
+  if (bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
+  if (bytes.length >= 6) {
+    const ascii = String.fromCharCode(...bytes.subarray(0, 6));
+    if (ascii === "GIF87a" || ascii === "GIF89a") return "image/gif";
+    if (ascii.slice(0, 4) === "RIFF" && bytes.length >= 12 && String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP") return "image/webp";
+  }
+  return void 0;
+}
+function isPrivateNetworkAddress(address2) {
+  if (isIP5(address2) === 4) {
+    const octets = address2.split(".").map(Number);
+    if (octets.length !== 4 || octets.some((value) => !Number.isInteger(value) || value < 0 || value > 255)) return true;
+    const [a, b, c] = octets;
+    return a === 0 || a === 10 || a === 127 || a === 100 && b >= 64 && b <= 127 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 0 && (c === 0 || c === 2) || a === 192 && b === 168 || a === 198 && (b === 18 || b === 19) || a === 198 && b === 51 && c === 100 || a === 203 && b === 0 && c === 113 || a >= 224;
+  }
+  if (isIP5(address2) === 6) {
+    const normalized = address2.toLocaleLowerCase();
+    if (normalized === "::" || normalized === "::1") return true;
+    if (normalized.startsWith("::ffff:")) return isPrivateNetworkAddress(normalized.slice("::ffff:".length));
+    const first2 = Number.parseInt(normalized.split(":", 1)[0] || "0", 16);
+    return (first2 & 65024) === 64512 || (first2 & 65472) === 65152 || (first2 & 65280) === 65280 || normalized.startsWith("2001:db8:");
+  }
+  return true;
+}
+async function assertSafeRemoteImageUrl(value) {
+  let url2;
+  try {
+    url2 = value instanceof URL ? new URL(value) : new URL(value);
+  } catch {
+    throw new Error("Invalid remote image URL");
+  }
+  if (url2.protocol !== "https:" || url2.username !== "" || url2.password !== "" || url2.hash !== "" || url2.href.length > 4096) {
+    throw new Error("Remote images require a bounded credential-free HTTPS URL");
+  }
+  if (url2.port !== "" && url2.port !== "443") throw new Error("Remote images require the HTTPS default port");
+  const hostname6 = url2.hostname.replace(/^\[|\]$/gu, "").replace(/\.$/u, "").toLocaleLowerCase();
+  if (hostname6 === "" || hostname6 === "localhost" || hostname6.endsWith(".localhost") || hostname6.endsWith(".local")) {
+    throw new Error("Remote image hosts must be public");
+  }
+  if (isIP5(hostname6) !== 0) {
+    if (isPrivateNetworkAddress(hostname6)) throw new Error("Remote image hosts must be public");
+    return url2;
+  }
+  const addresses = await lookup(hostname6, { all: true, verbatim: true });
+  if (addresses.length === 0 || addresses.some((entry) => isPrivateNetworkAddress(entry.address))) {
+    throw new Error("Remote image hosts must resolve only to public addresses");
+  }
+  return url2;
+}
+async function readBoundedBody(response) {
+  const declaredLength = response.headers.get("content-length");
+  if (declaredLength !== null) {
+    const length = Number(declaredLength);
+    if (!Number.isSafeInteger(length) || length < 0 || length > MAX_IMAGE_BYTES) {
+      throw new Error("Remote image exceeds the byte limit");
+    }
+  }
+  if (response.body === null) throw new Error("Remote image has no body");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      total += item.value.byteLength;
+      if (total > MAX_IMAGE_BYTES) throw new Error("Remote image exceeds the byte limit");
+      chunks.push(item.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset2 = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset2);
+    offset2 += chunk.byteLength;
+  }
+  return bytes;
+}
+var fetchRemoteMarkdownImage = async (source, signal) => {
+  let url2 = await assertSafeRemoteImageUrl(source);
+  const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const combined = AbortSignal.any([signal, timeout]);
+  for (let redirect = 0; redirect <= MAX_REDIRECTS; redirect += 1) {
+    const response = await fetch(url2, {
+      method: "GET",
+      redirect: "manual",
+      referrerPolicy: "no-referrer",
+      credentials: "omit",
+      headers: { accept: "image/png,image/jpeg,image/webp,image/gif" },
+      signal: combined
+    });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      await response.body?.cancel();
+      if (location === null || redirect === MAX_REDIRECTS) throw new Error("Remote image redirect limit exceeded");
+      url2 = await assertSafeRemoteImageUrl(new URL(location, url2));
+      continue;
+    }
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`Remote image request failed with status ${response.status}`);
+    }
+    const declared = response.headers.get("content-type");
+    const contentType2 = normalizeMediaType(declared);
+    if (declared !== null && declared.split(";", 1)[0]?.trim().toLocaleLowerCase() !== "application/octet-stream" && contentType2 === void 0) {
+      await response.body?.cancel();
+      throw new Error("Remote image content-type is unsupported");
+    }
+    const bytes = await readBoundedBody(response);
+    const mediaType = sniffRemoteImageMediaType(bytes);
+    if (mediaType === void 0) throw new Error("Remote image bytes are unsupported");
+    if (contentType2 !== void 0 && contentType2 !== mediaType) throw new Error("Remote image content-type does not match its bytes");
+    return { bytes, mediaType };
+  }
+  throw new Error("Remote image redirect limit exceeded");
+};
+function extension2(mediaType) {
+  return mediaType === "image/jpeg" ? "jpg" : mediaType.slice("image/".length);
+}
+function key(sessionId, path) {
+  return JSON.stringify([sessionId, path]);
+}
+var RemoteMarkdownImages = class {
+  constructor(fetcher = fetchRemoteMarkdownImage, root2 = join21(tmpdir2(), "dsh-remote-markdown-images-v1")) {
+    this.fetcher = fetcher;
+    this.root = root2;
+  }
+  references = /* @__PURE__ */ new Map();
+  async project(sessionId, value, signal) {
+    const downloads = /* @__PURE__ */ new Map();
+    return this.projectNode(value, sessionId, signal, downloads, { remaining: MAX_IMAGES_PER_MESSAGE });
+  }
+  resolve(sessionId, path) {
+    return this.references.get(key(sessionId, path));
+  }
+  clear() {
+    this.references.clear();
+  }
+  async projectNode(value, sessionId, signal, downloads, budget) {
+    if (typeof value === "string") {
+      signal.throwIfAborted();
+      return this.rewriteMarkdown(value, sessionId, signal, downloads, budget);
+    }
+    if (Array.isArray(value)) {
+      let changed2 = false;
+      const next2 = [];
+      for (const item of value) {
+        const projected = await this.projectNode(item, sessionId, signal, downloads, budget);
+        changed2 ||= projected !== item;
+        next2.push(projected);
+      }
+      return changed2 ? next2 : value;
+    }
+    const input4 = record12(value);
+    if (input4 === void 0) return value;
+    const event2 = record12(input4.event);
+    if (event2 !== void 0 && typeof event2.type === "string" && PROJECTED_EVENT_TYPES.has(event2.type) && record12(event2.data) !== void 0) {
+      const data2 = await this.projectNode(event2.data, sessionId, signal, downloads, budget);
+      return data2 === event2.data ? value : { ...input4, event: { ...event2, data: data2 } };
+    }
+    if (typeof input4.type === "string" && PROJECTED_EVENT_TYPES.has(input4.type) && record12(input4.data) !== void 0) {
+      const data2 = await this.projectNode(input4.data, sessionId, signal, downloads, budget);
+      return data2 === input4.data ? value : { ...input4, data: data2 };
+    }
+    let changed = false;
+    const next = {};
+    for (const [name2, item] of Object.entries(input4)) {
+      const projected = await this.projectNode(item, sessionId, signal, downloads, budget);
+      changed ||= projected !== item;
+      next[name2] = projected;
+    }
+    return changed ? next : value;
+  }
+  async rewriteMarkdown(text, sessionId, signal, downloads, budget) {
+    if (!text.includes("https://") || budget.remaining === 0) return text;
+    const lines = text.split("\n");
+    let fenced = false;
+    let changed = false;
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (/^\s*(?:```|~~~)/u.test(line)) {
+        fenced = !fenced;
+        continue;
+      }
+      if (fenced) continue;
+      const segments = line.split(/(`+[^`]*`+)/gu);
+      for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 2) {
+        const segment = segments[segmentIndex];
+        const matches = [...segment.matchAll(MARKDOWN_IMAGE)];
+        if (matches.length === 0) continue;
+        let cursor3 = 0;
+        let rewritten = "";
+        for (const match of matches) {
+          const source = match[2];
+          if (budget.remaining <= 0) break;
+          budget.remaining -= 1;
+          const reference = await this.download(sessionId, source, signal, downloads);
+          if (reference === void 0) continue;
+          const indexAt = match.index ?? 0;
+          rewritten += segment.slice(cursor3, indexAt);
+          rewritten += `![${match[1] ?? ""}](${reference.path}${match[3] ?? ""})`;
+          cursor3 = indexAt + match[0].length;
+          changed = true;
+        }
+        if (rewritten !== "") segments[segmentIndex] = rewritten + segment.slice(cursor3);
+      }
+      if (segments.some((segment, segmentIndex) => segmentIndex % 2 === 0 && segment !== line)) {
+        lines[index] = segments.join("");
+      }
+    }
+    return changed ? lines.join("\n") : text;
+  }
+  download(sessionId, source, signal, downloads) {
+    const pending = downloads.get(source);
+    if (pending !== void 0) return pending;
+    const next = this.fetchAndStore(source, signal).then((reference) => {
+      if (reference !== void 0) {
+        this.references.set(key(sessionId, reference.path), reference);
+        if (this.references.size > MAX_REFERENCES) this.references.delete(this.references.keys().next().value);
+      }
+      return reference;
+    }).catch((error62) => {
+      if (signal.aborted) throw error62;
+      return void 0;
+    });
+    downloads.set(source, next);
+    return next;
+  }
+  async fetchAndStore(source, signal) {
+    const fetched = await this.fetcher(source, signal);
+    signal.throwIfAborted();
+    if (fetched.bytes.byteLength > MAX_IMAGE_BYTES) throw new Error("Remote image exceeds the byte limit");
+    if (sniffRemoteImageMediaType(fetched.bytes) !== fetched.mediaType) throw new Error("Remote image media type is invalid");
+    const digest = createHash9("sha256").update(fetched.bytes).digest("hex");
+    const name2 = `${digest}.${extension2(fetched.mediaType)}`;
+    const path = `${REMOTE_MESSAGE_IMAGE_PREFIX}${digest}/${name2}`;
+    const hostPath = await this.writeCache(digest, name2, fetched.bytes);
+    return { path, hostPath, bytes: fetched.bytes.byteLength, mediaType: fetched.mediaType };
+  }
+  async writeCache(digest, name2, bytes) {
+    await mkdir7(this.root, { recursive: true, mode: 448 });
+    const rootInfo = await lstat8(this.root);
+    if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("Remote image cache is unavailable");
+    const hostPath = join21(this.root, name2);
+    try {
+      const existing = await lstat8(hostPath);
+      if (existing.isSymbolicLink()) throw new Error("Remote image cache entry is unsafe");
+      if (existing.isFile() && existing.size === bytes.byteLength) {
+        const cachedDigest = createHash9("sha256").update(await readFile7(hostPath)).digest("hex");
+        if (cachedDigest === digest) {
+          await this.pruneCache();
+          return hostPath;
+        }
+      }
+      await rm6(hostPath, { force: true });
+    } catch (error62) {
+      if (error62.code !== "ENOENT") throw error62;
+    }
+    const temporary = join21(this.root, `.${digest}.${process.pid}.${Date.now()}.tmp`);
+    await writeFile5(temporary, bytes, { mode: 384, flag: "wx" });
+    try {
+      await rename5(temporary, hostPath);
+    } catch (error62) {
+      await rm6(temporary, { force: true }).catch(() => void 0);
+      throw error62;
+    }
+    await this.pruneCache();
+    return hostPath;
+  }
+  async pruneCache() {
+    try {
+      const cutoff = Date.now() - CACHE_MAX_AGE_MS;
+      const files = [];
+      for (const entry of await readdir7(this.root, { withFileTypes: true })) {
+        if (!entry.isFile() || entry.isSymbolicLink()) continue;
+        const path = join21(this.root, entry.name);
+        const info = await stat11(path);
+        if (info.mtimeMs < cutoff) {
+          await rm6(path, { force: true });
+          continue;
+        }
+        files.push({ path, bytes: info.size, modified: info.mtimeMs });
+      }
+      files.sort((a, b) => a.modified - b.modified);
+      let bytes = files.reduce((sum, file2) => sum + file2.bytes, 0);
+      let count = files.length;
+      for (const file2 of files) {
+        if (bytes <= MAX_CACHE_BYTES && count <= MAX_CACHE_FILES) break;
+        await rm6(file2.path, { force: true });
+        bytes -= file2.bytes;
+        count -= 1;
+      }
+    } catch {
+    }
   }
 };
 
@@ -117830,27 +118827,27 @@ var DANGEROUS_KEYS = /* @__PURE__ */ new Set(["__proto__", "prototype", "constru
 var MAX_WHITELIST_PROJECTION_BYTES = 64 * 1024;
 var MAX_UNKNOWN_PROJECTION_BYTES = 4096;
 var SESSION_LIST_ROW_BUDGET = 2048;
-function isRecord28(value) {
+function isRecord29(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function filterSessionProjections(session2) {
-  if (!isRecord28(session2) || !isRecord28(session2.projections) || !isRecord28(session2.projections.values)) {
+  if (!isRecord29(session2) || !isRecord29(session2.projections) || !isRecord29(session2.projections.values)) {
     return session2;
   }
   const originalValues = session2.projections.values;
   const filteredValues = {};
   let changed = false;
-  for (const [key, value] of Object.entries(originalValues)) {
-    if (DANGEROUS_KEYS.has(key)) {
+  for (const [key2, value] of Object.entries(originalValues)) {
+    if (DANGEROUS_KEYS.has(key2)) {
       changed = true;
       continue;
     }
-    const isWhitelisted = SESSION_PROJECTION_WHITELIST.has(key);
+    const isWhitelisted = SESSION_PROJECTION_WHITELIST.has(key2);
     const limitBytes = isWhitelisted ? MAX_WHITELIST_PROJECTION_BYTES : MAX_UNKNOWN_PROJECTION_BYTES;
     try {
       const serialized = JSON.stringify(value);
       if (typeof serialized === "string" && Buffer.byteLength(serialized, "utf8") <= limitBytes) {
-        filteredValues[key] = value;
+        filteredValues[key2] = value;
       } else {
         changed = true;
       }
@@ -117874,15 +118871,15 @@ function trimSessionCatalogRows(endpoint, items) {
   return kept.length <= SESSION_LIST_ROW_BUDGET ? kept : kept.slice().sort((left, right) => updatedAtOf(right) - updatedAtOf(left)).slice(0, SESSION_LIST_ROW_BUDGET);
 }
 function isListableRemoteSession(session2) {
-  return isRecord28(session2) && session2.parentSessionId === void 0 && session2.origin === void 0;
+  return isRecord29(session2) && session2.parentSessionId === void 0 && session2.origin === void 0;
 }
 function updatedAtOf(session2) {
-  return isRecord28(session2) && typeof session2.updatedAt === "number" ? session2.updatedAt : 0;
+  return isRecord29(session2) && typeof session2.updatedAt === "number" ? session2.updatedAt : 0;
 }
 function withSessionRowTitle(session2) {
-  if (!isRecord28(session2) || typeof session2.title === "string" && session2.title !== "") return session2;
-  const values = isRecord28(session2.projections) ? session2.projections.values : void 0;
-  const title = isRecord28(values) ? values.title : void 0;
+  if (!isRecord29(session2) || typeof session2.title === "string" && session2.title !== "") return session2;
+  const values = isRecord29(session2.projections) ? session2.projections.values : void 0;
+  const title = isRecord29(values) ? values.title : void 0;
   return typeof title === "string" && title !== "" ? { ...session2, title } : session2;
 }
 function filterSessionListProjections(resultOrEndpoint, maybeResult) {
@@ -117891,7 +118888,7 @@ function filterSessionListProjections(resultOrEndpoint, maybeResult) {
   if (endpoint !== void 0 && endpoint !== "session/list" && endpoint !== "session/search") return result;
   if (!result || !result.ok) return result;
   const filterList = (items) => trimSessionCatalogRows(endpoint, items).map(filterSessionProjections).map(withSessionRowTitle);
-  if (isRecord28(result.value)) {
+  if (isRecord29(result.value)) {
     let changed = false;
     const updated = { ...result.value };
     if (Array.isArray(result.value.items)) {
@@ -117914,7 +118911,7 @@ function filterSessionListProjections(resultOrEndpoint, maybeResult) {
 }
 function extractSessionRows(result) {
   if (!result || !result.ok) return [];
-  if (isRecord28(result.value)) {
+  if (isRecord29(result.value)) {
     if (Array.isArray(result.value.items)) return result.value.items;
     if (Array.isArray(result.value.sessions)) return result.value.sessions;
     return [];
@@ -117925,16 +118922,16 @@ function countSessionListRows(result) {
   return extractSessionRows(result).length;
 }
 function defaultSessionListPayloadKey(payload) {
-  if (!isRecord28(payload)) return void 0;
+  if (!isRecord29(payload)) return void 0;
   const topKeys = Object.keys(payload);
   if (topKeys.length !== 1 || topKeys[0] !== "args") return void 0;
   const args = payload.args;
-  if (!isRecord28(args)) return void 0;
+  if (!isRecord29(args)) return void 0;
   const argKeys = Object.keys(args);
   if (argKeys.length === 0) return "empty";
   if (argKeys.length !== 1 || argKeys[0] !== "_request") return void 0;
   const inner = args._request;
-  return isRecord28(inner) && Object.keys(inner).length === 0 ? "_request" : void 0;
+  return isRecord29(inner) && Object.keys(inner).length === 0 ? "_request" : void 0;
 }
 function isDefaultSessionListPayload(payload) {
   return defaultSessionListPayloadKey(payload) !== void 0;
@@ -117965,11 +118962,11 @@ var HostSessionListCache = class {
     if (this.closed) {
       throw new DOMException("The session list cache is closed.", "AbortError");
     }
-    const key = defaultSessionListPayloadKey(payload);
-    if (key === void 0) {
+    const key2 = defaultSessionListPayloadKey(payload);
+    if (key2 === void 0) {
       throw new RpcError("INVALID_MESSAGE", "Only canonical default session/list payloads can be cached.");
     }
-    const cached2 = this.readValidCache(key);
+    const cached2 = this.readValidCache(key2);
     if (cached2 !== void 0) {
       return {
         result: cached2.filteredResult,
@@ -117981,7 +118978,7 @@ var HostSessionListCache = class {
     }
     const waiter = this.createWaiterBudget(signal);
     try {
-      const existing = this.inFlight.get(key);
+      const existing = this.inFlight.get(key2);
       if (existing !== void 0) {
         this.extendScanTimeout(existing);
         try {
@@ -117997,7 +118994,7 @@ var HostSessionListCache = class {
           if (!existing.timedOut || waiter.signal.aborted || this.closed) {
             throw error62;
           }
-          const refreshed = this.readValidCache(key);
+          const refreshed = this.readValidCache(key2);
           if (refreshed !== void 0) {
             return {
               result: refreshed.filteredResult,
@@ -118012,7 +119009,7 @@ var HostSessionListCache = class {
       if (this.closed) {
         throw new DOMException("The session list cache is closed.", "AbortError");
       }
-      const nextExisting = this.inFlight.get(key);
+      const nextExisting = this.inFlight.get(key2);
       if (nextExisting !== void 0) {
         this.extendScanTimeout(nextExisting);
         const outcome2 = await waitWithSignal(nextExisting.promise, waiter.signal);
@@ -118024,7 +119021,7 @@ var HostSessionListCache = class {
           scanDurationMs: outcome2.scanDurationMs
         };
       }
-      const scan = this.startScan(key, payload);
+      const scan = this.startScan(key2, payload);
       const outcome = await waitWithSignal(scan.promise, waiter.signal);
       return {
         result: outcome.filteredResult,
@@ -118105,11 +119102,11 @@ var HostSessionListCache = class {
     this.scanGateway = void 0;
     await peer?.dispose?.().catch(() => void 0);
   }
-  readValidCache(key) {
-    const entry = this.cached.get(key);
+  readValidCache(key2) {
+    const entry = this.cached.get(key2);
     if (entry === void 0) return void 0;
     if (entry.expiresAt > this.now()) return entry;
-    this.cached.delete(key);
+    this.cached.delete(key2);
     return void 0;
   }
   ensureGateway() {
@@ -118164,14 +119161,14 @@ var HostSessionListCache = class {
       dispose: () => clearTimeout(timer2)
     };
   }
-  startScan(key, payload) {
+  startScan(key2, payload) {
     const gateway = this.ensureGateway();
     const scanEpoch = ++this.epoch;
     const controller = new AbortController();
     const scanSignal = AbortSignal.any([this.lifetime.signal, controller.signal]);
     const scanStartedAt = this.monotonicNow();
     const scan = {
-      key,
+      key: key2,
       epoch: scanEpoch,
       startedAt: scanStartedAt,
       deadlineAt: scanStartedAt + this.scanTimeoutMs,
@@ -118197,7 +119194,7 @@ var HostSessionListCache = class {
         scanDurationMs
       };
       if (!this.closed && rawResult.ok === true && scanEpoch > this.minValidEpoch && this.ttlMs > 0) {
-        this.cached.set(key, {
+        this.cached.set(key2, {
           ...outcome,
           expiresAt: this.now() + this.ttlMs
         });
@@ -118209,19 +119206,19 @@ var HostSessionListCache = class {
         scan.timer = void 0;
       }
       this.activeScans.delete(scan);
-      if (this.inFlight.get(key) === scan) {
-        this.inFlight.delete(key);
+      if (this.inFlight.get(key2) === scan) {
+        this.inFlight.delete(key2);
       }
     });
     void scan.promise.catch(() => void 0);
-    this.inFlight.set(key, scan);
+    this.inFlight.set(key2, scan);
     return scan;
   }
 };
 function buildWorkspaceRoots(rows) {
   const roots = /* @__PURE__ */ new Map();
   for (const row of rows) {
-    if (!isRecord28(row) || typeof row.sessionId !== "string" || row.sessionId.length === 0) continue;
+    if (!isRecord29(row) || typeof row.sessionId !== "string" || row.sessionId.length === 0) continue;
     if (typeof row.cwd !== "string" || row.cwd.length === 0) continue;
     if (!roots.has(row.sessionId)) {
       roots.set(row.sessionId, row.cwd);
@@ -118260,7 +119257,15 @@ function waitWithSignal(promise2, signal) {
 
 // packages/plugin/src/harness-remote-bridge.ts
 var endpointSchema = external_exports.string().min(1).max(128).regex(/^(?:\$events(?:\/result)?|[A-Za-z0-9_$.-]+\/[A-Za-z0-9_$.-]+)$/);
-var callSchema2 = external_exports.object({ endpoint: endpointSchema, payload: external_exports.unknown() }).strict();
+var collaborationLeaseReferenceSchema = external_exports.object({
+  leaseId: external_exports.string().min(1).max(128),
+  generation: external_exports.number().int().positive().safe()
+}).strict();
+var callSchema2 = external_exports.object({
+  endpoint: endpointSchema,
+  payload: external_exports.unknown(),
+  collaborationLease: collaborationLeaseReferenceSchema.optional()
+}).strict();
 var streamOpenSchema3 = external_exports.object({
   streamId: external_exports.string().min(1).max(128),
   endpoint: endpointSchema,
@@ -118332,6 +119337,7 @@ var SESSION_LIST_INVALIDATING_EVENTS = /* @__PURE__ */ new Set([
   "api-session/status",
   "api-session/updated"
 ]);
+var SESSION_MARKDOWN_IMAGE_ENDPOINTS = /* @__PURE__ */ new Set(["session/page", "session/events", "session/history"]);
 var HARNESS_REMOTE_ALLOWLIST = [
   "$events",
   "$events/result",
@@ -118504,7 +119510,7 @@ var PUBLIC_SCHEDULE_ERRORS = {
 };
 var allowedEndpoints = new Set(HARNESS_REMOTE_ALLOWLIST);
 var HarnessRemoteBridge = class {
-  constructor(gateway, publish, logger2, harnessVersion, terminal = new TerminalPolicy(() => false, "", /* @__PURE__ */ new Map()), codexWorkspace, resolveWorkspaceRoot, schedule, uploadAttachment, attachmentHostPath, forwardedEventsObserver, sessionListCache) {
+  constructor(gateway, publish, logger2, harnessVersion, terminal = new TerminalPolicy(() => false, "", /* @__PURE__ */ new Map()), codexWorkspace, resolveWorkspaceRoot, schedule, uploadAttachment, attachmentHostPath, forwardedEventsObserver, sessionListCache, markdownImages = new RemoteMarkdownImages()) {
     this.gateway = gateway;
     this.publish = publish;
     this.logger = logger2;
@@ -118517,6 +119523,7 @@ var HarnessRemoteBridge = class {
     this.attachmentHostPath = attachmentHostPath;
     this.forwardedEventsObserver = forwardedEventsObserver;
     this.sessionListCache = sessionListCache;
+    this.markdownImages = markdownImages;
     this.terminalCarrier = usesDuplexTerminal(harnessVersion) ? new TerminalCarrierCompat(gateway) : void 0;
   }
   compactHistoryEnabled = false;
@@ -118532,9 +119539,16 @@ var HarnessRemoteBridge = class {
   });
   messageFiles = new MessageFileAttachments();
   warnedMissingRemoteEvents = false;
+  callAuthorizer;
   terminalCarrier;
+  setCallAuthorizer(authorizer) {
+    this.callAuthorizer = authorizer;
+  }
   async call(input4) {
-    let params = callSchema2.parse(input4);
+    const parsed = callSchema2.parse(input4);
+    this.callAuthorizer?.(parsed);
+    const { collaborationLease: _lease, ...forwarded } = parsed;
+    let params = forwarded;
     if ((params.endpoint === "remoteUploads/upload" || params.endpoint === "remoteImages/upload") && this.uploadAttachment !== void 0) {
       const payload = external_exports.object({ args: external_exports.unknown() }).strict().parse(params.payload);
       return { ok: true, value: await this.uploadAttachment(payload.args) };
@@ -118545,8 +119559,8 @@ var HarnessRemoteBridge = class {
     if (params.endpoint === "dsBot/feed") throw new RpcError("METHOD_NOT_ALLOWED", "Use a stream for this DS Bot feed endpoint.");
     let validatedDsBotBody;
     if (params.endpoint === "dsBot/call") {
-      const root2 = record12(params.payload);
-      const wrappedArgs = isRecord29(root2.args) ? root2.args : void 0;
+      const root2 = record13(params.payload);
+      const wrappedArgs = isRecord30(root2.args) ? root2.args : void 0;
       const botArgs = wrappedArgs ?? root2;
       const endpoint = typeof botArgs.endpoint === "string" ? botArgs.endpoint : "";
       if (endpoint === "dsh-update-install") {
@@ -118555,12 +119569,12 @@ var HarnessRemoteBridge = class {
       if (!BOT_REMOTE_OPERATION_SET.has(endpoint)) {
         throw new RpcError("INVALID_MESSAGE", "The DS-Bot operation is invalid for the remote channel.");
       }
-      if (botArgs.payload !== void 0 && botArgs.payload !== null && !isRecord29(botArgs.payload)) {
+      if (botArgs.payload !== void 0 && botArgs.payload !== null && !isRecord30(botArgs.payload)) {
         throw new RpcError("INVALID_MESSAGE", "The DS-Bot payload is invalid for the remote channel.");
       }
       const sanitizedBody = sanitizeBotRequestBody({
         endpoint,
-        payload: isRecord29(botArgs.payload) ? botArgs.payload : null
+        payload: isRecord30(botArgs.payload) ? botArgs.payload : null
       });
       const nextBotArgs = { endpoint: sanitizedBody.endpoint, payload: sanitizedBody.payload ?? null };
       validatedDsBotBody = nextBotArgs;
@@ -118640,6 +119654,12 @@ var HarnessRemoteBridge = class {
           value: sanitizeBotResponseJson(validatedDsBotBody.endpoint, nativeResult.value)
         };
       }
+      if (nativeResult.ok && SESSION_MARKDOWN_IMAGE_ENDPOINTS.has(params.endpoint)) {
+        const sessionId = journalSessionId(nativePayload);
+        if (sessionId !== void 0) {
+          nativeResult = { ...nativeResult, value: await this.markdownImages.project(sessionId, nativeResult.value, signal) };
+        }
+      }
       if (params.endpoint === "session/page" && nativeResult.ok) {
         const sessionId = journalSessionId(nativePayload);
         if (sessionId !== void 0) this.messageFiles.observe(sessionId, nativeResult.value);
@@ -118647,7 +119667,7 @@ var HarnessRemoteBridge = class {
       if (params.endpoint === "$events/result" && nativeResult.ok && this.forwardedEventsObserver?.onEventResult !== void 0) {
         const args = requestArgs(params.payload);
         const eventId = typeof args.eventId === "string" && args.eventId.length > 0 ? args.eventId : void 0;
-        const outcomeKind = isRecord29(args.outcome) && typeof args.outcome.kind === "string" ? args.outcome.kind : void 0;
+        const outcomeKind = isRecord30(args.outcome) && typeof args.outcome.kind === "string" ? args.outcome.kind : void 0;
         if (eventId !== void 0) {
           try {
             this.forwardedEventsObserver.onEventResult(eventId, outcomeKind);
@@ -118655,7 +119675,7 @@ var HarnessRemoteBridge = class {
           }
         }
       }
-      if (validatedDsBotBody !== void 0 && nativeResult.ok && isRecord29(nativeResult.value) && this.forwardedEventsObserver?.onDsBotCall !== void 0) {
+      if (validatedDsBotBody !== void 0 && nativeResult.ok && isRecord30(nativeResult.value) && this.forwardedEventsObserver?.onDsBotCall !== void 0) {
         try {
           this.forwardedEventsObserver.onDsBotCall(validatedDsBotBody, nativeResult.value);
         } catch {
@@ -118667,7 +119687,7 @@ var HarnessRemoteBridge = class {
         endpoint: params.endpoint,
         durationMs
       });
-      if (params.endpoint === "directoryPicker/list" && result.ok && isRecord29(result.value)) {
+      if (params.endpoint === "directoryPicker/list" && result.ok && isRecord30(result.value)) {
         return { ...result, value: { ...result.value, canCreateDirectory: true } };
       }
       const filteredResult = sessionListLookup !== void 0 ? result : filterSessionListProjections(params.endpoint, result);
@@ -118760,7 +119780,7 @@ var HarnessRemoteBridge = class {
       };
     }
     const args = requestArgs(payload);
-    const selectors = ["after_seconds", "at", "every_seconds", "daily", "weekly", "cron"].filter((key) => args[key] !== void 0);
+    const selectors = ["after_seconds", "at", "every_seconds", "daily", "weekly", "cron"].filter((key2) => args[key2] !== void 0);
     if (selectors.length !== 1) {
       return {
         ok: false,
@@ -118781,10 +119801,10 @@ var HarnessRemoteBridge = class {
     }
     const { sessionId, ...request2 } = parsed.data;
     try {
-      const record13 = await this.schedule.create(sessionId, request2, AbortSignal.timeout(6e4));
-      return { ok: true, value: record13 };
+      const record14 = await this.schedule.create(sessionId, request2, AbortSignal.timeout(6e4));
+      return { ok: true, value: record14 };
     } catch (error62) {
-      const published = isRecord29(error62) && typeof error62.code === "string" ? PUBLIC_SCHEDULE_ERRORS[error62.code] : void 0;
+      const published = isRecord30(error62) && typeof error62.code === "string" ? PUBLIC_SCHEDULE_ERRORS[error62.code] : void 0;
       if (published === void 0) {
         return {
           ok: false,
@@ -118882,7 +119902,7 @@ var HarnessRemoteBridge = class {
       first2 = await iterator.next();
     } catch (error62) {
       if (!await this.canUseIdleRemoteEvents(error62, signal)) throw error62;
-      yield { type: "ready", clientId: randomUUID19(), host: { home: homedir10() } };
+      yield { type: "ready", clientId: randomUUID20(), host: { home: homedir10() } };
       await new Promise((resolve12) => {
         if (signal.aborted) {
           resolve12();
@@ -118928,6 +119948,7 @@ var HarnessRemoteBridge = class {
     this.streams.clear();
     this.transfers.clear();
     this.messageFiles.clear();
+    this.markdownImages.clear();
     for (const [, stream] of streams) stream.controller.abort(reason);
     await Promise.all([this.gateway.dispose?.(), this.codexWorkspace?.closeAll()]);
   }
@@ -118938,17 +119959,17 @@ var HarnessRemoteBridge = class {
     }
     if (endpoint !== "pluginManager/setPluginEnabled" && endpoint !== "pluginManager/setBundleEnabled") return;
     const plugin = endpoint === "pluginManager/setPluginEnabled";
-    const key = plugin ? "id" : "name";
+    const key2 = plugin ? "id" : "name";
     const parsed = external_exports.object({ args: external_exports.object({
-      [key]: external_exports.string().min(1).max(4096),
+      [key2]: external_exports.string().min(1).max(4096),
       enabled: external_exports.boolean()
     }).strict() }).strict().safeParse(payload);
     if (!parsed.success) throw new RpcError("INVALID_MESSAGE", "Invalid plugin enablement request.");
     const args = parsed.data.args;
     const result = await this.gateway.dispatch(plugin ? "pluginManager/listPlugins" : "pluginManager/listBundles", { args: {} }, AbortSignal.timeout(6e4));
     if (!result.ok || !Array.isArray(result.value)) throw new RpcError("PERMISSION_DENIED", "Cannot verify the Host plugin inventory.");
-    const row = result.value.find((value) => isRecord29(value) && value[plugin ? "entryId" : "name"] === args[key]);
-    if (!isRecord29(row) || row.readOnlyReason !== void 0) throw new RpcError("PERMISSION_DENIED", "The Host plugin cannot be changed remotely.");
+    const row = result.value.find((value) => isRecord30(value) && value[plugin ? "entryId" : "name"] === args[key2]);
+    if (!isRecord30(row) || row.readOnlyReason !== void 0) throw new RpcError("PERMISSION_DENIED", "The Host plugin cannot be changed remotely.");
     if (remoteOwnedBundleRow(row, plugin)) {
       throw new RpcError("PERMISSION_DENIED", "The Remote plugin can only be enabled or disabled locally on the Host.");
     }
@@ -118968,8 +119989,8 @@ var HarnessRemoteBridge = class {
     if (!parsed.success) throw new RpcError("INVALID_MESSAGE", "Invalid plugin update request.");
     const result = await this.gateway.dispatch("pluginManager/listBundles", { args: {} }, AbortSignal.timeout(6e4));
     if (!result.ok || !Array.isArray(result.value)) throw new RpcError("PERMISSION_DENIED", "Cannot verify the Host plugin inventory.");
-    const row = result.value.find((value) => isRecord29(value) && value.name === parsed.data.args.name);
-    if (!isRecord29(row) || row.readOnlyReason !== void 0 || row.updatable !== true) {
+    const row = result.value.find((value) => isRecord30(value) && value.name === parsed.data.args.name);
+    if (!isRecord30(row) || row.readOnlyReason !== void 0 || row.updatable !== true) {
       throw new RpcError("PERMISSION_DENIED", "The Host plugin cannot be updated remotely.");
     }
     if (remoteOwnedBundleRow(row, false)) {
@@ -119007,14 +120028,15 @@ var HarnessRemoteBridge = class {
     try {
       for await (const value of source) {
         if (signal.aborted) break;
-        if (sessionId !== void 0) this.messageFiles.observe(sessionId, value);
+        const projectedValue = sessionId === void 0 ? value : await this.markdownImages.project(sessionId, value, signal);
+        if (sessionId !== void 0) this.messageFiles.observe(sessionId, projectedValue);
         if (forwardedEvents) {
-          if (this.sessionListCache !== void 0 && isRecord29(value) && value.type === "emit" && typeof value.event === "string" && SESSION_LIST_INVALIDATING_EVENTS.has(value.event)) {
+          if (this.sessionListCache !== void 0 && isRecord30(projectedValue) && projectedValue.type === "emit" && typeof projectedValue.event === "string" && SESSION_LIST_INVALIDATING_EVENTS.has(projectedValue.event)) {
             this.sessionListCache.invalidate();
           }
           if (this.forwardedEventsObserver !== void 0) {
             try {
-              this.forwardedEventsObserver.onFrame(value);
+              this.forwardedEventsObserver.onFrame(projectedValue);
             } catch {
             }
           }
@@ -119022,7 +120044,7 @@ var HarnessRemoteBridge = class {
         const frame = {
           streamId,
           hasValue: true,
-          ...value === void 0 ? {} : { value: historyFollow && this.compactHistoryEnabled && isCompactSnapshot(value) ? compactHistory(value) : value }
+          ...projectedValue === void 0 ? {} : { value: historyFollow && this.compactHistoryEnabled && isCompactSnapshot(projectedValue) ? compactHistory(projectedValue) : projectedValue }
         };
         if (encodeMessage(createEvent("harness.remote.frame", frame)).byteLength > MAX_SECURE_MESSAGE_BYTES) {
           if (!transferFrames) throw new Error("Oversized Harness Remote frame");
@@ -119055,7 +120077,7 @@ var HarnessRemoteBridge = class {
     const bytes = new TextEncoder().encode(JSON.stringify(frame));
     if (bytes.byteLength > MAX_HARNESS_API_TRANSFER_BYTES) throw new Error("Harness Remote stream item exceeds the bounded transfer limit");
     if (!this.transfers.hasActiveCapacity()) throw new Error("Too many Harness Remote response transfers are active");
-    const transferId = randomUUID19();
+    const transferId = randomUUID20();
     const totalChunks = Math.ceil(bytes.byteLength / HARNESS_API_TRANSFER_CHUNK_BYTES);
     let finish;
     const completed = new Promise((resolve12, reject) => {
@@ -119084,19 +120106,22 @@ var HarnessRemoteBridge = class {
   }
   async resolveMessageFilePayload(payload, endpoint, signal) {
     const deny = () => workspaceFileFailure("WORKSPACE_PATH_DENIED", "The message attachment is unavailable.", "outside-root");
-    if (!isRecord29(payload) || !isRecord29(payload.args)) throw deny();
+    if (!isRecord30(payload) || !isRecord30(payload.args)) throw deny();
     const args = payload.args;
     const sessionId = args.workspaceFileScopeId;
     if (typeof sessionId !== "string" || !isMessageFilePath(args.path)) throw deny();
-    const reference = this.messageFiles.get(sessionId, args.path);
-    if (reference === void 0 || this.attachmentHostPath === void 0) throw deny();
     signal.throwIfAborted();
-    let path;
+    const remoteImage = this.markdownImages.resolve(sessionId, args.path);
+    const reference = remoteImage === void 0 ? this.messageFiles.get(sessionId, args.path) : void 0;
+    if (remoteImage === void 0 && (reference === void 0 || this.attachmentHostPath === void 0)) throw deny();
+    const expectedBytes = remoteImage?.bytes ?? reference?.bytes;
+    if (expectedBytes === void 0) throw deny();
+    let path = remoteImage?.hostPath;
     try {
-      path = this.attachmentHostPath(reference);
+      if (path === void 0 && reference !== void 0) path = this.attachmentHostPath?.(reference);
       if (path !== void 0 && isAbsolute11(path)) {
-        const info = await lstat8(path);
-        if (!info.isSymbolicLink() && info.isFile() && info.size === reference.bytes) {
+        const info = await lstat9(path);
+        if (!info.isSymbolicLink() && info.isFile() && info.size === expectedBytes) {
           path = await realpath10(path);
         } else {
           path = void 0;
@@ -119106,14 +120131,14 @@ var HarnessRemoteBridge = class {
       throw deny();
     }
     if (path === void 0 || !isAbsolute11(path)) throw deny();
-    if (endpoint === "workspaceFiles/readAll" && reference.bytes > MAX_READ_BYTES2) {
+    if (endpoint === "workspaceFiles/readAll" && expectedBytes > MAX_READ_BYTES2) {
       throw workspaceFileFailure("WORKSPACE_TOO_LARGE", "The requested workspace file is too large.", "too-large");
     }
     if (endpoint === "workspaceFiles/readBytes") {
-      const options = isRecord29(args.options) ? args.options : {};
+      const options = isRecord30(args.options) ? args.options : {};
       if ("baseFile" in args || "baseFile" in options) throw deny();
-      if (!isRecord29(options.range) && !isRecord29(args.range)) {
-        if (reference.bytes > MAX_READ_BYTES2) {
+      if (!isRecord30(options.range) && !isRecord30(args.range)) {
+        if (expectedBytes > MAX_READ_BYTES2) {
           throw workspaceFileFailure("WORKSPACE_TOO_LARGE", "The requested workspace file is too large.", "too-large");
         }
         return { ...payload, args: { ...args, path } };
@@ -119126,7 +120151,7 @@ var HarnessRemoteBridge = class {
     return { ...payload, args: { ...args, path } };
   }
   async assertNativeWorkspaceFileCall(endpoint, payload, signal) {
-    const rootPayload = isRecord29(payload) ? payload : {};
+    const rootPayload = isRecord30(payload) ? payload : {};
     const args = requestArgs(payload);
     if ((endpoint === "workspaceFiles/list" || endpoint === "workspaceFiles/changes") && typeof args.path !== "string") {
       throw new RpcError("INVALID_MESSAGE", "A workspace path is required.");
@@ -119139,7 +120164,7 @@ var HarnessRemoteBridge = class {
     if (!sessionWorkspace) {
       throw workspaceFileFailure("WORKSPACE_UNAVAILABLE", "The workspace is unavailable.", "authority-unavailable");
     }
-    const options = isRecord29(args.options) ? args.options : void 0;
+    const options = isRecord30(args.options) ? args.options : void 0;
     const rawBaseFile = endpoint === "workspaceFiles/readBytes" ? typeof options?.baseFile === "string" ? options.baseFile : typeof args.baseFile === "string" ? args.baseFile : void 0 : void 0;
     if (endpoint === "workspaceFiles/readBytes") {
       if (options !== void 0 && "baseFile" in options && options.baseFile !== void 0 && typeof options.baseFile !== "string") {
@@ -119173,8 +120198,8 @@ var HarnessRemoteBridge = class {
       }
       safeRel = await this.verifyWorkspacePathContainment(sessionWorkspace.root, path, endpoint, sessionWorkspace.cwd);
     }
-    let finalArgs = isRecord29(rootPayload.args) ? { ...rootPayload.args, path: safeRel } : { ...rootPayload, path: safeRel };
-    if (isRecord29(finalArgs.options)) {
+    let finalArgs = isRecord30(rootPayload.args) ? { ...rootPayload.args, path: safeRel } : { ...rootPayload, path: safeRel };
+    if (isRecord30(finalArgs.options)) {
       const { baseFile: _baseFile, ...restOptions } = finalArgs.options;
       finalArgs.options = restOptions;
     }
@@ -119186,11 +120211,11 @@ var HarnessRemoteBridge = class {
       const boundedLength = Math.min(rawLength, MAX_READ_BYTES2);
       const normalizedRange = { offset: offset2, length: boundedLength };
       if (requiresWorkspaceChangePath(this.harnessVersion)) {
-        finalArgs.options = { ...isRecord29(finalArgs.options) ? finalArgs.options : {}, range: normalizedRange };
+        finalArgs.options = { ...isRecord30(finalArgs.options) ? finalArgs.options : {}, range: normalizedRange };
         delete finalArgs.range;
       } else {
         finalArgs.range = normalizedRange;
-        if (isRecord29(finalArgs.options)) {
+        if (isRecord30(finalArgs.options)) {
           finalArgs.options = { ...finalArgs.options, range: normalizedRange };
         }
       }
@@ -119199,7 +120224,7 @@ var HarnessRemoteBridge = class {
         finalArgs.length = boundedLength;
       }
     }
-    return isRecord29(rootPayload.args) ? { ...rootPayload, args: finalArgs } : finalArgs;
+    return isRecord30(rootPayload.args) ? { ...rootPayload, args: finalArgs } : finalArgs;
   }
   async resolveWorkspaceRootForSession(sessionId, signal) {
     signal.throwIfAborted();
@@ -119212,7 +120237,7 @@ var HarnessRemoteBridge = class {
     }
     try {
       const root2 = await realpath10(cwd2);
-      const info = await stat11(root2);
+      const info = await stat12(root2);
       if (!info.isDirectory()) {
         throw workspaceFileFailure("WORKSPACE_UNAVAILABLE", "The workspace is unavailable.", "root-invalid");
       }
@@ -119243,7 +120268,7 @@ var HarnessRemoteBridge = class {
       throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The requested workspace path is outside the workspace.", "outside-root");
     }
     try {
-      const rootLstat = await lstat8(root2);
+      const rootLstat = await lstat9(root2);
       if (rootLstat.isSymbolicLink() || !rootLstat.isDirectory()) {
         throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The workspace root is invalid or a symlink.", "root-invalid");
       }
@@ -119258,11 +120283,11 @@ var HarnessRemoteBridge = class {
       const parts = rel.split(sep5).filter((p) => p.length > 0 && p !== ".");
       let currentPath = root2;
       for (let i = 0; i < parts.length - 1; i++) {
-        currentPath = join21(currentPath, parts[i]);
+        currentPath = join22(currentPath, parts[i]);
         if (isPathOutside3(relative6(root2, currentPath))) {
           throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The requested workspace path is outside the workspace.", "outside-root");
         }
-        const dirLstat = await lstat8(currentPath);
+        const dirLstat = await lstat9(currentPath);
         if (dirLstat.isSymbolicLink()) {
           throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "An ancestor directory is invalid or a symlink.", "symlink");
         }
@@ -119270,7 +120295,7 @@ var HarnessRemoteBridge = class {
           throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "An ancestor directory is invalid or a symlink.", "not-regular-file");
         }
       }
-      const targetLstat = await lstat8(candidate);
+      const targetLstat = await lstat9(candidate);
       if (targetLstat.isSymbolicLink()) {
         throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The requested workspace path is not a regular file.", "symlink");
       }
@@ -119286,7 +120311,7 @@ var HarnessRemoteBridge = class {
       if (isPathOutside3(canonicalRel)) {
         throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The requested workspace path is outside the workspace.", "outside-root");
       }
-      const info = await stat11(canonical);
+      const info = await stat12(canonical);
       if (endpoint !== "workspaceFiles/stat" && !info.isFile()) {
         throw workspaceFileFailure("WORKSPACE_PATH_DENIED", "The requested workspace path is not a regular file.", "not-regular-file");
       }
@@ -119313,7 +120338,7 @@ var HarnessRemoteBridge = class {
 };
 function journalSessionId(payload) {
   const address2 = requestArgs(payload).address;
-  return isRecord29(address2) && address2.kind === "session" && typeof address2.sessionId === "string" ? address2.sessionId : void 0;
+  return isRecord30(address2) && address2.kind === "session" && typeof address2.sessionId === "string" ? address2.sessionId : void 0;
 }
 function isPathOutside3(rel) {
   if (rel === ".." || isAbsolute11(rel)) return true;
@@ -119323,17 +120348,17 @@ function isPathOutside3(rel) {
   return rel.startsWith("../");
 }
 function byteOrLineRange2(args) {
-  const options = isRecord29(args.options) ? args.options : void 0;
-  if (options !== void 0 && isRecord29(options.range)) return options.range;
-  return isRecord29(args.range) ? args.range : args;
+  const options = isRecord30(args.options) ? args.options : void 0;
+  if (options !== void 0 && isRecord30(options.range)) return options.range;
+  return isRecord30(args.range) ? args.range : args;
 }
 function normalizeWorkspaceChangesPayload(endpoint, payload, harnessVersion) {
   if (endpoint !== "workspaceFiles/changes" || !requiresWorkspaceChangePath(harnessVersion)) return payload;
-  if (!isRecord29(payload) || !isRecord29(payload.args) || Object.hasOwn(payload.args, "path")) return payload;
+  if (!isRecord30(payload) || !isRecord30(payload.args) || Object.hasOwn(payload.args, "path")) return payload;
   return { ...payload, args: { ...payload.args, path: "." } };
 }
 function normalizeWorkspaceRequestPayload(endpoint, payload, harnessVersion) {
-  if (!isRecord29(payload) || !isRecord29(payload.args)) return payload;
+  if (!isRecord30(payload) || !isRecord30(payload.args)) return payload;
   const args = payload.args;
   if (endpoint === "workspaceFiles/readBytes" && requiresWorkspaceChangePath(harnessVersion)) {
     if (!Object.hasOwn(args, "range") || Object.hasOwn(args, "options")) return payload;
@@ -119347,10 +120372,10 @@ function normalizeWorkspaceRequestPayload(endpoint, payload, harnessVersion) {
   return payload;
 }
 async function normalizeSessionAttachmentPayload(endpoint, payload, harnessVersion, gateway, signal) {
-  if (endpoint !== "session/attachment" || !isRecord29(payload) || !isRecord29(payload.args)) return payload;
-  const request2 = isRecord29(payload.args.request) ? payload.args.request : void 0;
+  if (endpoint !== "session/attachment" || !isRecord30(payload) || !isRecord30(payload.args)) return payload;
+  const request2 = isRecord30(payload.args.request) ? payload.args.request : void 0;
   if (request2 === void 0) return payload;
-  const attachment = isRecord29(request2.attachment) ? request2.attachment : void 0;
+  const attachment = isRecord30(request2.attachment) ? request2.attachment : void 0;
   const attachmentId = attachment !== void 0 && typeof attachment.attachmentId === "string" ? attachment.attachmentId : typeof request2.attachmentId === "string" ? request2.attachmentId : void 0;
   if (attachmentId === void 0) return payload;
   if (!isDshV022OrNewer(harnessVersion)) {
@@ -119382,7 +120407,7 @@ async function findSessionAttachmentReference(gateway, sessionId, attachmentId, 
       const result = await gateway.dispatch("session/page", { args: { request: pageRequest } }, signal);
       const reference = extractAttachmentReference(result, attachmentId);
       if (reference !== void 0) return reference;
-      if (result.ok === true && isRecord29(result.value)) {
+      if (result.ok === true && isRecord30(result.value)) {
         if (result.value.hasMore === true && typeof result.value.beforeSeq === "number") {
           beforeSeq = result.value.beforeSeq;
           continue;
@@ -119406,13 +120431,13 @@ function extractAttachmentReference(result, attachmentId) {
   const value = result.value;
   let records;
   if (Array.isArray(value)) records = value;
-  else if (isRecord29(value)) {
+  else if (isRecord30(value)) {
     if (Array.isArray(value.records)) records = value.records;
     else if (Array.isArray(value.events)) records = value.events;
   }
   if (records === void 0) return void 0;
-  for (const record13 of records) {
-    const found = findImageReference(record13, attachmentId, 0);
+  for (const record14 of records) {
+    const found = findImageReference(record14, attachmentId, 0);
     if (found !== void 0) return found;
   }
   return void 0;
@@ -119427,7 +120452,7 @@ function findImageReference(value, attachmentId, depth) {
     return void 0;
   }
   const block = value;
-  const candidate = isRecord29(block.attachment) ? block.attachment : block;
+  const candidate = isRecord30(block.attachment) ? block.attachment : block;
   const candidateId = typeof candidate.attachmentId === "string" ? candidate.attachmentId : void 0;
   if (candidateId === attachmentId && isCompleteImageReference(candidate)) {
     return {
@@ -119532,27 +120557,27 @@ function needsDirectoryFallback(result) {
 function filterRemotePluginInventory(endpoint, result) {
   if (!result.ok) return result;
   const isRemote = (value) => typeof value === "string" && /^(?:ds-harness-remote|dsh-remote)(?:\/|$)/.test(value);
-  const filterEntries = (entries) => entries.filter((entry) => !isRecord29(entry) || !isRemote(entry.moduleName));
+  const filterEntries = (entries) => entries.filter((entry) => !isRecord30(entry) || !isRemote(entry.moduleName));
   if (endpoint === "pluginManager/listPlugins" && Array.isArray(result.value)) {
     return { ...result, value: filterEntries(result.value) };
   }
   if (endpoint === "pluginManager/listBundles" && Array.isArray(result.value)) {
-    return { ...result, value: result.value.filter((bundle) => !isRecord29(bundle) || !isRemote(bundle.name)).map((bundle) => isRecord29(bundle) && Array.isArray(bundle.rows) ? { ...bundle, rows: filterEntries(bundle.rows) } : bundle) };
+    return { ...result, value: result.value.filter((bundle) => !isRecord30(bundle) || !isRemote(bundle.name)).map((bundle) => isRecord30(bundle) && Array.isArray(bundle.rows) ? { ...bundle, rows: filterEntries(bundle.rows) } : bundle) };
   }
-  if (endpoint === "pluginInventory/list" && isRecord29(result.value) && Array.isArray(result.value.entries)) {
+  if (endpoint === "pluginInventory/list" && isRecord30(result.value) && Array.isArray(result.value.entries)) {
     return { ...result, value: { ...result.value, entries: filterEntries(result.value.entries) } };
   }
   return result;
 }
 function requestArgs(payload) {
-  const root2 = record12(payload);
-  const args = isRecord29(root2.args) ? root2.args : root2;
-  return record12(args.request ?? args._request ?? args);
+  const root2 = record13(payload);
+  const args = isRecord30(root2.args) ? root2.args : root2;
+  return record13(args.request ?? args._request ?? args);
 }
-function record12(value) {
-  return isRecord29(value) ? value : {};
+function record13(value) {
+  return isRecord30(value) ? value : {};
 }
-function isRecord29(value) {
+function isRecord30(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isCompactSnapshot(value) {
@@ -119561,11 +120586,11 @@ function isCompactSnapshot(value) {
 function remoteOwnedBundleRow(row, plugin) {
   const remoteModule = (value) => typeof value === "string" && /^(?:ds-harness-remote|dsh-remote)(?:\/|$)/.test(value);
   if (remoteModule(plugin ? row.moduleName : row.name)) return true;
-  return !plugin && (!Array.isArray(row.rows) || row.rows.some((value) => !isRecord29(value) || remoteModule(value.moduleName)) || Array.isArray(row.overrides) && row.overrides.some((value) => remoteModule(value)));
+  return !plugin && (!Array.isArray(row.rows) || row.rows.some((value) => !isRecord30(value) || remoteModule(value.moduleName)) || Array.isArray(row.overrides) && row.overrides.some((value) => remoteModule(value)));
 }
 
 // packages/plugin/src/remote-compaction-operations.ts
-import { randomUUID as randomUUID20 } from "node:crypto";
+import { randomUUID as randomUUID21 } from "node:crypto";
 var MIN_BUDGET_MS = 6e4;
 var MAX_BUDGET_MS = 72e5;
 var DEFAULT_BUDGET_MS = 18e5;
@@ -119580,11 +120605,11 @@ var MAX_CAUSE_DEPTH = 8;
 function requestIndexKey(ownerDeviceId, sessionId, requestId2) {
   return `${ownerDeviceId}\0${sessionId}\0${requestId2}`;
 }
-function isRecord30(value) {
+function isRecord31(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function commandIdOf(result) {
-  if (result?.ok !== true || !isRecord30(result.value)) return void 0;
+  if (result?.ok !== true || !isRecord31(result.value)) return void 0;
   return typeof result.value.commandId === "string" ? result.value.commandId : void 0;
 }
 var RemoteCompactionOperations = class {
@@ -119606,12 +120631,12 @@ var RemoteCompactionOperations = class {
     if (this.closed) throw new RpcError("HARNESS_UNAVAILABLE", "The Remote Host is shutting down.");
     this.expireCancellingOperations();
     this.prune();
-    const key = requestIndexKey(owner.deviceId, params.sessionId, params.requestId);
-    const existing = this.requestIndex.get(key);
+    const key2 = requestIndexKey(owner.deviceId, params.sessionId, params.requestId);
+    const existing = this.requestIndex.get(key2);
     if (existing !== void 0) {
       const operation2 = this.operations.get(existing);
       if (operation2 !== void 0) return { operationId: operation2.operationId, state: operation2.state };
-      this.requestIndex.delete(key);
+      this.requestIndex.delete(key2);
     }
     for (const operation2 of this.operations.values()) {
       if (operation2.sessionId === params.sessionId && operation2.finishedAt === void 0) {
@@ -119624,7 +120649,7 @@ var RemoteCompactionOperations = class {
     const budgetMs = clampBudget(params.budgetMs);
     const operation = this.createOperation(params, owner, budgetMs);
     this.operations.set(operation.operationId, operation);
-    this.requestIndex.set(key, operation.operationId);
+    this.requestIndex.set(key2, operation.operationId);
     this.logger?.info("remote compaction accepted", {
       operationId: operation.operationId,
       sessionId: operation.sessionId,
@@ -119673,7 +120698,7 @@ var RemoteCompactionOperations = class {
       resolveCommandSettled = resolve12;
     });
     return {
-      operationId: randomUUID20(),
+      operationId: randomUUID21(),
       requestId: params.requestId,
       sessionId: params.sessionId,
       ownerDeviceId: owner.deviceId,
@@ -119976,7 +121001,7 @@ function isAbortThrown(thrown, reason) {
       current = "cause" in current ? current.cause : void 0;
       continue;
     }
-    if (isRecord30(current)) {
+    if (isRecord31(current)) {
       if (typeof current.code === "string" && ABORT_CODE_PATTERN.test(current.code)) return true;
       if (typeof current.message === "string" && matchesSignalReason(current.message, reason)) return true;
       current = current.cause;
@@ -119991,13 +121016,13 @@ function matchesSignalReason(message, reason) {
   return reasonMessage !== void 0 && reasonMessage !== "" && message.includes(reasonMessage);
 }
 function isCommandSuccess(result) {
-  if (result.ok !== true || !isRecord30(result.value)) return false;
-  const command = isRecord30(result.value.result) ? result.value.result : void 0;
+  if (result.ok !== true || !isRecord31(result.value)) return false;
+  const command = isRecord31(result.value.result) ? result.value.result : void 0;
   return command?.kind === "success";
 }
 function commandText2(result) {
-  if (result.ok !== true || !isRecord30(result.value)) return void 0;
-  const command = isRecord30(result.value.result) ? result.value.result : void 0;
+  if (result.ok !== true || !isRecord31(result.value)) return void 0;
+  const command = isRecord31(result.value.result) ? result.value.result : void 0;
   return typeof command?.text === "string" && command.text.trim() !== "" ? command.text : void 0;
 }
 function sanitizeMessage(message) {
@@ -120016,13 +121041,13 @@ function waitWithTimeout(promise2, ms) {
   });
 }
 function readCompactionConfirmation(result, acceptedAt, commandId) {
-  if (result.ok !== true || !isRecord30(result.value)) return { kind: "unknown" };
+  if (result.ok !== true || !isRecord31(result.value)) return { kind: "unknown" };
   const records = Array.isArray(result.value.records) ? result.value.records : [];
   const legacy = Array.isArray(result.value.events) ? result.value.events : [];
   const events = [];
-  for (const record13 of [...records, ...legacy]) {
-    const event2 = isRecord30(record13) && isRecord30(record13.event) ? record13.event : record13;
-    if (isRecord30(event2) && typeof event2.type === "string") events.push(event2);
+  for (const record14 of [...records, ...legacy]) {
+    const event2 = isRecord31(record14) && isRecord31(record14.event) ? record14.event : record14;
+    if (isRecord31(event2) && typeof event2.type === "string") events.push(event2);
   }
   if (events.length === 0) return { kind: "unknown" };
   const matchedCommandRun = commandId === void 0 ? latestCompactCommandId(events, acceptedAt) : hasCompactCommandRun(events, commandId) ? commandId : void 0;
@@ -120030,34 +121055,34 @@ function readCompactionConfirmation(result, acceptedAt, commandId) {
   if (resolvedCommandId === void 0) return { kind: "not-yet" };
   const end = [...events].reverse().find((event2) => {
     if (event2.type !== "compaction/end") return false;
-    const data3 = isRecord30(event2.data) ? event2.data : void 0;
+    const data3 = isRecord31(event2.data) ? event2.data : void 0;
     return data3?.sourceCommandId === resolvedCommandId;
   });
   if (end === void 0) {
     const hasCompactionStart = events.some((event2) => {
       if (event2.type !== "compaction/start") return false;
-      const data3 = isRecord30(event2.data) ? event2.data : void 0;
+      const data3 = isRecord31(event2.data) ? event2.data : void 0;
       return data3?.sourceCommandId === resolvedCommandId;
     });
     if (hasCompactionStart) return { kind: "not-yet", started: true };
     if (matchedCommandRun !== void 0) return { kind: "not-yet", commandRecorded: true };
     return { kind: "not-yet" };
   }
-  const data2 = isRecord30(end.data) ? end.data : {};
+  const data2 = isRecord31(end.data) ? end.data : {};
   const error62 = data2.error === void 0 ? void 0 : errorText(data2.error);
   return error62 === void 0 ? { kind: "finished" } : { kind: "finished", error: error62 };
 }
 function hasCompactCommandRun(events, commandId) {
   return events.some((event2) => {
     if (event2.type !== "command/run") return false;
-    const data2 = isRecord30(event2.data) ? event2.data : void 0;
+    const data2 = isRecord31(event2.data) ? event2.data : void 0;
     return data2?.name === "compact" && data2.commandId === commandId;
   });
 }
 function latestCompactCommandId(events, acceptedAt) {
   for (const event2 of [...events].reverse()) {
     if (event2.type !== "command/run") continue;
-    const data2 = isRecord30(event2.data) ? event2.data : void 0;
+    const data2 = isRecord31(event2.data) ? event2.data : void 0;
     if (data2?.name !== "compact" || typeof data2.commandId !== "string") continue;
     const time3 = typeof event2.time === "number" ? event2.time : 0;
     if (time3 !== 0 && time3 < acceptedAt - 5e3) continue;
@@ -120067,7 +121092,7 @@ function latestCompactCommandId(events, acceptedAt) {
 }
 function errorText(error62) {
   if (typeof error62 === "string") return sanitizeMessage(error62);
-  if (isRecord30(error62)) {
+  if (isRecord31(error62)) {
     const message = error62.message ?? error62.error ?? error62.reason;
     if (typeof message === "string" && message.trim() !== "") return sanitizeMessage(message);
     try {
@@ -120254,6 +121279,7 @@ var HostPluginRuntime = class {
         identity: () => this.currentIdentity(),
         mode: context.transportMode
       }) : void 0;
+      const trustedPeer = this.identities.trustedPeer(context.peerDeviceId);
       return new RpcRouter(
         void 0,
         this.logger,
@@ -120284,9 +121310,23 @@ var HostPluginRuntime = class {
         this.attention.createPeerRoute(
           context.connectionId,
           (event2) => send(createEvent("attention.follow.event", event2))
-        )
+        ),
+        {
+          leases: this.collaborationLeases,
+          peerCount: () => this.connections.connectionCount(),
+          holder: {
+            connectionId: context.connectionId,
+            deviceId: context.peerDeviceId,
+            ...trustedPeer === void 0 ? {} : { displayName: trustedPeer.name }
+          }
+        }
       );
-    }, this.logger);
+    }, this.logger, (context) => {
+      this.collaborationLeases.holderDisconnected({
+        connectionId: context.connectionId,
+        deviceId: context.peerDeviceId
+      });
+    });
     if (config2.serverUrl !== void 0) {
       this.serverApi = new HostServerApi(config2.serverUrl, new ServerCredentialStore(identities.directory), fetch, "host", config2.httpServerAllowlist);
     }
@@ -120298,17 +121338,19 @@ var HostPluginRuntime = class {
   terminalEnabled;
   loopbackPorts;
   identity;
+  deviceRevision = 0;
   serverApi;
   serverConnection;
   harnessVersion;
   pairing;
   closed = false;
   detachedApprovalBudget = new DetachedApprovalBudget();
+  collaborationLeases = new CollaborationLeaseRegistry();
   attention;
   sessionListCache;
   codex;
   acp;
-  codexWorkspaceState = new WorkspaceBridgeState((key) => TerminalPolicy.releaseOwner(this.terminalOwners, key));
+  codexWorkspaceState = new WorkspaceBridgeState((key2) => TerminalPolicy.releaseOwner(this.terminalOwners, key2));
   /**
    * Host-wide async compaction registry. It deliberately lives on the runtime,
    * not on a connection: disconnecting a client must not abort a compaction.
@@ -120409,7 +121451,8 @@ var HostPluginRuntime = class {
       authorized: authorization !== void 0,
       pairingHostOnly: this.serverApi?.pairingHostOnly() ?? false,
       accountRequired: error62 === "ACCOUNT_AUTH_REQUIRED" || error62 === "AUTH_REQUIRED" || error62 === "AUTH_INVALID" || error62 === "TOKEN_EXPIRED" || error62 === "DEVICE_REVOKED" || error62 === "DEVICE_OWNERSHIP_REQUIRED",
-      connectedClients: this.listConnectedClients()
+      connectedClients: this.listConnectedClients(),
+      deviceRevision: this.deviceRevision
     };
   }
   initializePairing() {
@@ -120567,10 +121610,45 @@ var HostPluginRuntime = class {
     this.logger.info("Host registration code authorized");
     return result;
   }
+  async listManagedDevices() {
+    if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before listing devices.", false);
+    const identity3 = this.currentIdentity();
+    const devices = await this.serverApi.listHostClients(identity3.deviceId);
+    const trusted = new Set(this.identities.listTrustedPeers().map((peer) => peer.deviceId));
+    return devices.map((device) => ({
+      ...device,
+      locallyTrusted: trusted.has(device.deviceId),
+      ...this.identities.devicePolicy(device.deviceId) === void 0 ? {} : { localPolicy: this.identities.devicePolicy(device.deviceId) }
+    }));
+  }
+  async renameManagedDevice(deviceId, name2, expectedNameVersion) {
+    if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before renaming devices.", false);
+    const updated = await this.serverApi.renameDevice(deviceId, name2, expectedNameVersion);
+    await this.identities.renamePeer(deviceId, updated.name);
+    return updated;
+  }
   async revokePeer(deviceId) {
     const revoked = await this.identities.revokePeer(deviceId);
     if (revoked) await this.connections.revoke(deviceId);
     return revoked;
+  }
+  async disconnectManagedDevice(deviceId) {
+    return { disconnected: await this.connections.disconnectDevice(deviceId) };
+  }
+  async suspendManagedDevice(deviceId, suspendedUntil) {
+    await this.identities.suspendPeer(deviceId, { suspendedUntil });
+    await this.connections.disconnectDevice(deviceId, "DEVICE_SUSPENDED");
+    return { suspended: true };
+  }
+  async resumeManagedDevice(deviceId) {
+    return { resumed: await this.identities.resumePeer(deviceId) };
+  }
+  async forgetManagedDevice(deviceId, membershipId) {
+    if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before forgetting devices.", false);
+    await this.identities.revokePeer(deviceId);
+    await this.connections.revoke(deviceId);
+    await this.serverApi.revokeMembership(membershipId);
+    return { forgotten: true };
   }
   codexStatus() {
     return this.codex.status();
@@ -120665,7 +121743,10 @@ var HostPluginRuntime = class {
       this.config.forceRelay ? void 0 : () => loadNodeRtcFactory({ routeTargets: this.config.serverUrl === void 0 ? [] : [this.config.serverUrl] }),
       () => this.hostCapabilities(),
       this.harnessVersion,
-      () => this.attention.publishCurrentDigestIfActive()
+      () => this.attention.publishCurrentDigestIfActive(),
+      () => {
+        this.deviceRevision++;
+      }
     );
   }
   async readHarnessVersion() {
@@ -120678,7 +121759,7 @@ var HostPluginRuntime = class {
     return version2;
   }
   hostCapabilities() {
-    const capabilities = ["workspace.upload.v1"];
+    const capabilities = ["workspace.upload.v1", REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY];
     if (this.loopbackPorts.length > 0) capabilities.push("loopback.http-ws.v1");
     if (this.localGateway?.supportsCarrier === true) {
       capabilities.push(
@@ -121192,7 +122273,7 @@ var DIST_TAG_URLS = [
   "https://registry.npmjs.org/-/package/dsh-windchat-buddy-mobile/dist-tags",
   "https://registry.npmmirror.com/-/package/dsh-windchat-buddy-mobile/dist-tags"
 ];
-var FETCH_TIMEOUT_MS = 1e4;
+var FETCH_TIMEOUT_MS2 = 1e4;
 var RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1e3;
 var SEMVER_PATTERN = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 var PluginUpdateChecker = class {
@@ -121272,7 +122353,7 @@ var PluginUpdateChecker = class {
   }
   async fetchDistTags(url2) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS2);
     timeout.unref?.();
     try {
       const response = await this.fetchImplementation(url2, {
@@ -121290,10 +122371,10 @@ var PluginUpdateChecker = class {
 };
 
 // packages/plugin/src/plugin-self-update.ts
-import { randomUUID as randomUUID21 } from "node:crypto";
+import { randomUUID as randomUUID23 } from "node:crypto";
 var REMOTE_PLUGIN_PACKAGE = "dsh-windchat-buddy-mobile";
 var LocalPluginUpgrade = class {
-  constructor(checker, manager, subscribe, requestId2 = randomUUID21) {
+  constructor(checker, manager, subscribe, requestId2 = randomUUID23) {
     this.checker = checker;
     this.manager = manager;
     this.subscribe = subscribe;
@@ -121377,21 +122458,21 @@ var LocalPluginUpgrade = class {
 };
 function bundleUpdatable(listed, packageName) {
   if (!Array.isArray(listed)) return false;
-  return listed.some((row) => isRecord31(row) && row.name === packageName && (row.update === "registry" || row.update === void 0 && row.updatable === true));
+  return listed.some((row) => isRecord32(row) && row.name === packageName && (row.update === "registry" || row.update === void 0 && row.updatable === true));
 }
 function classifyUpdateResult(result) {
-  if (!isRecord31(result) || !isRecord31(result.result)) return { status: "failed", message: "update-failed" };
+  if (!isRecord32(result) || !isRecord32(result.result)) return { status: "failed", message: "update-failed" };
   const application = result.result.application;
   if (application === "applied" || application === "restart-required") return { status: "started" };
   return { status: "failed", message: failureMessage(result.result.error) };
 }
 function failureMessage(error62) {
-  if (!isRecord31(error62)) return "update-failed";
+  if (!isRecord32(error62)) return "update-failed";
   const code = typeof error62.code === "string" && error62.code.length > 0 && error62.code.length <= 80 ? error62.code : "update-failed";
   const diagnostic = typeof error62.diagnostic === "string" ? error62.diagnostic.replace(/\s+/g, " ").trim().slice(0, 180) : "";
   return diagnostic === "" ? code : `${code}: ${diagnostic}`;
 }
-function isRecord31(value) {
+function isRecord32(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -121421,7 +122502,7 @@ async function assertRemoteEventSource(gateway) {
 }
 
 // packages/plugin/src/owner-peer.ts
-import { randomUUID as randomUUID23 } from "node:crypto";
+import { randomUUID as randomUUID24 } from "node:crypto";
 function ownerPeerConstructor(connectionExports) {
   const candidate = typeof connectionExports.Peer === "function" ? connectionExports.Peer : connectionExports.OperatorPeer;
   return typeof candidate === "function" ? candidate : void 0;
@@ -121455,20 +122536,20 @@ function createOwnerPeerFactory(ctx, constructor, connection) {
     return createStandInOwnerPeer(ctx, interactions);
   };
 }
-function isRecord32(value) {
+function isRecord33(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isLiveAbortSignal(value) {
   return typeof value === "object" && value !== null && typeof value.aborted === "boolean" && typeof value.addEventListener === "function" && value.aborted === false;
 }
 function isValidOwnerPeer(candidate, expectedInteractions) {
-  if (!isRecord32(candidate)) return false;
+  if (!isRecord33(candidate)) return false;
   if (!isLiveAbortSignal(candidate.signal)) return false;
-  if (!isRecord32(candidate.principal) || candidate.principal.kind !== "owner") return false;
+  if (!isRecord33(candidate.principal) || candidate.principal.kind !== "owner") return false;
   return candidate.interactions === expectedInteractions;
 }
 function tryDisposePeer(candidate) {
-  if (!isRecord32(candidate) || typeof candidate.dispose !== "function") return;
+  if (!isRecord33(candidate) || typeof candidate.dispose !== "function") return;
   try {
     const result = candidate.dispose.call(candidate);
     if (result !== null && (typeof result === "object" || typeof result === "function") && typeof result.then === "function") {
@@ -121478,13 +122559,13 @@ function tryDisposePeer(candidate) {
   }
 }
 function isDisposedContext(ctx) {
-  if (!isRecord32(ctx) || !isRecord32(ctx.fiber)) return false;
+  if (!isRecord33(ctx) || !isRecord33(ctx.fiber)) return false;
   const fiber = ctx.fiber;
   return fiber.uid === null || fiber.disposed === true || fiber.state === 4 || fiber.state === 5;
 }
 function createStandInOwnerPeer(ctx, interactions) {
   if (isDisposedContext(ctx)) return void 0;
-  const id7 = randomUUID23();
+  const id7 = randomUUID24();
   const lifetime2 = new AbortController();
   const abortLifetime = () => {
     if (!lifetime2.signal.aborted) {
@@ -121492,7 +122573,7 @@ function createStandInOwnerPeer(ctx, interactions) {
     }
   };
   let detach;
-  if (isRecord32(ctx) && typeof ctx.effect === "function") {
+  if (isRecord33(ctx) && typeof ctx.effect === "function") {
     try {
       const stop = ctx.effect(
         () => () => {
@@ -121532,9 +122613,9 @@ function createStandInOwnerPeer(ctx, interactions) {
 }
 
 // packages/plugin/src/cli.ts
-import { stat as stat12 } from "node:fs/promises";
+import { stat as stat13 } from "node:fs/promises";
 import { hostname as hostname5 } from "node:os";
-import { join as join22 } from "node:path";
+import { join as join23 } from "node:path";
 var QR_POLL_INTERVAL_MS = 2e3;
 var TERMINAL_QR_MARGIN = 4;
 async function runCli(args = process.argv.slice(2), dependencies = {}) {
@@ -121626,7 +122707,7 @@ async function status(args, runtime) {
     `Server: ${serverUrl}`,
     "Host control: enabled"
   ];
-  if (!await exists3(join22(directory, "device.json"))) {
+  if (!await exists3(join23(directory, "device.json"))) {
     lines.push("Device: not initialized", "Authorization: logged out", "Credential: unavailable");
     write2(runtime.stdout, `${lines.join("\n")}
 
@@ -121686,9 +122767,9 @@ async function logout(args, runtime) {
   }
   const directory = serverStorageDirectory(root2, serverUrl, "host");
   const [hasDevice, hasKey, hasCredentials] = await Promise.all([
-    exists3(join22(directory, "device.json")),
-    exists3(join22(directory, "device.key")),
-    exists3(join22(directory, "server-credentials.json"))
+    exists3(join23(directory, "device.json")),
+    exists3(join23(directory, "device.key")),
+    exists3(join23(directory, "server-credentials.json"))
   ]);
   if (!hasDevice && !hasKey && !hasCredentials) {
     const store = new ServerCredentialStore(directory);
@@ -121819,7 +122900,7 @@ function terminalLink(url2, target3) {
 }
 async function exists3(path) {
   try {
-    await stat12(path);
+    await stat13(path);
     return true;
   } catch (error62) {
     if (error62 instanceof Error && "code" in error62 && error62.code === "ENOENT") return false;
@@ -122441,10 +123522,10 @@ function safeGetService2(ctx, name2) {
     return void 0;
   }
 }
-function readOptionalProperty(target3, key) {
+function readOptionalProperty(target3, key2) {
   if (typeof target3 !== "object" || target3 === null) return void 0;
   try {
-    return target3[key];
+    return target3[key2];
   } catch {
     return void 0;
   }

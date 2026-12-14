@@ -54,6 +54,7 @@ export class ConnectionController {
     private readonly identities: IdentityStore,
     private readonly createRouter: RpcRouterFactory,
     private readonly logger?: SafeLogger,
+    private readonly onConnectionClosed?: (context: { connectionId: string; peerDeviceId: string }) => void,
   ) {}
 
   accept(channel: AuthenticatedPeerChannel): Promise<void> {
@@ -243,6 +244,17 @@ export class ConnectionController {
     if (!this.isActive(connection)) return
     this.active.delete(connection.channel.security.connectionId)
     connection.unsubscribe()
+    try {
+      this.onConnectionClosed?.({
+        connectionId: connection.channel.security.connectionId,
+        peerDeviceId: connection.channel.peerDeviceId,
+      })
+    } catch (error) {
+      this.logger?.warn('peer close cleanup failed', {
+        peerDeviceId: shortId(connection.channel.peerDeviceId),
+        reason: error instanceof Error ? error.name : 'unknown',
+      })
+    }
     try {
       await connection.router.closePeerStreams()
     } finally {

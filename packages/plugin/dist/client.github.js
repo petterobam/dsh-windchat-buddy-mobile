@@ -2132,6 +2132,33 @@ If a code was sent, recover the original submission without changing it.`,
     allowControlCurrentDevice: "Allow control of this device",
     allowControlDevice: "Allow control of this device",
     connectedClientCount: "{count} connected",
+    managedDevicesTitle: "Mobile devices",
+    managedDevicesHint: "Devices stay listed while offline. Rename them here or on the phone; removing a device requires pairing again.",
+    managedDevicesRefresh: "Refresh devices",
+    managedDevicesEmpty: "No mobile device is authorized for this Host yet.",
+    managedDevicesFailed: "Could not load mobile devices.",
+    managedDeviceOnline: "Online",
+    managedDeviceOffline: "Offline",
+    managedDeviceRename: "Rename",
+    managedDeviceSave: "Save",
+    managedDeviceRenamed: "Device name updated.",
+    managedDeviceRenameConflict: "The device name changed elsewhere. The list was refreshed; try again.",
+    managedDeviceDetails: "App and installation",
+    managedDeviceVariantLegacy: "Legacy mobile",
+    managedDeviceVariantStable: "Buddy",
+    managedDeviceVariantBeta: "Buddy Beta",
+    managedDeviceVariantDev: "Buddy Test",
+    managedDeviceLocalTrusted: "Trusted on this computer",
+    managedDeviceDisconnect: "Disconnect",
+    managedDeviceDisconnectConfirm: "Disconnect this device once? It can reconnect automatically.",
+    managedDeviceDisconnected: "Device disconnected.",
+    managedDeviceAlreadyOffline: "The device is already offline.",
+    managedDeviceSuspend: "Suspend",
+    managedDeviceSuspendConfirm: "Suspend this device? It will stay offline until resumed here.",
+    managedDeviceSuspended: "Device suspended. Automatic reconnects are blocked.",
+    managedDeviceSuspendedState: "Suspended",
+    managedDeviceResume: "Resume",
+    managedDeviceResumed: "Device resumed.",
     checkAcp: "Check backend",
     checkingAcp: "Checking ACP\u2026",
     acpAvailable: "ACP available",
@@ -2555,6 +2582,33 @@ If a code was sent, recover the original submission without changing it.`,
     allowControlCurrentDevice: "\u5141\u8BB8\u63A7\u5236\u672C\u673A",
     allowControlDevice: "\u5141\u8BB8\u63A7\u5236\u672C\u673A",
     connectedClientCount: "{count} \u53F0\u5DF2\u8FDE\u63A5",
+    managedDevicesTitle: "\u79FB\u52A8\u8BBE\u5907",
+    managedDevicesHint: "\u79BB\u7EBF\u8BBE\u5907\u4E5F\u4F1A\u4FDD\u7559\u3002\u53EF\u4EE5\u5728\u8FD9\u91CC\u6216\u624B\u673A\u4E0A\u91CD\u547D\u540D\uFF1B\u79FB\u9664\u8BBE\u5907\u540E\u5FC5\u987B\u91CD\u65B0\u914D\u5BF9\u3002",
+    managedDevicesRefresh: "\u5237\u65B0\u8BBE\u5907",
+    managedDevicesEmpty: "\u6B64\u7535\u8111\u8FD8\u6CA1\u6709\u5DF2\u6388\u6743\u7684\u79FB\u52A8\u8BBE\u5907\u3002",
+    managedDevicesFailed: "\u79FB\u52A8\u8BBE\u5907\u5217\u8868\u52A0\u8F7D\u5931\u8D25\u3002",
+    managedDeviceOnline: "\u5728\u7EBF",
+    managedDeviceOffline: "\u79BB\u7EBF",
+    managedDeviceRename: "\u91CD\u547D\u540D",
+    managedDeviceSave: "\u4FDD\u5B58",
+    managedDeviceRenamed: "\u8BBE\u5907\u540D\u79F0\u5DF2\u66F4\u65B0\u3002",
+    managedDeviceRenameConflict: "\u8BBE\u5907\u540D\u79F0\u5DF2\u5728\u5176\u4ED6\u4F4D\u7F6E\u66F4\u65B0\uFF0C\u5217\u8868\u5DF2\u5237\u65B0\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+    managedDeviceDetails: "\u5E94\u7528\u4E0E\u5B89\u88C5\u4FE1\u606F",
+    managedDeviceVariantLegacy: "\u65E7\u7248\u79FB\u52A8\u7AEF",
+    managedDeviceVariantStable: "\u6709\u98CE Buddy",
+    managedDeviceVariantBeta: "\u6709\u98CE Buddy Beta",
+    managedDeviceVariantDev: "\u6709\u98CE Buddy \u6D4B\u8BD5",
+    managedDeviceLocalTrusted: "\u6B64\u7535\u8111\u5DF2\u4FE1\u4EFB",
+    managedDeviceDisconnect: "\u65AD\u5F00\u4E00\u6B21",
+    managedDeviceDisconnectConfirm: "\u4EC5\u65AD\u5F00\u5F53\u524D\u8FDE\u63A5\uFF1F\u8BBE\u5907\u4ECD\u53EF\u81EA\u52A8\u91CD\u8FDE\u3002",
+    managedDeviceDisconnected: "\u8BBE\u5907\u5DF2\u65AD\u5F00\u3002",
+    managedDeviceAlreadyOffline: "\u8BBE\u5907\u5F53\u524D\u5DF2\u79BB\u7EBF\u3002",
+    managedDeviceSuspend: "\u6682\u505C",
+    managedDeviceSuspendConfirm: "\u6682\u505C\u8FD9\u53F0\u8BBE\u5907\uFF1F\u5728\u6062\u590D\u524D\u5B83\u5C06\u4FDD\u6301\u79BB\u7EBF\uFF0C\u4E0D\u80FD\u81EA\u52A8\u91CD\u8FDE\u3002",
+    managedDeviceSuspended: "\u8BBE\u5907\u5DF2\u6682\u505C\uFF0C\u81EA\u52A8\u91CD\u8FDE\u5DF2\u963B\u6B62\u3002",
+    managedDeviceSuspendedState: "\u5DF2\u6682\u505C",
+    managedDeviceResume: "\u6062\u590D",
+    managedDeviceResumed: "\u8BBE\u5907\u5DF2\u6062\u590D\u3002",
     checkAcp: "\u68C0\u6D4B\u540E\u7AEF",
     checkingAcp: "\u6B63\u5728\u68C0\u6D4B ACP\u2026",
     acpAvailable: "ACP \u53EF\u7528",
@@ -2978,6 +3032,33 @@ If a code was sent, recover the original submission without changing it.`,
     allowControlCurrentDevice: "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u044D\u0442\u0438\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E\u043C",
     allowControlDevice: "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u044D\u0442\u0438\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E\u043C",
     connectedClientCount: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E: {count}",
+    managedDevicesTitle: "\u041C\u043E\u0431\u0438\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430",
+    managedDevicesHint: "\u041E\u0442\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u044B\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430 \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0432 \u0441\u043F\u0438\u0441\u043A\u0435. \u0418\u043C\u044F \u043C\u043E\u0436\u043D\u043E \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0434\u0435\u0441\u044C \u0438\u043B\u0438 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435; \u043F\u043E\u0441\u043B\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u044F \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043D\u043E\u0432\u043E\u0435 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435.",
+    managedDevicesRefresh: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430",
+    managedDevicesEmpty: "\u0414\u043B\u044F \u044D\u0442\u043E\u0433\u043E Host \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043C\u043E\u0431\u0438\u043B\u044C\u043D\u044B\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432.",
+    managedDevicesFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043C\u043E\u0431\u0438\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430.",
+    managedDeviceOnline: "\u0412 \u0441\u0435\u0442\u0438",
+    managedDeviceOffline: "\u041D\u0435 \u0432 \u0441\u0435\u0442\u0438",
+    managedDeviceRename: "\u041F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u0442\u044C",
+    managedDeviceSave: "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C",
+    managedDeviceRenamed: "\u0418\u043C\u044F \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E.",
+    managedDeviceRenameConflict: "\u0418\u043C\u044F \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430 \u0443\u0436\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u043E\u0441\u044C. \u0421\u043F\u0438\u0441\u043E\u043A \u043E\u0431\u043D\u043E\u0432\u043B\u0451\u043D; \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
+    managedDeviceDetails: "\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0430",
+    managedDeviceVariantLegacy: "\u0421\u0442\u0430\u0440\u044B\u0439 \u043A\u043B\u0438\u0435\u043D\u0442",
+    managedDeviceVariantStable: "Buddy",
+    managedDeviceVariantBeta: "Buddy Beta",
+    managedDeviceVariantDev: "Buddy Test",
+    managedDeviceLocalTrusted: "\u0414\u043E\u0432\u0435\u0440\u0435\u043D\u043E \u043D\u0430 \u044D\u0442\u043E\u043C \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0435",
+    managedDeviceDisconnect: "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
+    managedDeviceDisconnectConfirm: "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043E\u0434\u0438\u043D \u0440\u0430\u0437? \u041E\u043D\u043E \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u0441\u043D\u043E\u0432\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438.",
+    managedDeviceDisconnected: "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u043E.",
+    managedDeviceAlreadyOffline: "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0443\u0436\u0435 \u043D\u0435 \u0432 \u0441\u0435\u0442\u0438.",
+    managedDeviceSuspend: "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C",
+    managedDeviceSuspendConfirm: "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E? \u0414\u043E \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0437\u0434\u0435\u0441\u044C \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B.",
+    managedDeviceSuspended: "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E; \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u044B.",
+    managedDeviceSuspendedState: "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E",
+    managedDeviceResume: "\u0412\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
+    managedDeviceResumed: "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u0432\u043E\u0437\u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E.",
     checkAcp: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0431\u044D\u043A\u0435\u043D\u0434",
     checkingAcp: "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 ACP\u2026",
     acpAvailable: "ACP \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
@@ -3401,6 +3482,33 @@ If a code was sent, recover the original submission without changing it.`,
     allowControlCurrentDevice: "\u0414\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0438 \u043A\u0435\u0440\u0443\u0432\u0430\u043D\u043D\u044F \u0446\u0438\u043C \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0454\u043C",
     allowControlDevice: "\u0414\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0438 \u043A\u0435\u0440\u0443\u0432\u0430\u043D\u043D\u044F \u0446\u0438\u043C \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0454\u043C",
     connectedClientCount: "\u041F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E: {count}",
+    managedDevicesTitle: "\u041C\u043E\u0431\u0456\u043B\u044C\u043D\u0456 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457",
+    managedDevicesHint: "\u0412\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0456 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457 \u0437\u0430\u043B\u0438\u0448\u0430\u044E\u0442\u044C\u0441\u044F \u0443 \u0441\u043F\u0438\u0441\u043A\u0443. \u0406\u043C\u2019\u044F \u043C\u043E\u0436\u043D\u0430 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u0442\u0443\u0442 \u0430\u0431\u043E \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0456; \u043F\u0456\u0441\u043B\u044F \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043D\u044F \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0435 \u043D\u043E\u0432\u0435 \u0441\u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043D\u044F.",
+    managedDevicesRefresh: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457",
+    managedDevicesEmpty: "\u0414\u043B\u044F \u0446\u044C\u043E\u0433\u043E Host \u0449\u0435 \u043D\u0435\u043C\u0430\u0454 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u043D\u0438\u0445 \u043C\u043E\u0431\u0456\u043B\u044C\u043D\u0438\u0445 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457\u0432.",
+    managedDevicesFailed: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0437\u0430\u0432\u0430\u043D\u0442\u0430\u0436\u0438\u0442\u0438 \u043C\u043E\u0431\u0456\u043B\u044C\u043D\u0456 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457.",
+    managedDeviceOnline: "\u0423 \u043C\u0435\u0440\u0435\u0436\u0456",
+    managedDeviceOffline: "\u041D\u0435 \u0432 \u043C\u0435\u0440\u0435\u0436\u0456",
+    managedDeviceRename: "\u041F\u0435\u0440\u0435\u0439\u043C\u0435\u043D\u0443\u0432\u0430\u0442\u0438",
+    managedDeviceSave: "\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438",
+    managedDeviceRenamed: "\u0406\u043C\u2019\u044F \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u044E \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043E.",
+    managedDeviceRenameConflict: "\u0406\u043C\u2019\u044F \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u044E \u0432\u0436\u0435 \u0437\u043C\u0456\u043D\u0438\u043B\u043E\u0441\u044F. \u0421\u043F\u0438\u0441\u043E\u043A \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043E; \u0441\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0449\u0435 \u0440\u0430\u0437.",
+    managedDeviceDetails: "\u0417\u0430\u0441\u0442\u043E\u0441\u0443\u043D\u043E\u043A \u0456 \u0432\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F",
+    managedDeviceVariantLegacy: "\u0421\u0442\u0430\u0440\u0438\u0439 \u043A\u043B\u0456\u0454\u043D\u0442",
+    managedDeviceVariantStable: "Buddy",
+    managedDeviceVariantBeta: "Buddy Beta",
+    managedDeviceVariantDev: "Buddy Test",
+    managedDeviceLocalTrusted: "\u0414\u043E\u0432\u0456\u0440\u0435\u043D\u043E \u043D\u0430 \u0446\u044C\u043E\u043C\u0443 \u043A\u043E\u043C\u043F\u2019\u044E\u0442\u0435\u0440\u0456",
+    managedDeviceDisconnect: "\u0412\u0456\u0434\u02BC\u0454\u0434\u043D\u0430\u0442\u0438",
+    managedDeviceDisconnectConfirm: "\u0412\u0456\u0434\u02BC\u0454\u0434\u043D\u0430\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u043E\u0434\u0438\u043D \u0440\u0430\u0437? \u0412\u0456\u043D \u0437\u043C\u043E\u0436\u0435 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0438\u0441\u044F \u0437\u043D\u043E\u0432\u0443.",
+    managedDeviceDisconnected: "\u041F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0432\u0456\u0434\u02BC\u0454\u0434\u043D\u0430\u043D\u043E.",
+    managedDeviceAlreadyOffline: "\u041F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0443\u0436\u0435 \u043D\u0435 \u0432 \u043C\u0435\u0440\u0435\u0436\u0456.",
+    managedDeviceSuspend: "\u041F\u0440\u0438\u0437\u0443\u043F\u0438\u043D\u0438\u0442\u0438",
+    managedDeviceSuspendConfirm: "\u041F\u0440\u0438\u0437\u0443\u043F\u0438\u043D\u0438\u0442\u0438 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439? \u0414\u043E \u0432\u0456\u0434\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0442\u0443\u0442 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u0456 \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043D\u044F \u0437\u0430\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u0456.",
+    managedDeviceSuspended: "\u041F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u043F\u0440\u0438\u0437\u0443\u043F\u0438\u043D\u0435\u043D\u043E; \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u0456 \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043D\u044F \u0437\u0430\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u0456.",
+    managedDeviceSuspendedState: "\u041F\u0440\u0438\u0437\u0443\u043F\u0438\u043D\u0435\u043D\u043E",
+    managedDeviceResume: "\u0412\u0456\u0434\u043D\u043E\u0432\u0438\u0442\u0438",
+    managedDeviceResumed: "\u041F\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0432\u0456\u0434\u043D\u043E\u0432\u043B\u0435\u043D\u043E.",
     checkAcp: "\u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0438\u0442\u0438 \u0431\u0435\u043A\u0435\u043D\u0434",
     checkingAcp: "\u041F\u0435\u0440\u0435\u0432\u0456\u0440\u043A\u0430 ACP\u2026",
     acpAvailable: "ACP \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0438\u0439",
@@ -4257,6 +4365,235 @@ If a code was sent, recover the original submission without changing it.`,
     };
   }
 
+  // packages/plugin/src/client/devices.ts
+  init_page_globals();
+  function createManagedDevicesPanel(React) {
+    return function(props) {
+      let { t } = props, [devices, setDevices] = React.useState([]), [loading, setLoading] = React.useState(!1), [error, setError] = React.useState(void 0), [notice, setNotice] = React.useState(void 0), [editingId, setEditingId] = React.useState(void 0), [draftName, setDraftName] = React.useState(""), [savingId, setSavingId] = React.useState(void 0), [actionId, setActionId] = React.useState(void 0), mounted = React.useRef(!0), requestRun = React.useRef(0);
+      React.useEffect(() => () => {
+        mounted.current = !1;
+      }, []);
+      let load = React.useCallback(async () => {
+        if (props.disabled) return;
+        let run = ++requestRun.current;
+        setLoading(!0), setError(void 0);
+        try {
+          let items = await props.control("host.devices.list");
+          if (!mounted.current || run !== requestRun.current) return;
+          setDevices(items);
+        } catch (reason) {
+          if (!mounted.current || run !== requestRun.current) return;
+          setError(messageOf(reason, t) || t("managedDevicesFailed"));
+        } finally {
+          mounted.current && run === requestRun.current && setLoading(!1);
+        }
+      }, [props.disabled]);
+      React.useEffect(() => {
+        load();
+      }, [load]), React.useEffect(() => {
+        props.deviceRevision !== void 0 && props.deviceRevision > 0 && load();
+      }, [props.deviceRevision]);
+      let beginRename = (device) => {
+        setEditingId(device.deviceId), setDraftName(device.name), setError(void 0), setNotice(void 0);
+      }, cancelRename = () => {
+        setEditingId(void 0), setDraftName("");
+      }, saveRename = async (device) => {
+        let name = draftName.trim();
+        if (!(name === "" || savingId !== void 0)) {
+          setSavingId(device.deviceId), setError(void 0), setNotice(void 0);
+          try {
+            let updated = await props.control("host.device.rename", {
+              deviceId: device.deviceId,
+              name,
+              ...device.nameVersion === void 0 ? {} : { expectedNameVersion: device.nameVersion }
+            });
+            if (!mounted.current) return;
+            setDevices((current) => current.map((item) => item.deviceId === updated.deviceId ? { ...device, ...updated } : item)), setEditingId(void 0), setDraftName(""), setNotice(t("managedDeviceRenamed"));
+          } catch (reason) {
+            if (!mounted.current) return;
+            let code = typeof reason == "object" && reason !== null && "code" in reason ? String(reason.code ?? "") : "";
+            setError(code === "NAME_VERSION_CONFLICT" ? t("managedDeviceRenameConflict") : messageOf(reason, t)), code === "NAME_VERSION_CONFLICT" && await load();
+          } finally {
+            mounted.current && setSavingId(void 0);
+          }
+        }
+      }, runAction = async (key, confirmed, action) => {
+        if (!(!confirmed || actionId !== void 0)) {
+          setActionId(key), setError(void 0), setNotice(void 0);
+          try {
+            await action();
+          } catch (reason) {
+            if (!mounted.current) return;
+            setError(messageOf(reason, t));
+          } finally {
+            mounted.current && setActionId(void 0);
+          }
+        }
+      }, disconnect = (device) => runAction(
+        `${device.deviceId}:disconnect`,
+        page.confirm(t("managedDeviceDisconnectConfirm")),
+        async () => {
+          let result = await props.control("host.device.disconnect", { deviceId: device.deviceId });
+          mounted.current && (setNotice(result.disconnected > 0 ? t("managedDeviceDisconnected") : t("managedDeviceAlreadyOffline")), await load());
+        }
+      ), suspend = (device) => runAction(
+        `${device.deviceId}:suspend`,
+        page.confirm(t("managedDeviceSuspendConfirm")),
+        async () => {
+          await props.control("host.device.suspend", { deviceId: device.deviceId }), mounted.current && (setNotice(t("managedDeviceSuspended")), await load());
+        }
+      ), resume = (device) => runAction(
+        `${device.deviceId}:resume`,
+        !0,
+        async () => {
+          await props.control("host.device.resume", { deviceId: device.deviceId }), mounted.current && (setNotice(t("managedDeviceResumed")), await load());
+        }
+      ), forget = (device) => runAction(
+        `${device.deviceId}:forget`,
+        page.confirm(t("revokeDeviceConfirm")),
+        async () => {
+          await props.control("host.device.forget", { deviceId: device.deviceId, membershipId: device.membershipId }), mounted.current && (setDevices((current) => current.filter((item) => item.deviceId !== device.deviceId)), setNotice(t("deviceRevoked")));
+        }
+      ), variantLabel = (device) => device.appVariant === "stable" ? t("managedDeviceVariantStable") : device.appVariant === "beta" ? t("managedDeviceVariantBeta") : device.appVariant === "dev" ? t("managedDeviceVariantDev") : t("managedDeviceVariantLegacy"), meta = (device) => [
+        device.osVersion,
+        device.deviceModel,
+        device.clientVersion === void 0 ? void 0 : `v${device.clientVersion}`,
+        device.appId
+      ].filter(Boolean).join(" \xB7 "), detail = (device) => [
+        device.productId,
+        device.installationId === void 0 ? void 0 : `installation ${device.installationId}`,
+        device.buildNumber === void 0 ? void 0 : `build ${device.buildNumber}`,
+        device.locallyTrusted ? t("managedDeviceLocalTrusted") : void 0,
+        device.localPolicy?.state === "suspended" ? t("managedDeviceSuspendedState") : void 0
+      ].filter(Boolean).join(" \xB7 ");
+      return React.createElement(
+        "section",
+        {
+          className: "dshRemoteManagedDevices",
+          "aria-labelledby": "dsh-remote-managed-devices-title"
+        },
+        React.createElement(
+          "div",
+          { className: "dshRemoteManagedDevicesHeader" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement("strong", { id: "dsh-remote-managed-devices-title" }, t("managedDevicesTitle")),
+            React.createElement("p", null, t("managedDevicesHint"))
+          ),
+          React.createElement("button", {
+            type: "button",
+            className: "dshRemoteManagedRefresh",
+            disabled: props.disabled || loading,
+            "aria-label": t("managedDevicesRefresh"),
+            onClick: () => void load()
+          }, t(loading ? "loadingSettings" : "managedDevicesRefresh"))
+        ),
+        error === void 0 ? null : React.createElement("p", { className: "dshRemoteError", role: "alert" }, error),
+        notice === void 0 ? null : React.createElement("p", { className: "dshRemoteNotice", role: "status" }, notice),
+        devices.length === 0 && !loading ? React.createElement("p", { className: "dshRemoteManagedEmpty" }, t("managedDevicesEmpty")) : React.createElement(
+          "div",
+          { className: "dshRemoteManagedDeviceList" },
+          ...devices.map((device) => React.createElement(
+            "article",
+            {
+              key: device.deviceId,
+              className: "dshRemoteManagedDevice"
+            },
+            React.createElement(
+              "div",
+              { className: "dshRemoteManagedDeviceMain" },
+              React.createElement(
+                "div",
+                { className: "dshRemoteManagedDeviceTitle" },
+                React.createElement("span", {
+                  className: `dshRemoteManagedDeviceDot${device.online === !0 ? " isOnline" : ""}`,
+                  "aria-hidden": !0
+                }),
+                editingId === device.deviceId ? React.createElement("input", {
+                  type: "text",
+                  maxLength: 80,
+                  value: draftName,
+                  disabled: savingId === device.deviceId,
+                  "aria-label": t("managedDeviceRename"),
+                  autoFocus: !0,
+                  onChange: (event) => setDraftName(event.target.value),
+                  onKeyDown: (event) => {
+                    event.key === "Enter" ? (event.preventDefault(), saveRename(device)) : event.key === "Escape" && (event.preventDefault(), cancelRename());
+                  }
+                }) : React.createElement("strong", null, device.name),
+                React.createElement("span", { className: "dshRemoteManagedVariant" }, variantLabel(device)),
+                React.createElement(
+                  "span",
+                  { className: `dshRemoteManagedState${device.online === !0 ? " isOnline" : ""}` },
+                  device.localPolicy?.state === "suspended" ? t("managedDeviceSuspendedState") : device.online === !0 ? t("managedDeviceOnline") : t("managedDeviceOffline")
+                )
+              ),
+              React.createElement("p", null, meta(device)),
+              React.createElement("small", { title: device.appId ?? device.productId ?? "" }, detail(device))
+            ),
+            React.createElement(
+              "div",
+              { className: "dshRemoteManagedDeviceActions" },
+              editingId === device.deviceId ? React.createElement(
+                React.Fragment,
+                null,
+                React.createElement("button", {
+                  type: "button",
+                  className: "dshRemoteManagedPrimary",
+                  disabled: savingId === device.deviceId || draftName.trim() === "",
+                  onClick: () => void saveRename(device)
+                }, savingId === device.deviceId ? t("saving") : t("managedDeviceSave")),
+                React.createElement("button", {
+                  type: "button",
+                  className: "dshRemoteManagedSecondary",
+                  disabled: savingId === device.deviceId,
+                  onClick: cancelRename
+                }, t("cancelServiceAddressEdit"))
+              ) : React.createElement(
+                React.Fragment,
+                null,
+                React.createElement("button", {
+                  type: "button",
+                  className: "dshRemoteManagedSecondary",
+                  disabled: props.disabled || actionId !== void 0,
+                  onClick: () => beginRename(device)
+                }, t("managedDeviceRename")),
+                device.localPolicy?.state === "suspended" ? React.createElement("button", {
+                  type: "button",
+                  className: "dshRemoteManagedSecondary",
+                  disabled: props.disabled || actionId !== void 0,
+                  onClick: () => void resume(device)
+                }, actionId === `${device.deviceId}:resume` ? t("saving") : t("managedDeviceResume")) : React.createElement(
+                  React.Fragment,
+                  null,
+                  React.createElement("button", {
+                    type: "button",
+                    className: "dshRemoteManagedSecondary",
+                    disabled: props.disabled || actionId !== void 0 || device.online !== !0,
+                    onClick: () => void disconnect(device)
+                  }, actionId === `${device.deviceId}:disconnect` ? t("saving") : t("managedDeviceDisconnect")),
+                  React.createElement("button", {
+                    type: "button",
+                    className: "dshRemoteManagedSecondary",
+                    disabled: props.disabled || actionId !== void 0,
+                    onClick: () => void suspend(device)
+                  }, actionId === `${device.deviceId}:suspend` ? t("saving") : t("managedDeviceSuspend"))
+                ),
+                React.createElement("button", {
+                  type: "button",
+                  className: "dshRemoteManagedDanger",
+                  disabled: props.disabled || actionId !== void 0,
+                  onClick: () => void forget(device)
+                }, actionId === `${device.deviceId}:forget` ? t("revokingDevice") : t("revokeDevice"))
+              )
+            )
+          ))
+        )
+      );
+    };
+  }
+
   // packages/plugin/src/client/settings.ts
   var import_qrcode2 = __toESM(require_browser(), 1);
   var sidebarEntryChoices = [
@@ -4273,7 +4610,7 @@ If a code was sent, recover the original submission without changing it.`,
     kimi: "Kimi"
   }, BUILTIN_ACP_SCAN_ONLY = /* @__PURE__ */ new Set(["cursor", "antigravity", "hermes", "kimi"]);
   function createRemotePluginOptions(React) {
-    let ServerNotice = createServerNotice(React), HostPairingPanel = createHostPairingPanel(React);
+    let ServerNotice = createServerNotice(React), HostPairingPanel = createHostPairingPanel(React), ManagedDevicesPanel = createManagedDevicesPanel(React);
     function RemotePluginOptions(props) {
       let { t } = props, subscribeStatus = typeof props.statusFeed?.subscribe == "function" ? props.statusFeed.subscribe : () => () => {
       }, getStatusSnapshot = typeof props.statusFeed?.getSnapshot == "function" ? props.statusFeed.getSnapshot : () => {
@@ -5290,6 +5627,12 @@ If a code was sent, recover the original submission without changing it.`,
               expiresAt: hostStatus.recoveryExpiresAt,
               t
             }) : null,
+            hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(ManagedDevicesPanel, {
+              control: props.control,
+              disabled: busy || !writable,
+              deviceRevision: modeStatus?.host?.deviceRevision,
+              t
+            }) : null,
             hostStatus?.error === void 0 || hostStatus.online || hostStatus.reconnecting && hostStatus.error === "CONNECTION_FAILED" ? null : React.createElement("p", { className: "dshRemoteConnectionIssue", role: "status" }, connectionErrorMessage(hostStatus.error, t)),
             writable ? null : React.createElement("p", { className: "dshRemoteError" }, t("readOnly")),
             React.createElement(
@@ -5516,6 +5859,8 @@ If a code was sent, recover the original submission without changing it.`,
       ".dshRemoteSettingsFooter{border-top:1px solid var(--dsw-alias-border-l2);display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:14px 0 4px}.dshRemoteSettingsFooter .dshRemoteError,.dshRemoteNotice{min-width:0;flex:1;margin:0;font-size:12px;line-height:1.5}.dshRemoteNotice{color:var(--dsw-alias-label-tertiary)}.dshRemoteDiscard,.dshRemoteSave{appearance:none;box-sizing:border-box;font:inherit;cursor:pointer;border:1px solid transparent;border-radius:7px;padding:5px 14px;font-size:12.5px;font-weight:500;line-height:1.5;transition:color .15s,border-color .15s,background .15s}.dshRemoteDiscard{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);background:transparent}.dshRemoteDiscard:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed);background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteSave{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-3)}.dshRemoteDiscard:disabled,.dshRemoteSave:disabled{opacity:.4;cursor:default}.dshRemoteDiscard:focus-visible,.dshRemoteSave:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
       '.dshRemoteDebugLogGroup{border-top:1px solid var(--dsw-alias-border-l2);padding:14px 0}.dshRemoteDevelopmentSettings>.dshRemoteDebugLogGroup:first-child{border-top:0}.dshRemoteError+.dshRemoteDevelopmentSettings>.dshRemoteDebugLogGroup:first-child{border-top:1px solid var(--dsw-alias-border-l2)}.dshRemoteDebugLogHeader{display:flex;align-items:center;justify-content:space-between;gap:24px}.dshRemoteDebugLogTrigger{appearance:none;border:0;border-radius:6px;background:transparent;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0;flex:1;white-space:normal}.dshRemoteDebugLogTrigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:4px;border-radius:6px}.dshRemoteDebugLogTitleRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dshRemoteDebugLogTitleRow strong{font-size:13px;font-weight:500;line-height:1.45;color:var(--dsw-alias-label-primary)}.dshRemoteDebugLogTrigger p{max-width:58ch;margin:4px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.45;white-space:normal}.dshRemoteDebugLogLevelBadge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;line-height:1.45;color:var(--dsw-alias-label-tertiary)}.dshRemoteDebugLogLevelBadge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-label-dimmed);flex:0 0 auto}.dshRemoteDebugLogLevelBadge.isDebug{color:var(--dsw-alias-label-secondary)}.dshRemoteDebugLogLevelBadge.isDebug::before{background:var(--dsw-alias-state-success-primary)}.dshRemoteDebugLogControls{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
       '.dshRemoteLogToggleBtn,.dshRemoteLogActionBtn,.dshRemoteLogFilterBtn{appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);min-height:28px;padding:0 10px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;transition:color .14s,border-color .14s,background .14s}.dshRemoteLogToggleBtn{border-color:transparent;background:transparent;padding:0 8px}.dshRemoteLogToggleChevron{flex:0 0 auto;transition:transform .18s ease-out}.dshRemoteLogToggleBtn[aria-expanded="true"] .dshRemoteLogToggleChevron{transform:rotate(180deg)}.dshRemoteLogToggleBtn:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:transparent;background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteLogActionBtn:hover:not(:disabled),.dshRemoteLogFilterBtn:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed);background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteLogToggleBtn:disabled,.dshRemoteLogActionBtn:disabled,.dshRemoteLogFilterBtn:disabled{opacity:.45;cursor:default}.dshRemoteLogFilterBtn.isActive{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-3);border-color:var(--dsw-alias-label-secondary);font-weight:500}.dshRemoteLogDrawer{margin-top:12px;padding:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-layer-1));display:flex;flex-direction:column;gap:8px}.dshRemoteLogToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.dshRemoteLogFilterGroup,.dshRemoteLogActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dshRemoteLogMeta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-tertiary);line-height:1.4}.dshRemoteLogMeta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}.dshRemoteLogFallback{color:var(--dsw-alias-state-warn-primary)}.dshRemoteLogViewport{box-sizing:border-box;width:100%;max-height:260px;min-height:120px;overflow:auto;padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-3);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}.dshRemoteLogLine{display:block;color:var(--dsw-alias-label-primary);margin-bottom:3px}.dshRemoteLogLine:last-child{margin-bottom:0}.dshRemoteLogLine.isDebug{color:var(--dsw-alias-label-tertiary)}.dshRemoteLogLine.isWarn{color:var(--dsw-alias-state-warn-primary)}.dshRemoteLogLine.isError{color:var(--dsw-alias-state-error-primary)}.dshRemoteLogEmpty{color:var(--dsw-alias-label-tertiary);font-size:12px;margin:0;padding:16px 0;text-align:center}',
+      ".dshRemoteManagedDevices{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px;padding:14px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}.dshRemoteManagedDevicesHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dshRemoteManagedDevicesHeader>div{min-width:0}.dshRemoteManagedDevicesHeader strong{display:block;color:var(--dsw-alias-label-primary);font-size:13px;font-weight:600}.dshRemoteManagedDevicesHeader p{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.5}.dshRemoteManagedRefresh,.dshRemoteManagedSecondary,.dshRemoteManagedPrimary,.dshRemoteManagedDanger{appearance:none;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.2;min-height:28px;padding:0 9px;cursor:pointer;white-space:nowrap}.dshRemoteManagedRefresh:hover:not(:disabled),.dshRemoteManagedSecondary:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed);background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteManagedPrimary{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}.dshRemoteManagedDanger{color:var(--dsw-alias-state-error-primary)}.dshRemoteManagedRefresh:disabled,.dshRemoteManagedSecondary:disabled,.dshRemoteManagedPrimary:disabled,.dshRemoteManagedDanger:disabled{opacity:.45;cursor:default}.dshRemoteManagedDeviceList{display:flex;flex-direction:column;gap:8px}.dshRemoteManagedDevice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--dsw-alias-border-l2)}.dshRemoteManagedDevice:first-child{border-top:0;padding-top:0}.dshRemoteManagedDeviceMain{min-width:0;display:flex;flex-direction:column;gap:3px}.dshRemoteManagedDeviceTitle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}.dshRemoteManagedDeviceTitle strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.dshRemoteManagedDeviceTitle input{box-sizing:border-box;min-width:180px;max-width:100%;height:30px;border:1px solid var(--dsw-alias-brand-primary);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:0 8px;font:inherit;font-size:13px}.dshRemoteManagedDeviceDot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary);flex:0 0 auto}.dshRemoteManagedDeviceDot.isOnline{background:var(--dsw-alias-state-success-primary)}.dshRemoteManagedVariant,.dshRemoteManagedState{display:inline-flex;align-items:center;min-height:19px;border-radius:999px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-tertiary);padding:0 7px;font-size:10px;line-height:1.2;white-space:nowrap}.dshRemoteManagedState.isOnline{color:var(--dsw-alias-state-success-primary)}.dshRemoteManagedDeviceMain p,.dshRemoteManagedDeviceMain small{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.dshRemoteManagedDeviceMain small{opacity:.86}.dshRemoteManagedDeviceActions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.dshRemoteManagedEmpty{margin:0;padding:14px 0 4px;color:var(--dsw-alias-label-tertiary);font-size:12px;text-align:center}",
+      "@media(max-width:620px){.dshRemoteManagedDevicesHeader,.dshRemoteManagedDevice{flex-direction:column}.dshRemoteManagedDeviceActions{width:100%;justify-content:flex-end}.dshRemoteManagedDeviceActions button{min-height:34px}.dshRemoteManagedDevices{padding:12px}}",
       "@media(max-width:620px){.dshRemotePluginCardStatus{display:none}.dshRemoteSettingsTop{gap:10px}.dshRemoteAssociation{grid-template-columns:1fr}.dshRemoteAssociation p{grid-column:1;grid-row:3}.dshRemoteHostIdentity{grid-template-columns:1fr}.dshRemoteConnection{align-items:flex-start}.dshRemoteReconnect{min-height:36px}.dshRemotePortsRow{flex-direction:column}.dshRemoteAcpList{padding-left:8px}.dshRemoteAcpRowMain{column-gap:10px}.dshRemoteAcpAddInputs{grid-template-columns:1fr}.dshRemoteAcpAddInputs button{min-height:36px}}"
     ].join(""), pageDocument.head.append(style), () => style.remove();
   }
@@ -7665,7 +8010,8 @@ If a code was sent, recover the original submission without changing it.`,
 
   // packages/plugin/src/message-file-attachment.ts
   init_page_globals();
-  var PREFIX = ".dsh-remote-message-file/", attachmentIdPattern = /^sha256:[a-f0-9]{64}$/;
+  var PREFIX = ".dsh-remote-message-file/";
+  var attachmentIdPattern = /^sha256:[a-f0-9]{64}$/;
   function record(value) {
     return typeof value == "object" && value !== null ? value : void 0;
   }

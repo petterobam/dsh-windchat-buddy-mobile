@@ -1,4 +1,4 @@
-import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
+import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
 import { DshWebLanPeer } from './dsh-web-lan.js'
 import { DshWebPeer, type DshWebRuntime } from './dsh-web-host.js'
 import { HostAttentionTracker } from './attention-tracker.js'
@@ -59,6 +59,7 @@ import { AcpWorkspaceStore } from './acp/workspace-store.js'
 import type { AcpPeerBridge, PublishAcpFrame } from './acp/peer-bridge.js'
 import { RpcError, workspaceFileFailure } from './safe-error.js'
 import { CodexWorkspaceBridge, CodexWorkspaceState, type RemoteTerminalSpawner } from './codex-workspace-bridge.js'
+import { CollaborationLeaseRegistry } from './collaboration-lease-registry.js'
 
 export interface HostConnectedClient {
   deviceId: string
@@ -100,6 +101,7 @@ export class HostPluginRuntime {
   private pairing?: HostPairing
   private closed = false
   private readonly detachedApprovalBudget = new DetachedApprovalBudget()
+  private readonly collaborationLeases = new CollaborationLeaseRegistry()
   private readonly attention: HostAttentionTracker
   private readonly sessionListCache?: HostSessionListCache
   private readonly codex: CodexRemoteDomain
@@ -286,6 +288,7 @@ export class HostPluginRuntime {
         connectionId: context.connectionId, peerIdentityKey: context.peerIdentityKey,
         identity: () => this.currentIdentity(), mode: context.transportMode,
       }) : undefined
+      const trustedPeer = this.identities.trustedPeer(context.peerDeviceId)
       return new RpcRouter(
         undefined,
         this.logger,
@@ -318,8 +321,22 @@ export class HostPluginRuntime {
           context.connectionId,
           event => send(createEvent('attention.follow.event', event)),
         ),
+        {
+          leases: this.collaborationLeases,
+          peerCount: () => this.connections.connectionCount(),
+          holder: {
+            connectionId: context.connectionId,
+            deviceId: context.peerDeviceId,
+            ...(trustedPeer === undefined ? {} : { displayName: trustedPeer.name }),
+          },
+        },
       )
-    }, this.logger)
+    }, this.logger, context => {
+      this.collaborationLeases.holderDisconnected({
+        connectionId: context.connectionId,
+        deviceId: context.peerDeviceId,
+      })
+    })
     if (config.serverUrl !== undefined) {
       this.serverApi = new HostServerApi(config.serverUrl, new ServerCredentialStore(identities.directory), fetch, 'host', config.httpServerAllowlist)
     }
@@ -767,7 +784,7 @@ export class HostPluginRuntime {
   }
 
   private hostCapabilities(): string[] {
-    const capabilities: string[] = ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY]
+    const capabilities: string[] = ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY]
     if (this.loopbackPorts.length > 0) capabilities.push('loopback.http-ws.v1')
     if (this.localGateway?.supportsCarrier === true) {
       capabilities.push(

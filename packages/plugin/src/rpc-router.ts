@@ -20,6 +20,13 @@ import {
   REMOTE_COMPACTION_CAPABILITY,
   REMOTE_DEVICE_METADATA_CAPABILITY,
   REMOTE_MULTI_CLIENT_CAPABILITY,
+  REMOTE_COLLABORATION_CAPABILITY,
+  collaborationDescribeResultSchema,
+  collaborationLeaseAcquireRequestSchema,
+  collaborationLeaseReleaseRequestSchema,
+  collaborationLeaseRenewRequestSchema,
+  type CollaborationDescribeResult,
+  type CollaborationLeaseView,
   sessionTransferMethods,
   type RemoteMessage,
   type RemoteWorkspaceTypeDescription,
@@ -29,7 +36,7 @@ import {
 import { z } from 'zod'
 import type { AttentionPeerRoute } from './attention-tracker.js'
 import type { LoopbackHost } from './loopback-host.js'
-import type { HarnessRemoteBridge } from './harness-remote-bridge.js'
+import type { HarnessRemoteAuthorizationRequest, HarnessRemoteBridge } from './harness-remote-bridge.js'
 import type { SafeLogger } from './logging.js'
 import type { AuthenticatedPeerChannel } from './types.js'
 import type { CodexPeerBridge } from './codex/peer-bridge.js'
@@ -39,6 +46,11 @@ import type { WorkspaceGitHost } from './workspace-git.js'
 import type { WorkspaceUploadHost } from './workspace-upload.js'
 import type { PluginRouteBridge } from './plugin-route-bridge.js'
 import type { RemoteCompactionOperations, RemoteCompactionOwner } from './remote-compaction-operations.js'
+import {
+  CollaborationLeaseError,
+  type CollaborationPeerRoute,
+  type CollaborationLease as InternalCollaborationLease,
+} from './collaboration-lease-registry.js'
 
 import type { SessionTransferPeer } from './session-transfer.js'
 
@@ -57,6 +69,13 @@ const compactionOperationSchema = z.object({
   sessionId: compactionSessionSchema,
   operationId: z.string().uuid(),
 }).strict()
+const COLLABORATION_MUTATION_ENDPOINTS = new Set([
+  'session/prompt',
+  'session/cancel',
+  'session/selectModel',
+  'session/selectPermission',
+  'session/initializeDefaultModel',
+])
 const apiMethods = new Set([
   ...sessionTransferMethods,
   ...attentionRpcMethods,
@@ -67,6 +86,10 @@ const apiMethods = new Set([
   'dsh.web.lan.direct.open',
   'dsh.web.lan.direct.close',
   'remote.history.configure',
+  'collaboration.describe',
+  'collaboration.lease.acquire',
+  'collaboration.lease.renew',
+  'collaboration.lease.release',
   'harness.remote.call',
   'harness.remote.transfer.open',
   'harness.remote.transfer.chunk',
@@ -114,6 +137,7 @@ const apiMethods = new Set([
 export const HOST_CAPABILITIES = [
   REMOTE_MULTI_CLIENT_CAPABILITY,
   REMOTE_DEVICE_METADATA_CAPABILITY,
+  REMOTE_COLLABORATION_CAPABILITY,
   'harness.remote.v1',
   'harness.remote.transfer.v1',
   'workspace.upload.v1',
@@ -155,7 +179,10 @@ export class RpcRouter {
     private readonly sameLinkIpv6Endpoints?: AuthenticatedPeerChannel['sameLinkIpv6Endpoints'],
     private readonly workspaceGit?: WorkspaceGitHost,
     private readonly attention?: AttentionPeerRoute,
-  ) {}
+    private readonly collaboration?: CollaborationPeerRoute,
+  ) {
+    harnessRemote?.setCallAuthorizer?.(request => this.authorizeHarnessRemote(request))
+  }
 
   async closePeerStreams(): Promise<void> {
     this.lanWeb?.dispose()
@@ -276,6 +303,32 @@ export class RpcRouter {
         }
         return { compact }
       }
+      case 'collaboration.describe': {
+        emptyParamsSchema.parse(params)
+        return this.collaborationCall(route => this.collaborationDescription(route))
+      }
+      case 'collaboration.lease.acquire': {
+        const request = collaborationLeaseAcquireRequestSchema.parse(params)
+        return this.collaborationCall(route => this.collaborationView(route.leases.acquire({
+          ...request,
+          holder: route.holder,
+        })))
+      }
+      case 'collaboration.lease.renew': {
+        const request = collaborationLeaseRenewRequestSchema.parse(params)
+        return this.collaborationCall(route => {
+          route.leases.assertActive(request.leaseId, request.generation, route.holder)
+          return this.collaborationView(route.leases.renew(request.leaseId, route.holder, request.ttlMs))
+        })
+      }
+      case 'collaboration.lease.release': {
+        const request = collaborationLeaseReleaseRequestSchema.parse(params)
+        return this.collaborationCall(route => {
+          const lease = route.leases.assertActive(request.leaseId, request.generation, route.holder)
+          route.leases.release(request.leaseId, route.holder)
+          return { leaseId: lease.leaseId, generation: lease.generation, released: true as const }
+        })
+      }
       case 'harness.remote.compaction.submit': {
         const route = this.requireCompaction()
         return route.operations.submit(compactionSubmitSchema.parse(params), route.owner)
@@ -378,6 +431,79 @@ export class RpcRouter {
     return this.compaction
   }
 
+  private requireCollaboration(): CollaborationPeerRoute {
+    if (this.collaboration === undefined) {
+      throw new RpcError('CAPABILITY_NOT_SUPPORTED', 'This Host does not provide collaboration leases.')
+    }
+    return this.collaboration
+  }
+
+  private authorizeHarnessRemote(request: HarnessRemoteAuthorizationRequest): void {
+    if (!COLLABORATION_MUTATION_ENDPOINTS.has(request.endpoint) || (this.collaboration?.peerCount() ?? 0) <= 1) {
+      return
+    }
+    const sessionId = harnessSessionId(request.payload)
+    const reference = request.collaborationLease
+    if (sessionId === undefined || reference === undefined) {
+      throw new RpcError('SESSION_LEASE_REQUIRED', 'A collaboration lease is required while multiple clients are connected.')
+    }
+    try {
+      const route = this.requireCollaboration()
+      const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder)
+      if (lease.resource !== 'session-turn' || lease.resourceId !== sessionId) {
+        throw new RpcError('SESSION_LEASE_REQUIRED', 'The collaboration lease does not cover this session.')
+      }
+    } catch (error) {
+      if (error instanceof CollaborationLeaseError) throw new RpcError(error.code, error.message)
+      throw error
+    }
+  }
+
+  private collaborationCall<T>(operation: (route: CollaborationPeerRoute) => T): T {
+    try {
+      return operation(this.requireCollaboration())
+    } catch (error) {
+      if (error instanceof CollaborationLeaseError) {
+        throw new RpcError(error.code, error.message)
+      }
+      throw error
+    }
+  }
+
+  private collaborationDescription(route: CollaborationPeerRoute): CollaborationDescribeResult {
+    return collaborationDescribeResultSchema.parse({
+      version: 1,
+      self: route.holder,
+      limits: {
+        maxWritersPerSession: 1,
+        maxActiveLeases: route.leases.activeLimit,
+      },
+      leases: route.leases.active().map(lease => this.collaborationView(lease)),
+      resources: route.leases.resourceStates(),
+    })
+  }
+
+  private collaborationView(lease: InternalCollaborationLease): CollaborationLeaseView {
+    if (lease.state !== 'active' && lease.state !== 'interrupting') {
+      throw new RpcError(
+        lease.resource === 'terminal-input' ? 'TERMINAL_LEASE_REQUIRED' : 'SESSION_LEASE_EXPIRED',
+        'The lease is no longer active.',
+      )
+    }
+    return {
+      leaseId: lease.leaseId,
+      generation: lease.generation,
+      resource: lease.resource,
+      resourceId: lease.resourceId,
+      holder: lease.holder,
+      state: lease.state,
+      acquiredAt: lease.acquiredAt,
+      expiresAt: lease.expiresAt,
+      renewable: lease.renewable,
+      ...(lease.disconnectedAt === undefined ? {} : { disconnectedAt: lease.disconnectedAt }),
+    }
+  }
+
   private requireRemoteGateway(): HarnessRemoteBridge {
     if (this.harnessRemote === undefined) {
       throw new RpcError('FEATURE_NOT_SUPPORTED', 'This Harness version does not provide the Remote Gateway transport.')
@@ -426,6 +552,25 @@ const LOGGED_ENDPOINT_METHODS = new Set([
   'harness.remote.stream.open',
   'fileviewer.call',
 ])
+
+function harnessSessionId(payload: unknown): string | undefined {
+  const root = isRecord(payload) ? payload : {}
+  const args = isRecord(root.args) ? root.args : root
+  const request = isRecord(args.request)
+    ? args.request
+    : isRecord(args._request)
+      ? args._request
+      : args
+  if (typeof request.sessionId === 'string' && request.sessionId.length > 0) return request.sessionId
+  const address = isRecord(request.address) ? request.address : undefined
+  return address?.kind === 'session' && typeof address.sessionId === 'string' && address.sessionId.length > 0
+    ? address.sessionId
+    : undefined
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function safeLogEndpoint(method: string, params: unknown): string | undefined {
   if (!LOGGED_ENDPOINT_METHODS.has(method)) {

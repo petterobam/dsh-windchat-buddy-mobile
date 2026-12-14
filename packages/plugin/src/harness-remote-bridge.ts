@@ -59,7 +59,15 @@ interface ActiveRemoteStream {
 }
 
 const endpointSchema = z.string().min(1).max(128).regex(/^(?:\$events(?:\/result)?|[A-Za-z0-9_$.-]+\/[A-Za-z0-9_$.-]+)$/)
-const callSchema = z.object({ endpoint: endpointSchema, payload: z.unknown() }).strict()
+const collaborationLeaseReferenceSchema = z.object({
+  leaseId: z.string().min(1).max(128),
+  generation: z.number().int().positive().safe(),
+}).strict()
+const callSchema = z.object({
+  endpoint: endpointSchema,
+  payload: z.unknown(),
+  collaborationLease: collaborationLeaseReferenceSchema.optional(),
+}).strict()
 const streamOpenSchema = z.object({
   streamId: z.string().min(1).max(128),
   endpoint: endpointSchema,
@@ -345,6 +353,12 @@ export interface HarnessForwardedEventsObserver {
   onStreamClosed?(): void
 }
 
+export interface HarnessRemoteAuthorizationRequest {
+  endpoint: string
+  payload: unknown
+  collaborationLease?: { leaseId: string; generation: number }
+}
+
 /** Host-side adapter from the encrypted peer channel to the official alpha Gateway carrier. */
 export class HarnessRemoteBridge {
   compactHistoryEnabled = false
@@ -360,6 +374,7 @@ export class HarnessRemoteBridge {
   })
   private readonly messageFiles = new MessageFileAttachments()
   private warnedMissingRemoteEvents = false
+  private callAuthorizer?: (request: HarnessRemoteAuthorizationRequest) => void
 
   private readonly terminalCarrier: TerminalCarrierCompat | undefined
 
@@ -381,8 +396,15 @@ export class HarnessRemoteBridge {
     this.terminalCarrier = usesDuplexTerminal(harnessVersion) ? new TerminalCarrierCompat(gateway) : undefined
   }
 
+  setCallAuthorizer(authorizer: (request: HarnessRemoteAuthorizationRequest) => void): void {
+    this.callAuthorizer = authorizer
+  }
+
   async call(input: unknown): Promise<TypertRpcResult> {
-    let params = callSchema.parse(input) as HarnessRemoteCallParams
+    const parsed = callSchema.parse(input)
+    this.callAuthorizer?.(parsed)
+    const { collaborationLease: _lease, ...forwarded } = parsed
+    let params = forwarded as HarnessRemoteCallParams
     if ((params.endpoint === 'remoteUploads/upload' || params.endpoint === 'remoteImages/upload') && this.uploadAttachment !== undefined) {
       const payload = z.object({ args: z.unknown() }).strict().parse(params.payload)
       return { ok: true, value: await this.uploadAttachment(payload.args) }

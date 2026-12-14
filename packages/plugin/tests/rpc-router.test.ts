@@ -6,6 +6,7 @@ import type { SafeLogger } from '../src/logging.js'
 import { RpcRouter } from '../src/rpc-router.js'
 import type { PluginRouteBridge } from '../src/plugin-route-bridge.js'
 import type { CodexPeerBridge } from '../src/codex/peer-bridge.js'
+import { CollaborationLeaseRegistry } from '../src/collaboration-lease-registry.js'
 
 describe('RpcRouter', () => {
   it('rejects every retired ApiProxy entry point without invoking the Typert bridge', async () => {
@@ -52,6 +53,91 @@ describe('RpcRouter', () => {
     })
     const invalid = await router.handle(createRpcRequest('harness.transport.describe', { extra: true }))
     expect(invalid).toMatchObject({ type: 'rpc.error', payload: { code: 'INVALID_MESSAGE' } })
+  })
+
+  it('serves collaboration lease describe, acquire, renew and release on the authenticated route', async () => {
+    const leases = new CollaborationLeaseRegistry()
+    const alice = { connectionId: 'alice-connection', deviceId: 'alice-phone', displayName: 'Alice' }
+    const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
+    const aliceRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2 })
+    const bobRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2 })
+
+    const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
+      resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
+    }))
+    expect(acquired).toMatchObject({
+      type: 'rpc.response',
+      payload: { result: { generation: 1, resource: 'session-turn', holder: alice, state: 'active' } },
+    })
+    const lease = (acquired.payload as { result: { leaseId: string; generation: number } }).result
+
+    const occupied = await bobRouter.handle(createRpcRequest('collaboration.lease.acquire', {
+      resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 1,
+    }))
+    expect(occupied).toMatchObject({ type: 'rpc.error', payload: { code: 'SESSION_LEASE_OWNED' } })
+
+    const described = await bobRouter.handle(createRpcRequest('collaboration.describe', {}))
+    expect(described).toMatchObject({
+      type: 'rpc.response',
+      payload: { result: { version: 1, self: bob, limits: { maxWritersPerSession: 1 }, leases: [{ holder: alice }] } },
+    })
+
+    const renewed = await aliceRouter.handle(createRpcRequest('collaboration.lease.renew', {
+      leaseId: lease.leaseId, generation: lease.generation, ttlMs: 60_000,
+    }))
+    expect(renewed).toMatchObject({ type: 'rpc.response', payload: { result: { leaseId: lease.leaseId } } })
+
+    const released = await aliceRouter.handle(createRpcRequest('collaboration.lease.release', {
+      leaseId: lease.leaseId, generation: lease.generation,
+    }))
+    expect(released).toMatchObject({ type: 'rpc.response', payload: { result: { leaseId: lease.leaseId, released: true } } })
+    expect(await leases.active('session-turn', 'session-1')).toEqual([])
+
+    const stale = await bobRouter.handle(createRpcRequest('collaboration.lease.acquire', {
+      resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
+    }))
+    expect(stale).toMatchObject({ type: 'rpc.error', payload: { code: 'SESSION_LEASE_EXPIRED' } })
+  })
+
+  it('requires the owning turn lease for session mutations when multiple clients are connected', async () => {
+    const leases = new CollaborationLeaseRegistry()
+    const alice = { connectionId: 'alice-connection', deviceId: 'alice-phone', displayName: 'Alice' }
+    const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
+    const aliceCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
+    const bobCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
+    const aliceRouter = createRouter({ call: aliceCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2 })
+    const bobRouter = createRouter({ call: bobCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2 })
+    const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
+      resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
+    }))
+    const lease = (acquired.payload as { result: { leaseId: string; generation: number } }).result
+    const prompt = {
+      endpoint: 'session/prompt',
+      payload: { args: { sessionId: 'session-1', prompt: 'hello' } },
+    }
+    const leaseReference = { leaseId: lease.leaseId, generation: lease.generation }
+
+    const missing = await bobRouter.handle(createRpcRequest('harness.remote.call', prompt))
+    expect(missing).toMatchObject({ type: 'rpc.error', payload: { code: 'SESSION_LEASE_REQUIRED' } })
+    expect(bobCall).not.toHaveBeenCalled()
+
+    const wrongHolder = await bobRouter.handle(createRpcRequest('harness.remote.call', {
+      ...prompt,
+      collaborationLease: leaseReference,
+    }))
+    expect(wrongHolder).toMatchObject({ type: 'rpc.error', payload: { code: 'INVALID_LEASE' } })
+    expect(bobCall).not.toHaveBeenCalled()
+
+    const accepted = await aliceRouter.handle(createRpcRequest('harness.remote.call', {
+      ...prompt,
+      collaborationLease: leaseReference,
+    }))
+    expect(accepted).toMatchObject({ type: 'rpc.response', payload: { result: { ok: true } } })
+    expect(aliceCall).toHaveBeenCalledWith({
+      endpoint: 'session/prompt',
+      payload: { args: { sessionId: 'session-1', prompt: 'hello' } },
+      collaborationLease: leaseReference,
+    })
   })
 
   it('closes native streams with the peer connection', async () => {
@@ -376,9 +462,24 @@ function createRouter(
   codex?: CodexPeerBridge,
   workspaceTypes?: () => readonly RemoteWorkspaceTypeDescription[],
   pluginRoute?: PluginRouteBridge,
+  collaboration?: import('../src/collaboration-lease-registry.js').CollaborationPeerRoute,
 ): RpcRouter {
+  let authorize: ((request: unknown) => void) | undefined
+  const call = overrides.call
   const bridge = Object.keys(overrides).length === 0 ? undefined : {
-    closeAll: vi.fn(async () => undefined), ...overrides,
+    closeAll: vi.fn(async () => undefined),
+    ...overrides,
+    ...(typeof call !== 'function' ? {} : {
+      call: async (input: unknown) => {
+        authorize?.(input)
+        return call(input)
+      },
+    }),
+    setCallAuthorizer: (next: (request: unknown) => void) => { authorize = next },
   } as unknown as HarnessRemoteBridge
-  return new RpcRouter(undefined, logger, undefined, bridge, capabilities, codex, undefined, undefined, workspaceTypes, pluginRoute)
+  return new RpcRouter(
+    undefined, logger, undefined, bridge, capabilities, codex, undefined, undefined,
+    workspaceTypes, pluginRoute, undefined, undefined, undefined, undefined, undefined,
+    undefined, undefined, undefined, undefined, undefined, collaboration,
+  )
 }

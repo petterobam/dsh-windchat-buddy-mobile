@@ -12,6 +12,29 @@ import type { LocalTypertGateway } from '../src/typert-gateway-contract.js'
 import { MAX_SECURE_MESSAGE_BYTES } from '@dsh-remote/protocol'
 
 describe('HarnessRemoteBridge', () => {
+  it('authorizes direct and transferred session mutations before dispatch', async () => {
+    const dispatch = vi.fn(async () => ({ ok: true as const, value: { accepted: true } }))
+    const bridge = new HarnessRemoteBridge(gateway({ dispatch }), vi.fn())
+    const authorize = vi.fn(() => { throw new RpcError('SESSION_LEASE_REQUIRED', 'Lease required.') })
+    bridge.setCallAuthorizer(authorize)
+    const request = {
+      endpoint: 'session/prompt',
+      payload: { args: { sessionId: 'session-1', prompt: 'hello' } },
+      collaborationLease: { leaseId: 'lease-1', generation: 1 },
+    }
+    await expect(bridge.call(request)).rejects.toMatchObject({ code: 'SESSION_LEASE_REQUIRED' })
+    expect(dispatch).not.toHaveBeenCalled()
+
+    const transferId = '00000000-0000-4000-8000-0000000000e1'
+    const bytes = new TextEncoder().encode(JSON.stringify(request))
+    bridge.openTransfer({ transferId, totalBytes: bytes.byteLength, totalChunks: 1 })
+    bridge.appendTransfer({ transferId, index: 0, data: Buffer.from(bytes).toString('base64') })
+    await expect(bridge.commitTransfer({ transferId })).rejects.toMatchObject({ code: 'SESSION_LEASE_REQUIRED' })
+    expect(authorize).toHaveBeenCalledTimes(2)
+    expect(dispatch).not.toHaveBeenCalled()
+    await bridge.closeAll()
+  })
+
   it('forwards official plugin configuration and enablement with native outcomes', async () => {
     await runScenarios([
       { endpoint: 'pluginManager/listPlugins', args: {} },

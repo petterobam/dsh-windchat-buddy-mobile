@@ -33,6 +33,7 @@ import {
   type AttentionDigest,
 } from './attention.js'
 export * from './attention.js'
+export * from './collaboration.js'
 import { WORKSPACE_GIT_METHODS } from './workspace-git.js'
 import { z } from 'zod'
 
@@ -42,6 +43,8 @@ export const RELAY_RESUME_CAPABILITY = 'transport.relay.resume.v1'
 export const REMOTE_MULTI_CLIENT_CAPABILITY = 'remote.multi-client.v1'
 /** Optional device application/installation metadata carried by device descriptors. */
 export const REMOTE_DEVICE_METADATA_CAPABILITY = 'remote.device-metadata.v1'
+/** Host-side collaboration lease and roster protocol is available. */
+export const REMOTE_COLLABORATION_CAPABILITY = 'remote.collaboration.v1'
 export const WEBRTC_LEASE_MS = 300_000
 import { SERVER_SHUTDOWN_REASON as SERVER_SHUTDOWN_REASON_NAME } from './close-semantics.js'
 export {
@@ -248,6 +251,10 @@ export const rpcMethods = [
   'dsh.web.lan.direct.open',
   'dsh.web.lan.direct.close',
   'remote.history.configure',
+  'collaboration.describe',
+  'collaboration.lease.acquire',
+  'collaboration.lease.renew',
+  'collaboration.lease.release',
   'harness.api.call',
   'harness.api.transfer.open',
   'harness.api.transfer.chunk',
@@ -337,6 +344,13 @@ export const errorCodes = [
   'PEER_IDENTITY_MISMATCH',
   'HOST_REGISTRATION_CODE_NOT_FOUND',
   'HOST_REGISTRATION_CODE_EXPIRED',
+  // Collaboration
+  'SESSION_LEASE_REQUIRED',
+  'SESSION_LEASE_OWNED',
+  'SESSION_LEASE_EXPIRED',
+  'SESSION_LEASE_TAKEOVER_PENDING',
+  'TERMINAL_LEASE_REQUIRED',
+  'APPROVAL_OWNER_REQUIRED',
   'HOST_REGISTRATION_CODE_CONSUMED',
   // Connection / Transport
   'HOST_OFFLINE',
@@ -614,6 +628,7 @@ export const controlCapabilities = [
   PUSH_WAKE_CAPABILITY,
   REMOTE_MULTI_CLIENT_CAPABILITY,
   REMOTE_DEVICE_METADATA_CAPABILITY,
+  REMOTE_COLLABORATION_CAPABILITY,
 ] as const
 
 /**
