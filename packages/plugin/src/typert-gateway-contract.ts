@@ -54,7 +54,7 @@ export interface LocalTypertGateway extends TypertGatewayLike {
   failure(error: unknown): { code: string; message: string; details: Record<string, unknown> }
   supportsCarrier: boolean
   peer?: unknown
-  createPeer?(options?: { interactions?: 'answer' | 'none' }): LocalTypertGateway | undefined
+  createPeer?(options?: { interactions?: 'answer' | 'none'; principal?: import('./owner-peer.js').PeerPrincipalLike }): LocalTypertGateway | undefined
   dispose?(): Promise<void>
 }
 

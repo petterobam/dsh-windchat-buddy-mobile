@@ -325,6 +325,8 @@ async function activate(
   let controlRuntime: PluginControlRuntime | undefined
   try {
     const nativeTypertGateway = ctx.get('typertGateway') as TypertGatewayLike
+    const remoteAccess = (safeGetService(ctx, 'remoteAccess') ?? safeGetService(rootContext(ctx), 'remoteAccess')) as
+      import('./share-viewer-access.js').RemoteAccessControlLike | undefined
     // Only the authenticated ConnectionController callback creates per-connection
     // owner peers. Never share a browser Peer or accept a principal from the tunnel.
     let connectionExports: Record<string, unknown> = {}
@@ -408,6 +410,7 @@ async function activate(
             { fileHostPath?(ref: MessageFileAttachment): string | undefined } | undefined
           return attachments?.fileHostPath?.(ref)
         },
+        remoteAccess,
       )
 
       let nextClientRuntime: ClientModeRuntime | undefined

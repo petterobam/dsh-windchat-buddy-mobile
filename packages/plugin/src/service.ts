@@ -1,4 +1,4 @@
-import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
+import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_HOST_SHARE_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
 import { createHash, randomUUID } from 'node:crypto'
 import { DshWebLanPeer } from './dsh-web-lan.js'
 import { DshWebPeer, type DshWebRuntime } from './dsh-web-host.js'
@@ -9,6 +9,8 @@ import { LanUploadHost } from './lan-upload.js'
 import { HostPairing } from './host-pairing.js'
 import type { HostPairingView } from './pairing-contract.js'
 import type { HostShareCreateInput, HostShareUpdateInput, HostShareView } from './host-share-contract.js'
+import { shareViewerPrincipal } from './share-viewer-principal.js'
+import { installShareViewerAccess, type RemoteAccessControlLike } from './share-viewer-access.js'
 import { WorkspaceGitHost } from './workspace-git.js'
 import { WorkspaceUploadHost } from './workspace-upload.js'
 import { WorkspaceUploadBudget } from './workspace-upload-budget.js'
@@ -106,6 +108,7 @@ export class HostPluginRuntime {
   private readonly collaborationLeases = new CollaborationLeaseRegistry()
   private readonly attention: HostAttentionTracker
   private readonly sessionListCache?: HostSessionListCache
+  private readonly shareViewerAccessDispose: () => void
   private readonly codex: CodexRemoteDomain
   private readonly acp: AcpRemoteGateway
   private readonly codexWorkspaceState = new CodexWorkspaceState(key => TerminalPolicy.releaseOwner(this.terminalOwners, key))
@@ -136,10 +139,15 @@ export class HostPluginRuntime {
     resolveDshWeb?: () => DshWebRuntime | undefined,
     private readonly codexStartupGraceMs: number = CODEX_STARTUP_GRACE_MS,
     attachmentHostPath?: (ref: MessageFileAttachment) => string | undefined,
+    private readonly remoteAccess?: RemoteAccessControlLike,
   ) {
     this.terminalEnabled = config.terminal.enabled
     this.loopbackPorts = [...config.loopback.ports]
-    this.sessionListCache = localGateway?.supportsCarrier === true ? new HostSessionListCache(localGateway) : undefined
+    this.sessionListCache = localGateway?.supportsCarrier === true
+      ? new HostSessionListCache(localGateway, { onChanged: () => this.remoteAccess?.invalidate?.() })
+      : undefined
+    this.shareViewerAccessDispose = installShareViewerAccess(remoteAccess, workspaceId =>
+      this.sessionListCache?.sessionIdsForWorkspace(workspaceId) ?? [])
     this.attention = new HostAttentionTracker({
       localGateway,
       onDigest: digest => this.serverConnection?.publishAttentionDigest(digest),
@@ -212,7 +220,13 @@ export class HostPluginRuntime {
       ? undefined
       : (sessionId: string, signal: AbortSignal) => this.sessionListCache!.resolveWorkspaceRoot(sessionId, signal)
     this.connections = new ConnectionController(this.identities, (context, send) => {
-      const peerGateway = this.localGateway?.createPeer?.() ?? this.localGateway
+      const principal = context.authorization === 'host_share' ? shareViewerPrincipal(context) : undefined
+      const peerGateway = principal === undefined
+        ? this.localGateway?.createPeer?.() ?? this.localGateway
+        : this.localGateway?.createPeer?.({ principal, interactions: 'none' })
+      if (principal !== undefined && peerGateway === undefined) {
+        throw new Error('The Host cannot create a restricted share-viewer peer.')
+      }
       const uploadDispatcher = this.pluginRoutes?.(peerGateway?.peer)
       const uploadBridge = uploadDispatcher === undefined ? undefined : new PluginRouteBridge(uploadDispatcher, this.logger)
       const harnessRemote = peerGateway?.supportsCarrier === true
@@ -348,6 +362,7 @@ export class HostPluginRuntime {
             ...(trustedPeer === undefined ? {} : { displayName: trustedPeer.name }),
           },
         },
+        context.authorization === 'host_share' ? { access: context.access ?? {} } : undefined,
       )
     }, this.logger, context => {
       this.collaborationLeases.holderDisconnected({
@@ -775,6 +790,7 @@ export class HostPluginRuntime {
     this.compactionOperations.closeAll()
     await this.connections.close()
     await this.sessionListCache?.close()
+    this.shareViewerAccessDispose()
     this.serverApi?.close()
     await this.localCodexPeer?.closeAll()
     this.localCodexPeer = undefined
@@ -838,6 +854,7 @@ export class HostPluginRuntime {
 
   private hostCapabilities(): string[] {
     const capabilities: string[] = ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY]
+    if (this.remoteAccess !== undefined) capabilities.push(REMOTE_HOST_SHARE_CAPABILITY)
     if (this.loopbackPorts.length > 0) capabilities.push('loopback.http-ws.v1')
     if (this.localGateway?.supportsCarrier === true) {
       capabilities.push(

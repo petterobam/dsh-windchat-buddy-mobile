@@ -42,6 +42,21 @@ describe('RpcRouter', () => {
     expect(unknown).toMatchObject({ type: 'rpc.error', payload: { code: 'METHOD_NOT_FOUND' } })
   })
 
+  it('denies owner-only RPC methods to a Host Share peer', async () => {
+    const call = vi.fn(async () => ({ rpcId: 'share-read', result: { ok: true, value: [] } }))
+    const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: false },
+    })
+    const denied = await router.handle(createRpcRequest('codex.app.call', { endpoint: 'thread/list' }))
+    expect(denied).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+    expect(call).not.toHaveBeenCalled()
+    const allowed = await router.handle(createRpcRequest('harness.remote.call', {
+      endpoint: 'session/list', payload: { args: {} },
+    }))
+    expect(allowed.type).toBe('rpc.response')
+    expect(call).toHaveBeenCalledTimes(1)
+  })
+
   it('describes only the Host transports available on this encrypted connection', async () => {
     const capabilities = () => ['transport.relay', 'harness.remote.v1']
     const router = createRouter({}, undefined, undefined, capabilities)
@@ -652,6 +667,7 @@ function createRouter(
   pluginRoute?: PluginRouteBridge,
   collaboration?: import('../src/collaboration-lease-registry.js').CollaborationPeerRoute,
   acp?: AcpPeerBridge,
+  guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
 ): RpcRouter {
   let authorize: ((request: unknown) => void) | undefined
   const call = overrides.call
@@ -669,6 +685,6 @@ function createRouter(
   return new RpcRouter(
     undefined, logger, undefined, bridge, capabilities, codex, acp, undefined,
     workspaceTypes, pluginRoute, undefined, undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined, collaboration,
+    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess,
   )
 }

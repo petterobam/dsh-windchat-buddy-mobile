@@ -65168,6 +65168,7 @@ var RELAY_RESUME_CAPABILITY = "transport.relay.resume.v1";
 var REMOTE_MULTI_CLIENT_CAPABILITY = "remote.multi-client.v1";
 var REMOTE_DEVICE_METADATA_CAPABILITY = "remote.device-metadata.v1";
 var REMOTE_COLLABORATION_CAPABILITY = "remote.collaboration.v1";
+var REMOTE_HOST_SHARE_CAPABILITY = "remote.host-share.v1";
 var WEBRTC_LEASE_MS = 3e5;
 var PROTOCOL_VERSION = 1;
 var MAX_CONTROL_FRAME_BYTES = 64 * 1024;
@@ -65645,12 +65646,18 @@ var connectIncomingPayloadSchema = external_exports.object({
   connectionId: external_exports.string().min(1),
   clientDeviceId: external_exports.string().min(1),
   clientIdentityKey: identityKeySchema,
-  authorization: external_exports.literal("account"),
+  authorization: external_exports.enum(["account", "host_share"]),
+  shareId: external_exports.string().min(1).max(64).optional(),
+  accessVersion: external_exports.number().int().positive().optional(),
   preferredTransports: external_exports.array(external_exports.unknown()).min(1).max(MAX_PREFERRED_TRANSPORT_ENTRIES).pipe(external_exports.array(transportEnum)),
   relayEndpoint: external_exports.string().url().optional(),
   relayTicket: external_exports.string().min(1).optional(),
   relayNodeId: external_exports.string().min(1).optional(),
   relayEpoch: external_exports.number().int().nonnegative().optional()
+}).superRefine((value, ctx) => {
+  if (value.authorization === "host_share" && (value.shareId === void 0 || value.accessVersion === void 0)) {
+    ctx.addIssue({ code: "custom", message: "host_share requires shareId and accessVersion" });
+  }
 });
 var connectAcceptedPayloadSchema = external_exports.object({
   webrtcFallbackTimeoutMs: external_exports.number().int().positive().max(2147483647).optional(),
@@ -75984,6 +75991,43 @@ var HostServerApi = class {
   async deviceFor(peerDeviceId, signal) {
     const result = await this.request(`/api/v1/devices/${encodeURIComponent(peerDeviceId)}`, { signal });
     return parseAuthorizedPeer(result);
+  }
+  async hostClientAuthorization(hostDeviceId, clientDeviceId, signal) {
+    const result = requireRecord(await this.request(
+      `/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients/${encodeURIComponent(clientDeviceId)}/authorization`,
+      { signal }
+    ), "Host client authorization");
+    const membership = requireRecord(result.membership, "Host client membership");
+    const authorization = membership.authorization;
+    if (authorization !== "account" && authorization !== "host_share") {
+      throw new ServerApiError("INVALID_MESSAGE", "The Server returned an invalid Host client authorization.", false);
+    }
+    const membershipId = typeof membership.membershipId === "string" ? membership.membershipId : "";
+    const authorizedUserId = typeof membership.authorizedUserId === "string" ? membership.authorizedUserId : "";
+    const accessVersion = typeof membership.accessVersion === "number" && Number.isSafeInteger(membership.accessVersion) && membership.accessVersion > 0 ? membership.accessVersion : 0;
+    const shareId = typeof membership.shareId === "string" ? membership.shareId : void 0;
+    if (membershipId.length === 0 || authorizedUserId.length === 0 || accessVersion === 0 || authorization === "host_share" && shareId === void 0) {
+      throw new ServerApiError("INVALID_MESSAGE", "The Server returned incomplete Host client authorization.", false);
+    }
+    const access3 = requireRecord(membership.access ?? {}, "Host Share access");
+    return {
+      device: parseAuthorizedPeer(result.device),
+      membershipId,
+      authorizedUserId,
+      authorization,
+      accessVersion,
+      access: {
+        observe: access3.observe === true,
+        prompt: access3.prompt === true,
+        stopOwnTurn: access3.stopOwnTurn === true,
+        editFiles: access3.editFiles === true,
+        viewTerminal: access3.viewTerminal === true
+      },
+      ...shareId === void 0 ? {} : { shareId },
+      ...typeof membership.workspaceId === "string" ? { workspaceId: membership.workspaceId } : {},
+      ...typeof membership.workspaceName === "string" ? { workspaceName: membership.workspaceName } : {},
+      ...typeof membership.expiresAt === "number" && Number.isSafeInteger(membership.expiresAt) ? { expiresAt: membership.expiresAt } : {}
+    };
   }
   async listHostClients(hostDeviceId, signal) {
     const result = requireRecord(await this.request(`/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients?limit=500`, { signal }), "Host client list");
@@ -113433,6 +113477,93 @@ var HostPairing = class {
   }
 };
 
+// packages/plugin/src/share-viewer-principal.ts
+function shareViewerPrincipal(context) {
+  if (context.authorization !== "host_share" || context.shareId === void 0 || context.workspaceId === void 0 || context.accessVersion === void 0) {
+    throw new Error("Host Share connection context is incomplete.");
+  }
+  const access3 = context.access ?? {};
+  return {
+    kind: "share-viewer",
+    shareId: context.shareId,
+    actorUserId: context.actorUserId ?? context.peerDeviceId,
+    deviceId: context.peerDeviceId,
+    accessVersion: context.accessVersion,
+    workspaceId: context.workspaceId,
+    ...context.workspaceName === void 0 ? {} : { workspaceName: context.workspaceName },
+    access: {
+      observe: access3.observe === true,
+      prompt: access3.prompt === true,
+      stopOwnTurn: access3.stopOwnTurn === true,
+      editFiles: access3.editFiles === true,
+      viewTerminal: access3.viewTerminal === true
+    }
+  };
+}
+
+// packages/plugin/src/share-viewer-access.ts
+var READ_ACTIONS = [
+  "session/list",
+  "session/page",
+  "session/projections",
+  "session/observeEvent",
+  "session/observeProjections",
+  "session/observeState",
+  "session/state",
+  "session/events",
+  "session/follow",
+  "session/wait",
+  "session/modelCatalog",
+  "session/workspacePathApplications",
+  "workspace/get",
+  "workspace/list",
+  "workspace/sessions"
+];
+var COLLABORATOR_ACTIONS = [
+  "session/prompt",
+  "session/updateQueue",
+  "session/selectModel",
+  "session/rename"
+];
+function includesWorkspace(value, workspaceId, depth = 0) {
+  if (depth > 5 || value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some((item) => includesWorkspace(item, workspaceId, depth + 1));
+  for (const [key2, item] of Object.entries(value)) {
+    if (key2 === "workspaceId" && item === workspaceId) return true;
+    if (typeof item === "object" && includesWorkspace(item, workspaceId, depth + 1)) return true;
+  }
+  return false;
+}
+function shareWorkspaceBinding(principal, actions) {
+  return {
+    role: { name: "share-workspace-read", resource: "workspace", actions },
+    resource: { kind: "workspace", id: principal.workspaceId }
+  };
+}
+function installShareViewerAccess(service, sessionsForWorkspace) {
+  if (service === void 0) return () => void 0;
+  return service.registerPolicy("share-viewer", {
+    bindings(principal) {
+      const actions = principal.access.prompt ? [...READ_ACTIONS, ...COLLABORATOR_ACTIONS] : [...READ_ACTIONS];
+      return [
+        {
+          role: { name: "share-session-list", resource: "global", actions: ["session/list"] },
+          resource: { kind: "global" },
+          condition: (request2) => includesWorkspace(request2.args, principal.workspaceId) ? { kind: "allow" } : { kind: "deny", reason: "workspace-out-of-scope" }
+        },
+        shareWorkspaceBinding(principal, actions.filter((action) => action.startsWith("workspace/"))),
+        ...sessionsForWorkspace(principal.workspaceId).map((sessionId) => ({
+          role: { name: "share-session", resource: "session", actions },
+          resource: { kind: "session", id: sessionId }
+        }))
+      ];
+    },
+    explain(request2) {
+      return request2.action.startsWith("approval/") || request2.action.includes("terminal") || request2.action.includes("plugin") ? "owner-only" : "no-allow";
+    }
+  });
+}
+
 // packages/plugin/src/workspace-git.ts
 import { spawn as spawn4 } from "node:child_process";
 import { constants as constants6 } from "node:fs";
@@ -115492,7 +115623,23 @@ var ConnectionController = class {
     }
     await Promise.all(replaced.map((connection2) => this.disconnect(connection2, "CONNECTION_REPLACED")));
     const router = this.createRouter(
-      { connectionId, peerDeviceId: channel.peerDeviceId, peerIdentityKey: channel.peerIdentityKey, memberRelayUpload: () => channel.memberRelayUpload === true, transportMode: () => channel.mode, sameLinkIpv6Endpoints: channel.sameLinkIpv6Endpoints?.bind(channel), lanWebAddress: channel.lanWebAddress?.bind(channel), createTransportUpgradeHost: channel.createTransportUpgradeHost?.bind(channel) },
+      {
+        connectionId,
+        peerDeviceId: channel.peerDeviceId,
+        peerIdentityKey: channel.peerIdentityKey,
+        memberRelayUpload: () => channel.memberRelayUpload === true,
+        transportMode: () => channel.mode,
+        sameLinkIpv6Endpoints: channel.sameLinkIpv6Endpoints?.bind(channel),
+        lanWebAddress: channel.lanWebAddress?.bind(channel),
+        createTransportUpgradeHost: channel.createTransportUpgradeHost?.bind(channel),
+        authorization: channel.authorization ?? "account",
+        actorUserId: channel.actorUserId ?? channel.peerDeviceId,
+        accessVersion: channel.accessVersion ?? 1,
+        access: channel.access ?? {},
+        ...channel.shareId === void 0 ? {} : { shareId: channel.shareId },
+        ...channel.workspaceId === void 0 ? {} : { workspaceId: channel.workspaceId },
+        ...channel.workspaceName === void 0 ? {} : { workspaceName: channel.workspaceName }
+      },
       (message) => this.sendTo(connectionId, channel, message)
     );
     const connection = {
@@ -116328,7 +116475,7 @@ var HOST_CAPABILITIES = [
   "agent.acp.transfer.v1"
 ];
 var RpcRouter = class {
-  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention, collaboration) {
+  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention, collaboration, guestAccess) {
     this.maxPending = maxPending;
     this.logger = logger2;
     this.harnessRemote = harnessRemote;
@@ -116349,6 +116496,7 @@ var RpcRouter = class {
     this.workspaceGit = workspaceGit;
     this.attention = attention;
     this.collaboration = collaboration;
+    this.guestAccess = guestAccess;
     harnessRemote?.setCallAuthorizer?.((request2) => this.authorizeHarnessRemote(request2));
     codex?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "codex"));
     acp?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "acp"));
@@ -116381,6 +116529,9 @@ var RpcRouter = class {
     if (!parsedPayload.success) return createRpcError(message.id, "INVALID_MESSAGE", "The RPC request payload is invalid.");
     if (!apiMethods.has(parsedPayload.data.method)) {
       return createRpcError(message.id, "METHOD_NOT_FOUND", "The requested method does not exist.");
+    }
+    if (this.guestAccess !== void 0 && !this.guestMethodAllowed(parsedPayload.data.method, parsedPayload.data.params)) {
+      return createRpcError(message.id, "REMOTE_ACCESS_DENIED", "This action is not available to a Host Share participant.");
     }
     const request2 = message;
     if (this.active >= this.maxPending) {
@@ -116415,6 +116566,11 @@ var RpcRouter = class {
     } finally {
       this.active -= 1;
     }
+  }
+  guestMethodAllowed(method, _params) {
+    if (method.startsWith("collaboration.")) return true;
+    if (method === "harness.transport.describe" || method === "harness.remote.call") return true;
+    return false;
   }
   async invoke(method, params) {
     switch (method) {
@@ -117466,8 +117622,35 @@ var HostServerConnection = class {
   async handleConnectIncoming(payload) {
     const sourceSocket = this.socket;
     let descriptor;
+    let membershipId;
+    let actorUserId;
+    let accessVersion = 1;
+    let access3 = {};
+    let shareId;
+    let workspaceId;
+    let workspaceName;
     try {
-      descriptor = await this.api.deviceFor(payload.clientDeviceId);
+      if (payload.authorization === "host_share") {
+        if (!this.hostCapabilities().includes(REMOTE_HOST_SHARE_CAPABILITY) || payload.shareId === void 0 || payload.accessVersion === void 0) {
+          throw new ServerApiError("HOST_SHARE_UNSUPPORTED", "This Host cannot accept Host Share connections.", false);
+        }
+        const authorization = await this.api.hostClientAuthorization(this.identity.deviceId, payload.clientDeviceId);
+        descriptor = authorization.device;
+        membershipId = authorization.membershipId;
+        actorUserId = authorization.authorizedUserId;
+        accessVersion = authorization.accessVersion;
+        access3 = authorization.access;
+        shareId = authorization.shareId;
+        workspaceId = authorization.workspaceId;
+        workspaceName = authorization.workspaceName;
+        if (authorization.authorization !== "host_share" || shareId !== payload.shareId || accessVersion !== payload.accessVersion) {
+          throw new ServerApiError("SHARE_GRANT_MISMATCH", "The Host Share authorization changed.", false);
+        }
+      } else {
+        descriptor = await this.api.deviceFor(payload.clientDeviceId);
+        membershipId = descriptor.membershipId;
+        actorUserId = descriptor.deviceId;
+      }
     } catch (error62) {
       if (this.socket !== sourceSocket) return;
       this.sendControl("connect.rejected", { connectionId: payload.connectionId });
@@ -117504,7 +117687,7 @@ var HostServerConnection = class {
       return;
     }
     const stalePin = existing !== void 0 && existing.publicKey !== descriptor.identityKey;
-    const rotateStalePin = stalePin && this.config.rotatePinnedPeerKey && existing.membershipId === descriptor.membershipId;
+    const rotateStalePin = stalePin && this.config.rotatePinnedPeerKey && existing.membershipId === membershipId;
     if (stalePin && !rotateStalePin) {
       this.sendControl("connect.rejected", { connectionId: payload.connectionId });
       this.logger.warn("connection rejected by pinned peer identity", {
@@ -117517,12 +117700,12 @@ var HostServerConnection = class {
         clientDeviceId: shortId3(payload.clientDeviceId)
       });
     }
-    const peer = existing !== void 0 && !stalePin && existing.membershipId === descriptor.membershipId && existing.name === descriptor.name && existing.platform === descriptor.platform ? existing : await this.identities.trustPeer({
+    const peer = existing !== void 0 && !stalePin && existing.membershipId === membershipId && existing.name === descriptor.name && existing.platform === descriptor.platform ? existing : await this.identities.trustPeer({
       deviceId: descriptor.deviceId,
       name: descriptor.name,
       platform: descriptor.platform,
       publicKey: descriptor.identityKey,
-      membershipId: descriptor.membershipId
+      membershipId
     });
     if (this.socket !== sourceSocket) return;
     const previous = this.tunnels.get(payload.connectionId);
@@ -117539,7 +117722,14 @@ var HostServerConnection = class {
       recoveryTicket: this.negotiatedCapabilities.includes(WEBRTC_RESUME_CAPABILITY) ? payload.recoveryTicket : void 0,
       relayRecoveryTicket: this.negotiatedCapabilities.includes(RELAY_RESUME_CAPABILITY) ? payload.relayRecoveryTicket : void 0,
       connectionId: payload.connectionId,
-      membershipId: descriptor.membershipId,
+      membershipId,
+      authorization: payload.authorization,
+      actorUserId,
+      accessVersion,
+      access: access3,
+      ...shareId === void 0 ? {} : { shareId },
+      ...workspaceId === void 0 ? {} : { workspaceId },
+      ...workspaceName === void 0 ? {} : { workspaceName },
       peer,
       preferredTransports: payload.preferredTransports,
       noise,
@@ -118290,6 +118480,27 @@ var ServerNoiseChannel = class {
   get memberRelayUpload() {
     return (this.tunnel.memberUploadExpiresAt ?? 0) > Date.now();
   }
+  get authorization() {
+    return this.tunnel.authorization;
+  }
+  get actorUserId() {
+    return this.tunnel.actorUserId;
+  }
+  get accessVersion() {
+    return this.tunnel.accessVersion;
+  }
+  get access() {
+    return this.tunnel.access;
+  }
+  get shareId() {
+    return this.tunnel.shareId;
+  }
+  get workspaceId() {
+    return this.tunnel.workspaceId;
+  }
+  get workspaceName() {
+    return this.tunnel.workspaceName;
+  }
   sends = new SerialSend();
   security;
   peerDeviceId;
@@ -118509,7 +118720,7 @@ function requireHelloAck(value) {
 }
 function requireConnectIncoming(value) {
   const payload = requireObject(value);
-  if (typeof payload.connectionId !== "string" || typeof payload.clientDeviceId !== "string" || typeof payload.clientIdentityKey !== "string" || payload.authorization !== "account" || !Array.isArray(payload.preferredTransports)) {
+  if (typeof payload.connectionId !== "string" || typeof payload.clientDeviceId !== "string" || typeof payload.clientIdentityKey !== "string" || payload.authorization !== "account" && payload.authorization !== "host_share" || payload.authorization === "host_share" && (typeof payload.shareId !== "string" || !Number.isSafeInteger(payload.accessVersion) || payload.accessVersion <= 0) || !Array.isArray(payload.preferredTransports)) {
     throw new ControlConnectionError("INVALID_MESSAGE", "connect.incoming payload is invalid.");
   }
   return payload;
@@ -119260,11 +119471,13 @@ var HostSessionListCache = class {
     this.scanTimeoutMs = options.scanTimeoutMs ?? DEFAULT_SESSION_LIST_SCAN_TIMEOUT_MS;
     this.now = options.now ?? (() => Date.now());
     this.monotonicNow = options.monotonicNow ?? (() => performance.now());
+    this.onChanged = options.onChanged;
   }
   ttlMs;
   scanTimeoutMs;
   now;
   monotonicNow;
+  onChanged;
   lifetime = new AbortController();
   activeScans = /* @__PURE__ */ new Set();
   scanGateway;
@@ -119395,6 +119608,19 @@ var HostSessionListCache = class {
     this.minValidEpoch = ++this.epoch;
     this.cached.clear();
     this.inFlight.clear();
+    this.onChanged?.();
+  }
+  /** Session ids already observed in the cached catalogue for one workspace. */
+  sessionIdsForWorkspace(workspaceId) {
+    const ids = /* @__PURE__ */ new Set();
+    for (const cached2 of this.cached.values()) {
+      for (const row of extractSessionRows(cached2.filteredResult)) {
+        if (!isRecord29(row) || !rowBelongsToWorkspace(row, workspaceId)) continue;
+        const sessionId = typeof row.sessionId === "string" ? row.sessionId : typeof row.id === "string" ? row.id : void 0;
+        if (sessionId !== void 0 && sessionId.length > 0) ids.add(sessionId);
+      }
+    }
+    return [...ids];
   }
   async close() {
     if (this.closed) return;
@@ -119515,6 +119741,7 @@ var HostSessionListCache = class {
           ...outcome,
           expiresAt: this.now() + this.ttlMs
         });
+        this.onChanged?.();
       }
       return outcome;
     })().finally(() => {
@@ -119542,6 +119769,20 @@ function buildWorkspaceRoots(rows) {
     }
   }
   return roots;
+}
+function rowBelongsToWorkspace(row, workspaceId, depth = 0) {
+  if (depth > 4) return false;
+  for (const [key2, value] of Object.entries(row)) {
+    if (key2 === "workspaceId" && value === workspaceId) return true;
+    if (value !== null && typeof value === "object") {
+      if (Array.isArray(value)) {
+        if (value.some((item) => isRecord29(item) && rowBelongsToWorkspace(item, workspaceId, depth + 1))) return true;
+      } else if (rowBelongsToWorkspace(value, workspaceId, depth + 1)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 function waitWithSignal(promise2, signal) {
   if (signal.aborted) {
@@ -121455,7 +121696,7 @@ var CodexWorkspaceBridge = class extends WorkspaceBridge {
 // packages/plugin/src/service.ts
 var CODEX_STARTUP_GRACE_MS = 1500;
 var HostPluginRuntime = class {
-  constructor(config2, identities, logger2, localGateway, _reserved, terminalSpawner, pluginRoutes, schedule, transferServices, resolveDshWeb, codexStartupGraceMs = CODEX_STARTUP_GRACE_MS, attachmentHostPath) {
+  constructor(config2, identities, logger2, localGateway, _reserved, terminalSpawner, pluginRoutes, schedule, transferServices, resolveDshWeb, codexStartupGraceMs = CODEX_STARTUP_GRACE_MS, attachmentHostPath, remoteAccess) {
     this.config = config2;
     this.identities = identities;
     this.logger = logger2;
@@ -121464,9 +121705,11 @@ var HostPluginRuntime = class {
     this.pluginRoutes = pluginRoutes;
     this.schedule = schedule;
     this.codexStartupGraceMs = codexStartupGraceMs;
+    this.remoteAccess = remoteAccess;
     this.terminalEnabled = config2.terminal.enabled;
     this.loopbackPorts = [...config2.loopback.ports];
-    this.sessionListCache = localGateway?.supportsCarrier === true ? new HostSessionListCache(localGateway) : void 0;
+    this.sessionListCache = localGateway?.supportsCarrier === true ? new HostSessionListCache(localGateway, { onChanged: () => this.remoteAccess?.invalidate?.() }) : void 0;
+    this.shareViewerAccessDispose = installShareViewerAccess(remoteAccess, (workspaceId) => this.sessionListCache?.sessionIdsForWorkspace(workspaceId) ?? []);
     this.attention = new HostAttentionTracker({
       localGateway,
       onDigest: (digest) => this.serverConnection?.publishAttentionDigest(digest),
@@ -121535,7 +121778,11 @@ var HostPluginRuntime = class {
     const sessionTransfer = transferServices && new SessionTransferHost(transferServices, () => this.sessionListCache?.invalidate());
     const lookupHarnessSessionRoot = this.sessionListCache === void 0 ? void 0 : (sessionId, signal) => this.sessionListCache.resolveWorkspaceRoot(sessionId, signal);
     this.connections = new ConnectionController(this.identities, (context, send) => {
-      const peerGateway = this.localGateway?.createPeer?.() ?? this.localGateway;
+      const principal = context.authorization === "host_share" ? shareViewerPrincipal(context) : void 0;
+      const peerGateway = principal === void 0 ? this.localGateway?.createPeer?.() ?? this.localGateway : this.localGateway?.createPeer?.({ principal, interactions: "none" });
+      if (principal !== void 0 && peerGateway === void 0) {
+        throw new Error("The Host cannot create a restricted share-viewer peer.");
+      }
       const uploadDispatcher = this.pluginRoutes?.(peerGateway?.peer);
       const uploadBridge = uploadDispatcher === void 0 ? void 0 : new PluginRouteBridge(uploadDispatcher, this.logger);
       const harnessRemote = peerGateway?.supportsCarrier === true ? new HarnessRemoteBridge(
@@ -121662,7 +121909,8 @@ var HostPluginRuntime = class {
             deviceId: context.peerDeviceId,
             ...trustedPeer === void 0 ? {} : { displayName: trustedPeer.name }
           }
-        }
+        },
+        context.authorization === "host_share" ? { access: context.access ?? {} } : void 0
       );
     }, this.logger, (context) => {
       this.collaborationLeases.holderDisconnected({
@@ -121691,6 +121939,7 @@ var HostPluginRuntime = class {
   collaborationLeases = new CollaborationLeaseRegistry();
   attention;
   sessionListCache;
+  shareViewerAccessDispose;
   codex;
   acp;
   codexWorkspaceState = new WorkspaceBridgeState((key2) => TerminalPolicy.releaseOwner(this.terminalOwners, key2));
@@ -122087,6 +122336,7 @@ var HostPluginRuntime = class {
     this.compactionOperations.closeAll();
     await this.connections.close();
     await this.sessionListCache?.close();
+    this.shareViewerAccessDispose();
     this.serverApi?.close();
     await this.localCodexPeer?.closeAll();
     this.localCodexPeer = void 0;
@@ -122145,6 +122395,7 @@ var HostPluginRuntime = class {
   }
   hostCapabilities() {
     const capabilities = ["workspace.upload.v1", REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY];
+    if (this.remoteAccess !== void 0) capabilities.push(REMOTE_HOST_SHARE_CAPABILITY);
     if (this.loopbackPorts.length > 0) capabilities.push("loopback.http-ws.v1");
     if (this.localGateway?.supportsCarrier === true) {
       capabilities.push(
@@ -122895,10 +123146,11 @@ function ownerPeerConstructor(connectionExports) {
 function createOwnerPeerFactory(ctx, constructor, connection) {
   return (options) => {
     const interactions = options?.interactions ?? "answer";
+    const principal = options?.principal ?? { kind: "owner" };
     if (constructor !== void 0) {
       try {
-        const candidate = new constructor(ctx, { principal: { kind: "owner" }, interactions });
-        if (isValidOwnerPeer(candidate, interactions)) return candidate;
+        const candidate = new constructor(ctx, { principal, interactions });
+        if (isValidPeer(candidate, principal, interactions)) return candidate;
         tryDisposePeer(candidate);
       } catch {
       }
@@ -122912,13 +123164,13 @@ function createOwnerPeerFactory(ctx, constructor, connection) {
     const createPeer = resolvedConnection?.createPeer;
     if (typeof createPeer === "function") {
       try {
-        const candidate = createPeer.call(resolvedConnection, { principal: { kind: "owner" }, interactions });
-        if (isValidOwnerPeer(candidate, interactions)) return candidate;
+        const candidate = createPeer.call(resolvedConnection, { principal, interactions });
+        if (isValidPeer(candidate, principal, interactions)) return candidate;
         tryDisposePeer(candidate);
       } catch {
       }
     }
-    return createStandInOwnerPeer(ctx, interactions);
+    return createStandInOwnerPeer(ctx, principal, interactions);
   };
 }
 function isRecord33(value) {
@@ -122927,10 +123179,10 @@ function isRecord33(value) {
 function isLiveAbortSignal(value) {
   return typeof value === "object" && value !== null && typeof value.aborted === "boolean" && typeof value.addEventListener === "function" && value.aborted === false;
 }
-function isValidOwnerPeer(candidate, expectedInteractions) {
+function isValidPeer(candidate, expectedPrincipal, expectedInteractions) {
   if (!isRecord33(candidate)) return false;
   if (!isLiveAbortSignal(candidate.signal)) return false;
-  if (!isRecord33(candidate.principal) || candidate.principal.kind !== "owner") return false;
+  if (!isRecord33(candidate.principal) || candidate.principal.kind !== expectedPrincipal.kind) return false;
   return candidate.interactions === expectedInteractions;
 }
 function tryDisposePeer(candidate) {
@@ -122948,7 +123200,7 @@ function isDisposedContext(ctx) {
   const fiber = ctx.fiber;
   return fiber.uid === null || fiber.disposed === true || fiber.state === 4 || fiber.state === 5;
 }
-function createStandInOwnerPeer(ctx, interactions) {
+function createStandInOwnerPeer(ctx, principal, interactions) {
   if (isDisposedContext(ctx)) return void 0;
   const id7 = randomUUID26();
   const lifetime2 = new AbortController();
@@ -122990,7 +123242,7 @@ function createStandInOwnerPeer(ctx, interactions) {
   };
   return {
     id: id7,
-    principal: { kind: "owner" },
+    principal: { ...principal },
     interactions,
     signal: lifetime2.signal,
     dispose
@@ -123521,6 +123773,7 @@ async function activate(ctx, readConfig, entryId, requireRemoteEvents = false) {
   let controlRuntime;
   try {
     const nativeTypertGateway = ctx.get("typertGateway");
+    const remoteAccess = safeGetService2(ctx, "remoteAccess") ?? safeGetService2(rootContext(ctx), "remoteAccess");
     let connectionExports = {};
     try {
       connectionExports = await import("@deepseek-ai/dsh-client-connection");
@@ -123582,7 +123835,8 @@ async function activate(ctx, readConfig, entryId, requireRemoteEvents = false) {
         (ref) => {
           const attachments = safeGetService2(ctx, "attachments") ?? safeGetService2(rootContext(ctx), "attachments");
           return attachments?.fileHostPath?.(ref);
-        }
+        },
+        remoteAccess
       );
       let nextClientRuntime;
       if (nextConfig.serverUrl !== void 0 && connection !== void 0) {

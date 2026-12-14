@@ -19,6 +19,7 @@ export interface HostSessionListCacheOptions {
   scanTimeoutMs?: number
   now?: () => number
   monotonicNow?: () => number
+  onChanged?: () => void
 }
 
 interface SessionListScanOutcome {
@@ -243,6 +244,7 @@ export class HostSessionListCache {
   private readonly scanTimeoutMs: number
   private readonly now: () => number
   private readonly monotonicNow: () => number
+  private readonly onChanged?: () => void
   private readonly lifetime = new AbortController()
   private readonly activeScans = new Set<InFlightSessionListScan>()
   private scanGateway?: LocalTypertGateway
@@ -261,6 +263,7 @@ export class HostSessionListCache {
     this.scanTimeoutMs = options.scanTimeoutMs ?? DEFAULT_SESSION_LIST_SCAN_TIMEOUT_MS
     this.now = options.now ?? (() => Date.now())
     this.monotonicNow = options.monotonicNow ?? (() => performance.now())
+    this.onChanged = options.onChanged
   }
 
   async get(payload: unknown, signal: AbortSignal): Promise<SessionListLookupResult> {
@@ -387,6 +390,22 @@ export class HostSessionListCache {
     this.minValidEpoch = ++this.epoch
     this.cached.clear()
     this.inFlight.clear()
+    this.onChanged?.()
+  }
+
+  /** Session ids already observed in the cached catalogue for one workspace. */
+  sessionIdsForWorkspace(workspaceId: string): readonly string[] {
+    const ids = new Set<string>()
+    for (const cached of this.cached.values()) {
+      for (const row of extractSessionRows(cached.filteredResult)) {
+        if (!isRecord(row) || !rowBelongsToWorkspace(row, workspaceId)) continue
+        const sessionId = typeof row.sessionId === 'string'
+          ? row.sessionId
+          : typeof row.id === 'string' ? row.id : undefined
+        if (sessionId !== undefined && sessionId.length > 0) ids.add(sessionId)
+      }
+    }
+    return [...ids]
   }
 
   async close(): Promise<void> {
@@ -514,6 +533,7 @@ export class HostSessionListCache {
           ...outcome,
           expiresAt: this.now() + this.ttlMs,
         })
+        this.onChanged?.()
       }
       return outcome
     })().finally(() => {
@@ -542,6 +562,21 @@ function buildWorkspaceRoots(rows: readonly unknown[]): Map<string, string> {
     }
   }
   return roots
+}
+
+function rowBelongsToWorkspace(row: Record<string, unknown>, workspaceId: string, depth = 0): boolean {
+  if (depth > 4) return false
+  for (const [key, value] of Object.entries(row)) {
+    if (key === 'workspaceId' && value === workspaceId) return true
+    if (value !== null && typeof value === 'object') {
+      if (Array.isArray(value)) {
+        if (value.some(item => isRecord(item) && rowBelongsToWorkspace(item, workspaceId, depth + 1))) return true
+      } else if (rowBelongsToWorkspace(value as Record<string, unknown>, workspaceId, depth + 1)) {
+        return true
+      }
+    }
+  }
+  return false
 }
 
 function waitWithSignal<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {

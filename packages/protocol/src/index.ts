@@ -45,6 +45,8 @@ export const REMOTE_MULTI_CLIENT_CAPABILITY = 'remote.multi-client.v1'
 export const REMOTE_DEVICE_METADATA_CAPABILITY = 'remote.device-metadata.v1'
 /** Host-side collaboration lease and roster protocol is available. */
 export const REMOTE_COLLABORATION_CAPABILITY = 'remote.collaboration.v1'
+/** Host can accept cross-account Host Share memberships through a restricted viewer principal. */
+export const REMOTE_HOST_SHARE_CAPABILITY = 'remote.host-share.v1'
 export const WEBRTC_LEASE_MS = 300_000
 import { SERVER_SHUTDOWN_REASON as SERVER_SHUTDOWN_REASON_NAME } from './close-semantics.js'
 export {
@@ -527,7 +529,9 @@ export interface ConnectIncomingPayload {
   connectionId: string
   clientDeviceId: string
   clientIdentityKey: string
-  authorization: 'account'
+  authorization: 'account' | 'host_share'
+  shareId?: string
+  accessVersion?: number
   preferredTransports: Array<'lan' | 'p2p' | 'turn' | 'relay'>
   /** Optional independent Relay data-plane assignment. */
   relayEndpoint?: string
@@ -1383,7 +1387,9 @@ export const connectIncomingPayloadSchema = z.object({
   connectionId: z.string().min(1),
   clientDeviceId: z.string().min(1),
   clientIdentityKey: identityKeySchema,
-  authorization: z.literal('account'),
+  authorization: z.enum(['account', 'host_share']),
+  shareId: z.string().min(1).max(64).optional(),
+  accessVersion: z.number().int().positive().optional(),
   preferredTransports: z.array(z.unknown()).min(1).max(MAX_PREFERRED_TRANSPORT_ENTRIES).pipe(
     z.array(transportEnum),
   ),
@@ -1391,6 +1397,10 @@ export const connectIncomingPayloadSchema = z.object({
   relayTicket: z.string().min(1).optional(),
   relayNodeId: z.string().min(1).optional(),
   relayEpoch: z.number().int().nonnegative().optional(),
+}).superRefine((value, ctx) => {
+  if (value.authorization === 'host_share' && (value.shareId === undefined || value.accessVersion === undefined)) {
+    ctx.addIssue({ code: 'custom', message: 'host_share requires shareId and accessVersion' })
+  }
 })
 
 export const connectAcceptedPayloadSchema = z.object({

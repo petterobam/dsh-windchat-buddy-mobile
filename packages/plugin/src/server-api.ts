@@ -89,6 +89,28 @@ export interface AuthorizedPeerDevice extends ServerHostDevice {
   identityKey: string
 }
 
+export interface HostShareAccess {
+  [key: string]: boolean
+  observe: boolean
+  prompt: boolean
+  stopOwnTurn: boolean
+  editFiles: boolean
+  viewTerminal: boolean
+}
+
+export interface HostClientAuthorization {
+  device: AuthorizedPeerDevice
+  membershipId: string
+  authorizedUserId: string
+  authorization: 'account' | 'host_share'
+  accessVersion: number
+  access: HostShareAccess
+  shareId?: string
+  workspaceId?: string
+  workspaceName?: string
+  expiresAt?: number
+}
+
 export interface DshWebRequest {
   clientDeviceId: string
   connectionId: string
@@ -703,6 +725,47 @@ export class HostServerApi {
   async deviceFor(peerDeviceId: string, signal?: AbortSignal): Promise<AuthorizedPeerDevice> {
     const result = await this.request<unknown>(`/api/v1/devices/${encodeURIComponent(peerDeviceId)}`, { signal })
     return parseAuthorizedPeer(result)
+  }
+
+  async hostClientAuthorization(hostDeviceId: string, clientDeviceId: string, signal?: AbortSignal): Promise<HostClientAuthorization> {
+    const result = requireRecord(await this.request<unknown>(
+      `/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients/${encodeURIComponent(clientDeviceId)}/authorization`,
+      { signal },
+    ), 'Host client authorization')
+    const membership = requireRecord(result.membership, 'Host client membership')
+    const authorization = membership.authorization
+    if (authorization !== 'account' && authorization !== 'host_share') {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Server returned an invalid Host client authorization.', false)
+    }
+    const membershipId = typeof membership.membershipId === 'string' ? membership.membershipId : ''
+    const authorizedUserId = typeof membership.authorizedUserId === 'string' ? membership.authorizedUserId : ''
+    const accessVersion = typeof membership.accessVersion === 'number' && Number.isSafeInteger(membership.accessVersion) && membership.accessVersion > 0
+      ? membership.accessVersion
+      : 0
+    const shareId = typeof membership.shareId === 'string' ? membership.shareId : undefined
+    if (membershipId.length === 0 || authorizedUserId.length === 0 || accessVersion === 0
+      || (authorization === 'host_share' && shareId === undefined)) {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Server returned incomplete Host client authorization.', false)
+    }
+    const access = requireRecord(membership.access ?? {}, 'Host Share access')
+    return {
+      device: parseAuthorizedPeer(result.device),
+      membershipId,
+      authorizedUserId,
+      authorization,
+      accessVersion,
+      access: {
+        observe: access.observe === true,
+        prompt: access.prompt === true,
+        stopOwnTurn: access.stopOwnTurn === true,
+        editFiles: access.editFiles === true,
+        viewTerminal: access.viewTerminal === true,
+      },
+      ...(shareId === undefined ? {} : { shareId }),
+      ...(typeof membership.workspaceId === 'string' ? { workspaceId: membership.workspaceId } : {}),
+      ...(typeof membership.workspaceName === 'string' ? { workspaceName: membership.workspaceName } : {}),
+      ...(typeof membership.expiresAt === 'number' && Number.isSafeInteger(membership.expiresAt) ? { expiresAt: membership.expiresAt } : {}),
+    }
   }
 
   async listHostClients(hostDeviceId: string, signal?: AbortSignal): Promise<AuthorizedPeerDevice[]> {

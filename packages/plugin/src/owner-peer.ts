@@ -11,10 +11,15 @@ import { randomUUID } from 'node:crypto'
  * Peer bound to the plugin effect when neither official mechanism yields one.
  */
 
-/** Structural owner Peer used by the switch and per-connection bridges. */
+export interface PeerPrincipalLike {
+  readonly kind: string
+  readonly [key: string]: unknown
+}
+
+/** Structural Peer used by the switch and per-connection bridges. */
 export interface OwnerPeerLike {
   readonly id?: string
-  readonly principal?: { readonly kind: string }
+  readonly principal?: PeerPrincipalLike
   readonly interactions?: 'answer' | 'none'
   readonly signal?: AbortSignal
   dispose?(): unknown
@@ -22,7 +27,7 @@ export interface OwnerPeerLike {
 
 /** Official Connection Host face that can mint in-process owner Peers. */
 export interface OwnerPeerServiceLike {
-  createPeer?(options: { principal: { kind: 'owner' }; interactions?: 'answer' | 'none' }): OwnerPeerLike
+  createPeer?(options: { principal: PeerPrincipalLike; interactions?: 'answer' | 'none' }): OwnerPeerLike
 }
 
 /** Eager Connection Host service or lazy resolver evaluated per Peer creation. */
@@ -33,7 +38,7 @@ export type OwnerPeerServiceProvider =
 
 /** One official `Peer` constructor, or a compatible predecessor export. */
 export type OwnerPeerConstructor = new (ctx: unknown, options: {
-  principal: { kind: 'owner' }
+  principal: PeerPrincipalLike
   interactions?: 'answer' | 'none'
 }) => OwnerPeerLike
 
@@ -54,6 +59,7 @@ export function ownerPeerConstructor(
 /** Options passed when minting an owner Peer. */
 export interface OwnerPeerOptions {
   interactions?: 'answer' | 'none'
+  principal?: PeerPrincipalLike
 }
 
 /**
@@ -76,10 +82,11 @@ export function createOwnerPeerFactory(
 ): (options?: OwnerPeerOptions) => OwnerPeerLike | undefined {
   return (options) => {
     const interactions = options?.interactions ?? 'answer'
+    const principal = options?.principal ?? { kind: 'owner' }
     if (constructor !== undefined) {
       try {
-        const candidate = new constructor(ctx, { principal: { kind: 'owner' }, interactions })
-        if (isValidOwnerPeer(candidate, interactions)) return candidate
+        const candidate = new constructor(ctx, { principal, interactions })
+        if (isValidPeer(candidate, principal, interactions)) return candidate
         tryDisposePeer(candidate)
       } catch {
         // Fall through to the Connection Host service below.
@@ -94,14 +101,14 @@ export function createOwnerPeerFactory(
     const createPeer = resolvedConnection?.createPeer
     if (typeof createPeer === 'function') {
       try {
-        const candidate = createPeer.call(resolvedConnection, { principal: { kind: 'owner' }, interactions })
-        if (isValidOwnerPeer(candidate, interactions)) return candidate
+        const candidate = createPeer.call(resolvedConnection, { principal, interactions })
+        if (isValidPeer(candidate, principal, interactions)) return candidate
         tryDisposePeer(candidate)
       } catch {
         // Fall through to an isolated stand-in owner Peer below.
       }
     }
-    return createStandInOwnerPeer(ctx, interactions)
+    return createStandInOwnerPeer(ctx, principal, interactions)
   }
 }
 
@@ -117,10 +124,10 @@ function isLiveAbortSignal(value: unknown): value is AbortSignal {
     && (value as { aborted: boolean }).aborted === false
 }
 
-function isValidOwnerPeer(candidate: unknown, expectedInteractions: 'answer' | 'none'): candidate is OwnerPeerLike {
+function isValidPeer(candidate: unknown, expectedPrincipal: PeerPrincipalLike, expectedInteractions: 'answer' | 'none'): candidate is OwnerPeerLike {
   if (!isRecord(candidate)) return false
   if (!isLiveAbortSignal(candidate.signal)) return false
-  if (!isRecord(candidate.principal) || candidate.principal.kind !== 'owner') return false
+  if (!isRecord(candidate.principal) || candidate.principal.kind !== expectedPrincipal.kind) return false
   return candidate.interactions === expectedInteractions
 }
 
@@ -142,7 +149,7 @@ function isDisposedContext(ctx: unknown): boolean {
   return fiber.uid === null || fiber.disposed === true || fiber.state === 4 || fiber.state === 5
 }
 
-function createStandInOwnerPeer(ctx: unknown, interactions: 'answer' | 'none'): OwnerPeerLike | undefined {
+function createStandInOwnerPeer(ctx: unknown, principal: PeerPrincipalLike, interactions: 'answer' | 'none'): OwnerPeerLike | undefined {
   if (isDisposedContext(ctx)) return undefined
   const id = randomUUID()
   const lifetime = new AbortController()
@@ -183,7 +190,7 @@ function createStandInOwnerPeer(ctx: unknown, interactions: 'answer' | 'none'): 
   }
   return {
     id,
-    principal: { kind: 'owner' },
+    principal: { ...principal },
     interactions,
     signal: lifetime.signal,
     dispose,

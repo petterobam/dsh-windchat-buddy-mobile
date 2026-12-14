@@ -6,6 +6,7 @@ import {
   type OwnerPeerLike,
   type OwnerPeerServiceLike,
 } from '../src/owner-peer.js'
+import { shareViewerPrincipal } from '../src/share-viewer-principal.js'
 
 function validPeer(overrides: Partial<OwnerPeerLike> = {}): OwnerPeerLike {
   return {
@@ -114,6 +115,28 @@ describe('owner Peer resolution', () => {
     const servicePeer = validPeer({ id: 'from-service' })
     connection = { createPeer: vi.fn(() => servicePeer) }
     expect(factory()).toBe(servicePeer)
+  })
+
+  it('mints a share-viewer principal with interactions disabled', () => {
+    const shareViewer = shareViewerPrincipal({
+      connectionId: 'connection-share',
+      peerDeviceId: 'guest-device',
+      authorization: 'host_share',
+      actorUserId: 'guest-user',
+      accessVersion: 3,
+      access: { observe: true, prompt: true },
+      shareId: 'share-01',
+      workspaceId: 'workspace-01',
+      workspaceName: 'Shared workspace',
+    })
+    expect(shareViewer).toMatchObject({
+      kind: 'share-viewer', shareId: 'share-01', actorUserId: 'guest-user',
+      accessVersion: 3, workspaceId: 'workspace-01', access: { observe: true, prompt: true },
+    })
+    const factory = createOwnerPeerFactory({}, undefined, undefined)
+    const peer = factory({ principal: shareViewer, interactions: 'none' })
+    expect(peer?.principal).toEqual(shareViewer)
+    expect(peer?.interactions).toBe('none')
   })
 
   it('mints isolated stand-in owner Peers bound to the plugin effect when official Peer creation is unavailable', async () => {

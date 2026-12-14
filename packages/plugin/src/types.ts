@@ -14,6 +14,13 @@ export interface AuthenticatedPeerChannel {
   readonly memberRelayUpload?: boolean
   readonly peerDeviceId: string
   readonly peerIdentityKey: string
+  readonly authorization?: 'account' | 'host_share'
+  readonly actorUserId?: string
+  readonly accessVersion?: number
+  readonly access?: Readonly<Record<string, boolean>>
+  readonly shareId?: string
+  readonly workspaceId?: string
+  readonly workspaceName?: string
   readonly sameLinkIpv6Endpoints?: (pair?: SameLinkIpv6Pair) => Promise<string[]>
   readonly lanWebAddress?: (pair?: SameLinkIpv6Pair) => Promise<string | undefined>
   readonly mode?: 'LAN' | 'P2P' | 'TURN' | 'Relay'

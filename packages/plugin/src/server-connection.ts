@@ -14,6 +14,7 @@ import {
   wireFromTransportTier,
   WEBRTC_RESUME_CAPABILITY,
   RELAY_RESUME_CAPABILITY,
+  REMOTE_HOST_SHARE_CAPABILITY,
   attentionDigestSchema,
   classifyControlClose,
   type AttentionDigest,
@@ -84,6 +85,13 @@ interface PendingTunnel {
   lease?: ControlLease
   connectionId: string
   membershipId: string
+  authorization: ConnectIncomingPayload['authorization']
+  actorUserId: string
+  accessVersion: number
+  access: Readonly<Record<string, boolean>>
+  shareId?: string
+  workspaceId?: string
+  workspaceName?: string
   peer: TrustedPeer
   preferredTransports: ConnectIncomingPayload['preferredTransports']
   noise: NoiseIkSession
@@ -734,8 +742,38 @@ export class HostServerConnection {
   private async handleConnectIncoming(payload: ConnectIncomingPayload): Promise<void> {
     const sourceSocket = this.socket
     let descriptor: AuthorizedPeerDevice
+    let membershipId: string
+    let actorUserId: string
+    let accessVersion = 1
+    let access: Readonly<Record<string, boolean>> = {}
+    let shareId: string | undefined
+    let workspaceId: string | undefined
+    let workspaceName: string | undefined
     try {
-      descriptor = await this.api.deviceFor(payload.clientDeviceId)
+      if (payload.authorization === 'host_share') {
+        if (!this.hostCapabilities().includes(REMOTE_HOST_SHARE_CAPABILITY)
+          || payload.shareId === undefined || payload.accessVersion === undefined) {
+          throw new ServerApiError('HOST_SHARE_UNSUPPORTED', 'This Host cannot accept Host Share connections.', false)
+        }
+        const authorization = await this.api.hostClientAuthorization(this.identity.deviceId, payload.clientDeviceId)
+        descriptor = authorization.device
+        membershipId = authorization.membershipId
+        actorUserId = authorization.authorizedUserId
+        accessVersion = authorization.accessVersion
+        access = authorization.access
+        shareId = authorization.shareId
+        workspaceId = authorization.workspaceId
+        workspaceName = authorization.workspaceName
+        if (authorization.authorization !== 'host_share'
+          || shareId !== payload.shareId
+          || accessVersion !== payload.accessVersion) {
+          throw new ServerApiError('SHARE_GRANT_MISMATCH', 'The Host Share authorization changed.', false)
+        }
+      } else {
+        descriptor = await this.api.deviceFor(payload.clientDeviceId)
+        membershipId = descriptor.membershipId
+        actorUserId = descriptor.deviceId
+      }
     } catch (error) {
       if (this.socket !== sourceSocket) return
       this.sendControl('connect.rejected', { connectionId: payload.connectionId })
@@ -779,7 +817,7 @@ export class HostServerConnection {
     // when the operator opts in via config.rotatePinnedPeerKey.
     const rotateStalePin = stalePin
       && this.config.rotatePinnedPeerKey
-      && existing.membershipId === descriptor.membershipId
+      && existing.membershipId === membershipId
     if (stalePin && !rotateStalePin) {
       this.sendControl('connect.rejected', { connectionId: payload.connectionId })
       this.logger.warn('connection rejected by pinned peer identity', {
@@ -793,7 +831,7 @@ export class HostServerConnection {
       })
     }
     const peer = existing !== undefined && !stalePin
-      && existing.membershipId === descriptor.membershipId
+      && existing.membershipId === membershipId
       && existing.name === descriptor.name
       && existing.platform === descriptor.platform
       ? existing
@@ -802,7 +840,7 @@ export class HostServerConnection {
           name: descriptor.name,
           platform: descriptor.platform,
           publicKey: descriptor.identityKey,
-          membershipId: descriptor.membershipId,
+          membershipId,
         })
     if (this.socket !== sourceSocket) return
     const previous = this.tunnels.get(payload.connectionId)
@@ -819,7 +857,14 @@ export class HostServerConnection {
       recoveryTicket: this.negotiatedCapabilities.includes(WEBRTC_RESUME_CAPABILITY) ? payload.recoveryTicket : undefined,
       relayRecoveryTicket: this.negotiatedCapabilities.includes(RELAY_RESUME_CAPABILITY) ? payload.relayRecoveryTicket : undefined,
       connectionId: payload.connectionId,
-      membershipId: descriptor.membershipId,
+      membershipId,
+      authorization: payload.authorization,
+      actorUserId,
+      accessVersion,
+      access,
+      ...(shareId === undefined ? {} : { shareId }),
+      ...(workspaceId === undefined ? {} : { workspaceId }),
+      ...(workspaceName === undefined ? {} : { workspaceName }),
       peer,
       preferredTransports: payload.preferredTransports,
       noise,
@@ -1649,6 +1694,13 @@ interface DrainingLeg {
 
 export class ServerNoiseChannel implements AuthenticatedPeerChannel {
   get memberRelayUpload(): boolean { return (this.tunnel.memberUploadExpiresAt ?? 0) > Date.now() }
+  get authorization(): 'account' | 'host_share' { return this.tunnel.authorization }
+  get actorUserId(): string { return this.tunnel.actorUserId }
+  get accessVersion(): number { return this.tunnel.accessVersion }
+  get access(): Readonly<Record<string, boolean>> { return this.tunnel.access }
+  get shareId(): string | undefined { return this.tunnel.shareId }
+  get workspaceId(): string | undefined { return this.tunnel.workspaceId }
+  get workspaceName(): string | undefined { return this.tunnel.workspaceName }
   private readonly sends = new SerialSend()
   readonly security
   readonly peerDeviceId: string
@@ -1927,7 +1979,10 @@ function requireHelloAck(value: unknown): HelloAckPayload {
 function requireConnectIncoming(value: unknown): ConnectIncomingPayload {
   const payload = requireObject(value)
   if (typeof payload.connectionId !== 'string' || typeof payload.clientDeviceId !== 'string'
-    || typeof payload.clientIdentityKey !== 'string' || payload.authorization !== 'account'
+    || typeof payload.clientIdentityKey !== 'string'
+    || (payload.authorization !== 'account' && payload.authorization !== 'host_share')
+    || (payload.authorization === 'host_share'
+      && (typeof payload.shareId !== 'string' || !Number.isSafeInteger(payload.accessVersion) || (payload.accessVersion as number) <= 0))
     || !Array.isArray(payload.preferredTransports)) {
     throw new ControlConnectionError('INVALID_MESSAGE', 'connect.incoming payload is invalid.')
   }

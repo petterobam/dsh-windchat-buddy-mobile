@@ -204,6 +204,7 @@ export class RpcRouter {
     private readonly workspaceGit?: WorkspaceGitHost,
     private readonly attention?: AttentionPeerRoute,
     private readonly collaboration?: CollaborationPeerRoute,
+    private readonly guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
   ) {
     harnessRemote?.setCallAuthorizer?.(request => this.authorizeHarnessRemote(request))
     codex?.setCallAuthorizer?.(request => this.authorizeAgentMutation(request, 'codex'))
@@ -237,6 +238,9 @@ export class RpcRouter {
     if (!parsedPayload.success) return createRpcError(message.id, 'INVALID_MESSAGE', 'The RPC request payload is invalid.')
     if (!apiMethods.has(parsedPayload.data.method)) {
       return createRpcError(message.id, 'METHOD_NOT_FOUND', 'The requested method does not exist.')
+    }
+    if (this.guestAccess !== undefined && !this.guestMethodAllowed(parsedPayload.data.method, parsedPayload.data.params)) {
+      return createRpcError(message.id, 'REMOTE_ACCESS_DENIED', 'This action is not available to a Host Share participant.')
     }
     const request = message as RemoteMessage<RpcRequestPayload>
     if (this.active >= this.maxPending) {
@@ -273,6 +277,12 @@ export class RpcRouter {
     } finally {
       this.active -= 1
     }
+  }
+
+  private guestMethodAllowed(method: string, _params: unknown): boolean {
+    if (method.startsWith('collaboration.')) return true
+    if (method === 'harness.transport.describe' || method === 'harness.remote.call') return true
+    return false
   }
 
   private async invoke(method: string, params: unknown): Promise<unknown> {

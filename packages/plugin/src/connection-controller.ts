@@ -24,6 +24,13 @@ export interface PeerConnectionContext {
   createTransportUpgradeHost?: AuthenticatedPeerChannel['createTransportUpgradeHost']
   connectionId: string
   peerDeviceId: string
+  authorization?: 'account' | 'host_share'
+  actorUserId?: string
+  accessVersion?: number
+  access?: Readonly<Record<string, boolean>>
+  shareId?: string
+  workspaceId?: string
+  workspaceName?: string
 }
 
 export interface ConnectedPeer {
@@ -95,7 +102,23 @@ export class ConnectionController {
     await Promise.all(replaced.map(connection => this.disconnect(connection, 'CONNECTION_REPLACED')))
 
     const router = this.createRouter(
-      { connectionId, peerDeviceId: channel.peerDeviceId, peerIdentityKey: channel.peerIdentityKey, memberRelayUpload: () => channel.memberRelayUpload === true, transportMode: () => channel.mode, sameLinkIpv6Endpoints: channel.sameLinkIpv6Endpoints?.bind(channel), lanWebAddress: channel.lanWebAddress?.bind(channel), createTransportUpgradeHost: channel.createTransportUpgradeHost?.bind(channel) },
+      {
+        connectionId,
+        peerDeviceId: channel.peerDeviceId,
+        peerIdentityKey: channel.peerIdentityKey,
+        memberRelayUpload: () => channel.memberRelayUpload === true,
+        transportMode: () => channel.mode,
+        sameLinkIpv6Endpoints: channel.sameLinkIpv6Endpoints?.bind(channel),
+        lanWebAddress: channel.lanWebAddress?.bind(channel),
+        createTransportUpgradeHost: channel.createTransportUpgradeHost?.bind(channel),
+        authorization: channel.authorization ?? 'account',
+        actorUserId: channel.actorUserId ?? channel.peerDeviceId,
+        accessVersion: channel.accessVersion ?? 1,
+        access: channel.access ?? {},
+        ...(channel.shareId === undefined ? {} : { shareId: channel.shareId }),
+        ...(channel.workspaceId === undefined ? {} : { workspaceId: channel.workspaceId }),
+        ...(channel.workspaceName === undefined ? {} : { workspaceName: channel.workspaceName }),
+      },
       message => this.sendTo(connectionId, channel, message),
     )
     const connection: ActiveConnection = {
