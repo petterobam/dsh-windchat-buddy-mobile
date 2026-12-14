@@ -116,6 +116,25 @@ describe('RpcRouter', () => {
     expect(call).not.toHaveBeenCalled()
   })
 
+  it('allows bounded Workspace edits only for the editor share level', async () => {
+    const apply = vi.fn(async () => ({ workspaceId: 'workspace-01', path: 'note.txt', bytes: 2, version: 'v2' }))
+    const fileEdit = { apply } as unknown as import('../src/workspace-file-edit.js').WorkspaceFileEditHost
+    const request = createRpcRequest('workspace.edit.apply' as never, {
+      workspaceId: 'workspace-01', path: 'note.txt', content: 'ok', expectedVersion: 'v1',
+    })
+    const viewer = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: false, editFiles: false }, workspaceId: 'workspace-01',
+    }, undefined, fileEdit)
+    expect(await viewer.handle(request)).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+    const editor = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: true, editFiles: true }, workspaceId: 'workspace-01',
+    }, () => ({ sandbox: 'read-only', approval: 'never' }), fileEdit)
+    expect((await editor.handle(request)).type).toBe('rpc.response')
+    expect(apply).toHaveBeenCalledWith({
+      workspaceId: 'workspace-01', path: 'note.txt', content: 'ok', expectedVersion: 'v1',
+    }, 'workspace-01')
+  })
+
   it('describes only the Host transports available on this encrypted connection', async () => {
     const capabilities = () => ['transport.relay', 'harness.remote.v1']
     const router = createRouter({}, undefined, undefined, capabilities)
@@ -726,8 +745,9 @@ function createRouter(
   pluginRoute?: PluginRouteBridge,
   collaboration?: import('../src/collaboration-lease-registry.js').CollaborationPeerRoute,
   acp?: AcpPeerBridge,
-  guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
+  guestAccess?: { readonly access: Readonly<Record<string, boolean>>; readonly workspaceId?: string },
   guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
+  fileEdit?: import('../src/workspace-file-edit.js').WorkspaceFileEditHost,
 ): RpcRouter {
   let authorize: ((request: unknown) => void) | undefined
   const call = overrides.call
@@ -745,6 +765,6 @@ function createRouter(
   return new RpcRouter(
     undefined, logger, undefined, bridge, capabilities, codex, acp, undefined,
     workspaceTypes, pluginRoute, undefined, undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess, guestSessionPermission,
+    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess, guestSessionPermission, fileEdit,
   )
 }

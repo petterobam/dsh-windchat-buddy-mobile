@@ -56,6 +56,7 @@ import {
 } from './collaboration-lease-registry.js'
 
 import type { SessionTransferPeer } from './session-transfer.js'
+import type { WorkspaceFileEditHost } from './workspace-file-edit.js'
 
 export { RpcError } from './safe-error.js'
 
@@ -113,6 +114,7 @@ const apiMethods = new Set([
   'collaboration.lease.takeover',
   'collaboration.follow',
   'collaboration.unfollow',
+  'workspace.edit.apply',
   'harness.remote.call',
   'harness.remote.transfer.open',
   'harness.remote.transfer.chunk',
@@ -204,8 +206,9 @@ export class RpcRouter {
     private readonly workspaceGit?: WorkspaceGitHost,
     private readonly attention?: AttentionPeerRoute,
     private readonly collaboration?: CollaborationPeerRoute,
-    private readonly guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
+    private readonly guestAccess?: { readonly access: Readonly<Record<string, boolean>>; readonly workspaceId?: string },
     private readonly guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
+    private readonly fileEdit?: WorkspaceFileEditHost,
   ) {
     harnessRemote?.setCallAuthorizer?.(request => this.authorizeHarnessRemote(request))
     codex?.setCallAuthorizer?.(request => this.authorizeAgentMutation(request, 'codex'))
@@ -290,6 +293,7 @@ export class RpcRouter {
       || method === 'collaboration.lease.renew' || method === 'collaboration.lease.release') return undefined
     if ((method === 'collaboration.lease.acquire' || method === 'collaboration.lease.takeover')
       && this.guestAccess?.access.prompt === true) return undefined
+    if (method === 'workspace.edit.apply') return this.guestAccess?.access.editFiles === true ? undefined : 'REMOTE_ACCESS_DENIED'
     if (method === 'harness.transport.describe') return undefined
     if (method !== 'harness.remote.call') return 'REMOTE_ACCESS_DENIED'
     if (!isRecord(params) || typeof params.endpoint !== 'string') return 'REMOTE_ACCESS_DENIED'
@@ -364,6 +368,10 @@ export class RpcRouter {
           if (bridge !== undefined) bridge.compactHistoryEnabled = compact
         }
         return { compact }
+      }
+      case 'workspace.edit.apply': {
+        if (this.fileEdit === undefined) throw new RpcError('FEATURE_NOT_SUPPORTED', 'Workspace editing is unavailable.')
+        return this.fileEdit.apply(params, this.guestAccess?.workspaceId)
       }
       case 'collaboration.describe': {
         emptyParamsSchema.parse(params)

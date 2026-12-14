@@ -64,6 +64,7 @@ import type { AcpPeerBridge, PublishAcpFrame } from './acp/peer-bridge.js'
 import { RpcError, workspaceFileFailure } from './safe-error.js'
 import { CodexWorkspaceBridge, CodexWorkspaceState, type RemoteTerminalSpawner } from './codex-workspace-bridge.js'
 import { CollaborationLeaseRegistry } from './collaboration-lease-registry.js'
+import { WorkspaceFileEditHost } from './workspace-file-edit.js'
 
 export interface HostConnectedClient {
   deviceId: string
@@ -109,6 +110,7 @@ export class HostPluginRuntime {
   private readonly attention: HostAttentionTracker
   private readonly sessionListCache?: HostSessionListCache
   private readonly shareViewerAccessDispose: () => void
+  private readonly workspaceFileEdit: WorkspaceFileEditHost
   private readonly codex: CodexRemoteDomain
   private readonly acp: AcpRemoteGateway
   private readonly codexWorkspaceState = new CodexWorkspaceState(key => TerminalPolicy.releaseOwner(this.terminalOwners, key))
@@ -149,6 +151,7 @@ export class HostPluginRuntime {
       : undefined
     this.shareViewerAccessDispose = installShareViewerAccess(remoteAccess, workspaceId =>
       this.sessionListCache?.sessionIdsForWorkspace(workspaceId) ?? [])
+    this.workspaceFileEdit = new WorkspaceFileEditHost(workspaceId => transferServices?.().workspaces?.get(workspaceId)?.path)
     this.attention = new HostAttentionTracker({
       localGateway,
       onDigest: digest => this.serverConnection?.publishAttentionDigest(digest),
@@ -363,8 +366,12 @@ export class HostPluginRuntime {
             ...(trustedPeer === undefined ? {} : { displayName: trustedPeer.name }),
           },
         },
-        context.authorization === 'host_share' ? { access: context.access ?? {} } : undefined,
+        context.authorization === 'host_share' ? {
+          access: context.access ?? {},
+          ...(context.workspaceId === undefined ? {} : { workspaceId: context.workspaceId }),
+        } : undefined,
         this.sessionPermission,
+        this.workspaceFileEdit,
       )
     }, this.logger, context => {
       this.collaborationLeases.holderDisconnected({

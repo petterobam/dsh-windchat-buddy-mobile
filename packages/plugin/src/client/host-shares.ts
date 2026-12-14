@@ -17,7 +17,7 @@ export function createHostSharePanel(React: ClientReact) {
     const [workspaces, setWorkspaces] = React.useState<Array<{ workspaceId: string; path: string; title: string }>>([])
     const [workspaceId, setWorkspaceId] = React.useState('')
     const [workspaceName, setWorkspaceName] = React.useState('')
-    const [mode, setMode] = React.useState<'viewer' | 'collaborator'>('viewer')
+    const [mode, setMode] = React.useState<'viewer' | 'collaborator' | 'editor'>('viewer')
     const [days, setDays] = React.useState(1)
     const [busy, setBusy] = React.useState(false)
     const [error, setError] = React.useState<string | undefined>(undefined)
@@ -76,7 +76,7 @@ export function createHostSharePanel(React: ClientReact) {
           const result = await props.control<HostShareView[]>('host.shares.create', {
             workspaceId: workspaceId.trim(),
             ...(workspaceName.trim() === '' ? {} : { workspaceName: workspaceName.trim() }),
-            access: { observe: true, prompt: mode === 'collaborator', editFiles: false },
+            access: { observe: true, prompt: mode !== 'viewer', editFiles: mode === 'editor' },
             expiresAt,
             maxDevices: 1,
           })
@@ -130,9 +130,10 @@ export function createHostSharePanel(React: ClientReact) {
         })),
         React.createElement('label', null, t('hostSharesMode'), React.createElement('select', {
           value: mode, disabled: busy || props.disabled,
-          onChange: (event: Event) => setMode((event.target as HTMLSelectElement).value as 'viewer' | 'collaborator'),
+          onChange: (event: Event) => setMode((event.target as HTMLSelectElement).value as 'viewer' | 'collaborator' | 'editor'),
         }, React.createElement('option', { value: 'viewer' }, t('hostSharesViewer')),
-        React.createElement('option', { value: 'collaborator' }, t('hostSharesCollaborator')))),
+        React.createElement('option', { value: 'collaborator' }, t('hostSharesCollaborator')),
+        React.createElement('option', { value: 'editor' }, t('hostSharesEditor')))),
         React.createElement('label', null, t('hostSharesExpiryDays'), React.createElement('input', {
           type: 'number', min: 1, max: 30, value: days, disabled: busy || props.disabled,
           onChange: (event: Event) => setDays(Number((event.target as HTMLInputElement).value) || 1),
@@ -142,6 +143,7 @@ export function createHostSharePanel(React: ClientReact) {
           onClick: () => void run('create'),
         }, t('hostSharesCreate'))),
       mode === 'collaborator' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesCollaboratorHint')) : null,
+      mode === 'editor' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesEditorHint')) : null,
       shares.length === 0 ? React.createElement('p', { className: 'dshRemoteSettingsState' }, t('hostSharesEmpty')) : null,
       ...shares.map(share => React.createElement('div', { key: share.id, className: 'dshRemoteManagedDeviceRow' },
         React.createElement('div', null,
