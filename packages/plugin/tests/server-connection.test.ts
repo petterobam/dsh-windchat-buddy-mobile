@@ -1,7 +1,7 @@
 import { ControlLease } from '@dsh-remote/webrtc'
 import { runScenarios, scenarioName } from '../../../scripts/test-scenarios.mjs'
 import { NoiseIkSession, createNoisePrologue, generateKeyPair, toBase64Url } from '@dsh-remote/crypto'
-import { createControlFrame, createRpcRequest, decodeMessage, encodeMessage, type RemoteMessage } from '@dsh-remote/protocol'
+import { createControlFrame, createRpcRequest, decodeMessage, encodeMessage, REMOTE_HOST_SHARE_CAPABILITY, type RemoteMessage } from '@dsh-remote/protocol'
 import { describe, expect, it, vi } from 'vitest'
 import type { ConnectionController } from '../src/connection-controller.js'
 import type { ResolvedConfig } from '../src/config.js'
@@ -36,6 +36,54 @@ class FakeWebSocket {
 }
 
 describe('HostServerConnection', () => {
+  it('validates a Host Share descriptor and passes its restricted context to the connection controller', async () => {
+    const socket = new FakeWebSocket()
+    const clientKeys = generateKeyPair()
+    const accepted: AuthenticatedPeerChannel[] = []
+    const peer = {
+      deviceId: 'guest-phone', name: 'Guest Phone', platform: 'android', publicKey: clientKeys.publicKey,
+      fingerprint: 'GUEST', membershipId: 'share-membership', trustedAt: 1,
+    }
+    const hostClientAuthorization = vi.fn(async () => ({
+      device: { ...peer, role: 'client' as const, identityKey: clientKeys.publicKey },
+      membershipId: 'share-membership', authorizedUserId: 'guest-user', authorization: 'host_share' as const,
+      accessVersion: 2, access: { observe: true, prompt: false, stopOwnTurn: false, editFiles: false, viewTerminal: false },
+      shareId: 'share-01', workspaceId: 'workspace-01', workspaceName: 'Shared',
+    }))
+    const api = {
+      baseUrl: 'https://remote.test', forgetHostGateway: async () => {}, discoverHostGateway: async () => undefined,
+      authenticate: async () => ({ accessToken: 'test-token' }),
+      hostClientAuthorization,
+    }
+    const server = new HostServerConnection(
+      config(),
+      { schemaVersion: 1, deviceId: 'host-1', name: 'Host', fingerprint: 'HOST', ...generateKeyPair() },
+      { trustedPeer: () => undefined, isPeerRevoked: () => false, isPeerSuspended: () => false, trustPeer: async () => peer } as unknown as IdentityStore,
+      api as unknown as HostServerApi,
+      { accept: async (channel: AuthenticatedPeerChannel) => { accepted.push(channel) }, close: async () => {} } as unknown as ConnectionController,
+      logger(),
+      () => socket,
+      undefined,
+      () => [REMOTE_HOST_SHARE_CAPABILITY],
+    )
+    try {
+      server.start()
+      await vi.waitFor(() => expect(socket.onopen).not.toBeNull())
+      socket.open()
+      socket.receive(createControlFrame('hello.ack', helloAck('share-control')))
+      await vi.waitFor(() => expect(server.isOnline()).toBe(true))
+      socket.receive(createControlFrame('connect.incoming', {
+        connectionId: 'share-connection', clientDeviceId: 'guest-phone', clientIdentityKey: clientKeys.publicKey,
+        authorization: 'host_share', shareId: 'share-01', accessVersion: 2,
+        preferredTransports: ['relay'],
+      }))
+      await vi.waitFor(() => expect(socket.sent.map(frame => JSON.parse(frame).type)).toContain('connect.accepted'))
+      expect(hostClientAuthorization).toHaveBeenCalledWith('host-1', 'guest-phone')
+    } finally {
+      await server.stop()
+    }
+  })
+
   it('applies device.updated to the local trusted peer name', async () => {
     const socket = new FakeWebSocket()
     const renamePeer = vi.fn(async () => undefined)
