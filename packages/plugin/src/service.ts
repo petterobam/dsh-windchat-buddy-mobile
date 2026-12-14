@@ -540,6 +540,32 @@ export class HostPluginRuntime {
     return [await api.revokeHostShare(shareId)]
   }
 
+  async listHostWorkspaces(): Promise<Array<{ workspaceId: string; path: string; title: string }>> {
+    const gateway = this.localGateway?.createPeer?.({ interactions: 'none' }) ?? this.localGateway
+    if (gateway === undefined) throw new RpcError('HARNESS_UNAVAILABLE', 'The Host Harness Gateway is unavailable.')
+    const lifetime = new AbortController()
+    const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(5_000)])
+    let iterator: AsyncIterator<unknown> | undefined
+    try {
+      const source = await gateway.open('workspace/follow', { args: {} }, signal)
+      iterator = source[Symbol.asyncIterator]()
+      const first = await iterator.next()
+      if (first.done || !isPlainRecord(first.value) || first.value.type !== 'baseline'
+        || !isPlainRecord(first.value.value) || !Array.isArray(first.value.value.items)) {
+        throw new RpcError('INVALID_MESSAGE', 'The Host returned an invalid Workspace baseline.')
+      }
+      return first.value.value.items.flatMap(item => {
+        if (!isPlainRecord(item) || typeof item.workspaceId !== 'string'
+          || typeof item.path !== 'string' || typeof item.title !== 'string') return []
+        return [{ workspaceId: item.workspaceId, path: item.path, title: item.title }]
+      })
+    } finally {
+      lifetime.abort('workspace-list-complete')
+      await iterator?.return?.().catch(() => undefined)
+      await gateway.dispose?.()
+    }
+  }
+
   async hasStoredAuthorization(): Promise<boolean> {
     return this.serverApi?.hasStoredAuthorization() ?? false
   }

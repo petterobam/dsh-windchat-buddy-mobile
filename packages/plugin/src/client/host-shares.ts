@@ -14,6 +14,7 @@ export function createHostSharePanel(React: ClientReact) {
   }): unknown {
     const { t } = props
     const [shares, setShares] = React.useState<HostShareView[]>([])
+    const [workspaces, setWorkspaces] = React.useState<Array<{ workspaceId: string; path: string; title: string }>>([])
     const [workspaceId, setWorkspaceId] = React.useState('')
     const [workspaceName, setWorkspaceName] = React.useState('')
     const [mode, setMode] = React.useState<'viewer' | 'collaborator'>('viewer')
@@ -43,9 +44,24 @@ export function createHostSharePanel(React: ClientReact) {
       }
     }
 
+    const refreshWorkspaces = async (): Promise<void> => {
+      try {
+        const next = await props.control<Array<{ workspaceId: string; path: string; title: string }>>('host.workspaces.list')
+        if (!mounted.current) return
+        setWorkspaces(next)
+        if (workspaceId === '' && next[0] !== undefined) {
+          setWorkspaceId(next[0].workspaceId)
+          if (workspaceName.trim() === '') setWorkspaceName(next[0].title)
+        }
+      } catch (reason) {
+        if (mounted.current) setError(messageOf(reason, t))
+      }
+    }
+
     React.useEffect(() => {
       if (props.disabled || !props.serverUrl) return
       void refresh()
+      void refreshWorkspaces()
     }, [props.serverUrl, props.disabled])
 
     const run = async (action: 'create' | 'revoke', shareId?: string): Promise<void> => {
@@ -97,10 +113,17 @@ export function createHostSharePanel(React: ClientReact) {
         React.createElement('strong', null, t('hostSharesTitle')),
         React.createElement('p', null, t('hostSharesHint'))),
       React.createElement('div', { className: 'dshRemotePairingCodeForm' },
-        React.createElement('label', null, t('hostSharesWorkspace'), React.createElement('input', {
-          type: 'text', value: workspaceId, disabled: busy || props.disabled,
-          onChange: (event: Event) => setWorkspaceId((event.target as HTMLInputElement).value),
-        })),
+        React.createElement('label', null, t('hostSharesWorkspace'), React.createElement('select', {
+          value: workspaceId, disabled: busy || props.disabled,
+          onChange: (event: Event) => {
+            const next = (event.target as HTMLSelectElement).value
+            setWorkspaceId(next)
+            const workspace = workspaces.find(item => item.workspaceId === next)
+            if (workspace !== undefined) setWorkspaceName(workspace.title)
+          },
+        }, ...workspaces.map(workspace => React.createElement('option', {
+          key: workspace.workspaceId, value: workspace.workspaceId,
+        }, workspace.title === '' ? workspace.path : workspace.title)))),
         React.createElement('label', null, t('hostSharesWorkspaceName'), React.createElement('input', {
           type: 'text', value: workspaceName, disabled: busy || props.disabled,
           onChange: (event: Event) => setWorkspaceName((event.target as HTMLInputElement).value),

@@ -66,6 +66,7 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
   const control = vi.fn(async (endpoint: string, payload?: unknown) => {
     calls.push({ endpoint, payload })
     if (endpoint === 'host.shares.list') return shares
+    if (endpoint === 'host.workspaces.list') return [{ workspaceId: 'workspace-1', path: '/tmp/workspace-1', title: 'Workspace One' }]
     if (endpoint === 'host.shares.create') {
       shares = [base]
       return shares
@@ -93,8 +94,7 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
       for (const child of node.children || []) walk(child)
     }
     walk(tree)
-    textInputs[0].props.onChange({ target: { value: 'workspace-1' } })
-    textInputs[1].props.onChange({ target: { value: 'Workspace One' } })
+    textInputs[0].props.onChange({ target: { value: 'Workspace One' } })
     tree = render()
     find(tree, node => node.type === 'button' && node.children?.includes('hostSharesCreate')).props.onClick()
     await vi.advanceTimersByTimeAsync(0)

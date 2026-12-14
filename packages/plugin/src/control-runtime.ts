@@ -192,6 +192,12 @@ export class PluginControlRuntime {
         }
         return ok(await this.host.hostSharesControl(action, input))
       }
+      if (endpoint === 'host.workspaces.list') {
+        if (this.host?.listHostWorkspaces === undefined) throw new ClientModeError('METHOD_NOT_ALLOWED', 'Host Workspaces are unavailable.')
+        const input = record(payload)
+        if (Object.keys(input).length !== 0) throw new ClientModeError('INVALID_MESSAGE', 'Invalid Host Workspace request.')
+        return ok(await this.host.listHostWorkspaces())
+      }
       if (endpoint === 'settings.development.set') return ok(await this.setDevelopment(payload))
       if (endpoint === 'settings.appearance.set') return ok(await this.setAppearance(payload))
       if (endpoint === 'settings.get') return ok(await this.settingsView())
