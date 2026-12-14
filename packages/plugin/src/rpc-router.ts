@@ -665,10 +665,12 @@ export class RpcRouter {
     return collaborationInteractionsResultSchema.parse({
       version: 1,
       revision: attention?.revision ?? 0,
-      interactions: [...interactions.values()].sort((left, right) =>
-        right.updatedAt - left.updatedAt
-        || left.sessionId.localeCompare(right.sessionId)
-        || left.kind.localeCompare(right.kind)),
+      interactions: [...interactions.values()]
+        .sort((left, right) =>
+          right.updatedAt - left.updatedAt
+          || left.sessionId.localeCompare(right.sessionId)
+          || left.kind.localeCompare(right.kind))
+        .slice(0, 64),
     })
   }
 

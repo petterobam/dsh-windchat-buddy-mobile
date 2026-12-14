@@ -146,6 +146,39 @@ describe('RpcRouter', () => {
     expect(denied).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
   })
 
+  it('caps guest interaction summaries and keeps the wire bounded', async () => {
+    const sessions = Array.from({ length: 70 }, (_, index) => `session-${index}`)
+    const attention = {
+      list: () => ({
+        revision: 11,
+        digest: {} as never,
+        items: sessions.map((sessionId, index) => ({
+          id: `owner-${index}`,
+          backend: 'harness',
+          mode: 'agent',
+          sessionId,
+          sessionTitle: `Private title ${index}`,
+          status: 'waiting_approval',
+          summary: `Private command ${index}`,
+          updatedAt: index,
+        })),
+      } as never),
+      follow: vi.fn(), unfollow: vi.fn(), resolveToken: vi.fn(), ackUnread: vi.fn(), close: vi.fn(),
+    } satisfies import('../src/attention-tracker.js').AttentionPeerRoute
+    const router = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: false }, workspaceId: 'workspace-01', sessionIds: () => sessions,
+    }, undefined, undefined, attention)
+
+    const response = await router.handle(createRpcRequest('collaboration.interactions' as never, {}))
+    const interactions = (response.payload as { result: { interactions: Array<{ sessionId: string; updatedAt: number }> } })
+      .result.interactions
+    expect(interactions).toHaveLength(64)
+    expect(interactions[0]).toMatchObject({ sessionId: 'session-69', updatedAt: 69 })
+    expect(interactions[63]).toMatchObject({ sessionId: 'session-6', updatedAt: 6 })
+    expect(JSON.stringify(response).length).toBeLessThan(32_000)
+    expect(JSON.stringify(response)).not.toMatch(/Private title|Private command/)
+  })
+
   it('denies the owner-only file, terminal, plugin and approval matrix for a collaborator', async () => {
     const call = vi.fn(async () => ({ rpcId: 'must-not-run', result: { ok: true, value: {} } }))
     const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
