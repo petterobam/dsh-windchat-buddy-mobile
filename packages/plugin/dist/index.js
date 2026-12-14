@@ -99240,18 +99240,24 @@ var CodexPeerBridge = class {
     maxActiveTransfers: MAX_ACTIVE_TRANSFERS
   });
   closed = false;
+  callAuthorizer;
   async call(input4) {
     return this.callDomain(input4, true);
   }
+  setCallAuthorizer(authorizer) {
+    this.callAuthorizer = authorizer;
+  }
   async callDomain(input4, logFailure) {
     this.requireOpen();
+    const { request: request2, authorization } = splitCollaborationLease(input4);
+    this.callAuthorizer?.(authorization);
     try {
-      const result = await previewCall(this, input4, (value) => this.domain.call(this.context.connectionId, value));
-      return this.compactHistoryEnabled && safeMethod(input4) === "dsh/sessionHistory" ? compactHistory(result) : result;
+      const result = await previewCall(this, request2, (value) => this.domain.call(this.context.connectionId, value));
+      return this.compactHistoryEnabled && safeMethod(request2) === "dsh/sessionHistory" ? compactHistory(result) : result;
     } catch (error62) {
       if (logFailure) {
         this.logger?.warn("Codex call failed", {
-          method: safeMethod(input4),
+          method: safeMethod(request2),
           code: safeErrorCode2(error62)
         });
       }
@@ -99499,6 +99505,19 @@ function isResponseTooLargeError(error62) {
 }
 function safeMethod(input4) {
   return isRecord13(input4) && typeof input4.method === "string" ? input4.method : "invalid";
+}
+function splitCollaborationLease(input4) {
+  if (!isRecord13(input4)) return { request: input4, authorization: { method: "invalid", params: void 0 } };
+  const { collaborationLease, ...request2 } = input4;
+  const lease = isRecord13(collaborationLease) && typeof collaborationLease.leaseId === "string" && typeof collaborationLease.generation === "number" && Number.isSafeInteger(collaborationLease.generation) ? { leaseId: collaborationLease.leaseId, generation: collaborationLease.generation } : void 0;
+  return {
+    request: request2,
+    authorization: {
+      method: typeof input4.method === "string" ? input4.method : "invalid",
+      params: input4.params,
+      ...lease === void 0 ? {} : { collaborationLease: lease }
+    }
+  };
 }
 
 // packages/plugin/src/codex/thread-lifecycle.ts
@@ -107758,22 +107777,28 @@ var AcpPeerBridge = class {
   });
   historyCommits = /* @__PURE__ */ new Map();
   closed = false;
+  callAuthorizer;
   async call(input4) {
     return this.callDomain(input4, true);
+  }
+  setCallAuthorizer(authorizer) {
+    this.callAuthorizer = authorizer;
   }
   async publishArchived(data2) {
     if (!this.closed) await this.publish("agent.acp.catalog.changed", data2);
   }
   async callDomain(input4, logFailure, signal) {
     this.requireOpen();
+    const { request: request2, authorization } = splitCollaborationLease2(input4);
+    this.callAuthorizer?.(authorization);
     try {
-      const result = await this.domain.call(this.context.connectionId, input4, signal);
+      const result = await this.domain.call(this.context.connectionId, request2, signal);
       signal?.throwIfAborted();
-      return this.compactHistoryEnabled && safeMethod2(input4) === "dsh/sessionHistory" ? compactHistory(result) : result;
+      return this.compactHistoryEnabled && safeMethod2(request2) === "dsh/sessionHistory" ? compactHistory(result) : result;
     } catch (error62) {
       if (logFailure) {
         this.logger?.warn("Cursor call failed", {
-          method: safeMethod2(input4),
+          method: safeMethod2(request2),
           code: safeErrorCode3(error62)
         });
       }
@@ -107992,6 +108017,19 @@ function safeErrorCode3(error62) {
 }
 function safeMethod2(input4) {
   return isRecord23(input4) && typeof input4.method === "string" ? input4.method : "invalid";
+}
+function splitCollaborationLease2(input4) {
+  if (!isRecord23(input4)) return { request: input4, authorization: { method: "invalid", params: void 0 } };
+  const { collaborationLease, ...request2 } = input4;
+  const lease = isRecord23(collaborationLease) && typeof collaborationLease.leaseId === "string" && typeof collaborationLease.generation === "number" && Number.isSafeInteger(collaborationLease.generation) ? { leaseId: collaborationLease.leaseId, generation: collaborationLease.generation } : void 0;
+  return {
+    request: request2,
+    authorization: {
+      method: typeof input4.method === "string" ? input4.method : "invalid",
+      params: input4.params,
+      ...lease === void 0 ? {} : { collaborationLease: lease }
+    }
+  };
 }
 
 // packages/plugin/src/acp/workspace-store.ts
@@ -116069,6 +116107,18 @@ var COLLABORATION_MUTATION_ENDPOINTS = /* @__PURE__ */ new Set([
   "session/selectPermission",
   "session/initializeDefaultModel"
 ]);
+var CODEX_COLLABORATION_MUTATIONS = /* @__PURE__ */ new Set([
+  "turn/start",
+  "turn/steer",
+  "turn/interrupt",
+  "thread/settings/update"
+]);
+var ACP_COLLABORATION_MUTATIONS = /* @__PURE__ */ new Set([
+  "session/prompt",
+  "session/cancel",
+  "dsh/selectModel",
+  "session/set_mode"
+]);
 var apiMethods = /* @__PURE__ */ new Set([
   ...sessionTransferMethods,
   ...attentionRpcMethods,
@@ -116164,6 +116214,8 @@ var RpcRouter = class {
     this.attention = attention;
     this.collaboration = collaboration;
     harnessRemote?.setCallAuthorizer?.((request2) => this.authorizeHarnessRemote(request2));
+    codex?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "codex"));
+    acp?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "acp"));
   }
   active = 0;
   collaborationUnsubscribe;
@@ -116487,6 +116539,27 @@ var RpcRouter = class {
       const route = this.requireCollaboration();
       const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder);
       if (lease.resource !== "session-turn" || lease.resourceId !== sessionId) {
+        throw new RpcError("SESSION_LEASE_REQUIRED", "The collaboration lease does not cover this session.");
+      }
+    } catch (error62) {
+      if (error62 instanceof CollaborationLeaseError) throw new RpcError(error62.code, error62.message);
+      throw error62;
+    }
+  }
+  authorizeAgentMutation(request2, provider) {
+    if ((this.collaboration?.peerCount() ?? 0) <= 1) return;
+    const mutations = provider === "codex" ? CODEX_COLLABORATION_MUTATIONS : ACP_COLLABORATION_MUTATIONS;
+    if (!mutations.has(request2.method)) return;
+    const params = isRecord28(request2.params) ? request2.params : {};
+    const resourceId = provider === "codex" ? typeof params.threadId === "string" ? params.threadId : void 0 : typeof params.sessionId === "string" ? params.sessionId : void 0;
+    const reference = request2.collaborationLease;
+    if (resourceId === void 0 || reference === void 0) {
+      throw new RpcError("SESSION_LEASE_REQUIRED", "A collaboration lease is required while multiple clients are connected.");
+    }
+    try {
+      const route = this.requireCollaboration();
+      const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder);
+      if (lease.resource !== "session-turn" || lease.resourceId !== resourceId) {
         throw new RpcError("SESSION_LEASE_REQUIRED", "The collaboration lease does not cover this session.");
       }
     } catch (error62) {

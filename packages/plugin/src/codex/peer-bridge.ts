@@ -24,6 +24,7 @@ import type { SafeLogger } from '../logging.js'
 import { RpcError } from '../safe-error.js'
 import { MAX_BUFFERED_CODEX_FRAMES, type CodexRemoteDomain } from './domain.js'
 import { createTransferSchemas, PeerTransferStore } from '../virtual-peer-transfer.js'
+import type { CollaborationMutationAuthorizationRequest } from '../collaboration-lease-registry.js'
 
 export type PublishCodexFrame = (
   event: 'codex.app.frame' | 'codex.app.stream.closed',
@@ -64,6 +65,7 @@ export class CodexPeerBridge {
     maxActiveTransfers: MAX_ACTIVE_TRANSFERS,
   })
   private closed = false
+  private callAuthorizer?: (request: CollaborationMutationAuthorizationRequest) => void
 
   constructor(
     private readonly domain: CodexRemoteDomain,
@@ -76,15 +78,21 @@ export class CodexPeerBridge {
     return this.callDomain(input, true)
   }
 
+  setCallAuthorizer(authorizer: (request: CollaborationMutationAuthorizationRequest) => void): void {
+    this.callAuthorizer = authorizer
+  }
+
   private async callDomain(input: unknown, logFailure: boolean): Promise<unknown> {
     this.requireOpen()
+    const { request, authorization } = splitCollaborationLease(input)
+    this.callAuthorizer?.(authorization)
     try {
-      const result = await previewCall(this, input, value => this.domain.call(this.context.connectionId, value))
-      return this.compactHistoryEnabled && safeMethod(input) === 'dsh/sessionHistory' ? compactHistory(result) : result
+      const result = await previewCall(this, request, value => this.domain.call(this.context.connectionId, value))
+      return this.compactHistoryEnabled && safeMethod(request) === 'dsh/sessionHistory' ? compactHistory(result) : result
     } catch (error) {
       if (logFailure) {
         this.logger?.warn('Codex call failed', {
-          method: safeMethod(input),
+          method: safeMethod(request),
           code: safeErrorCode(error),
         })
       }
@@ -356,4 +364,26 @@ function isResponseTooLargeError(error: unknown): boolean {
 
 function safeMethod(input: unknown): string {
   return isRecord(input) && typeof input.method === 'string' ? input.method : 'invalid'
+}
+
+function splitCollaborationLease(input: unknown): {
+  request: unknown
+  authorization: CollaborationMutationAuthorizationRequest
+} {
+  if (!isRecord(input)) return { request: input, authorization: { method: 'invalid', params: undefined } }
+  const { collaborationLease, ...request } = input
+  const lease = isRecord(collaborationLease)
+    && typeof collaborationLease.leaseId === 'string'
+    && typeof collaborationLease.generation === 'number'
+    && Number.isSafeInteger(collaborationLease.generation)
+    ? { leaseId: collaborationLease.leaseId, generation: collaborationLease.generation }
+    : undefined
+  return {
+    request,
+    authorization: {
+      method: typeof input.method === 'string' ? input.method : 'invalid',
+      params: input.params,
+      ...(lease === undefined ? {} : { collaborationLease: lease }),
+    },
+  }
 }

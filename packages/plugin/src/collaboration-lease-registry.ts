@@ -57,6 +57,12 @@ export interface CollaborationPeerRoute {
   publishEvent: (event: unknown) => Promise<void>
 }
 
+export interface CollaborationMutationAuthorizationRequest {
+  method: string
+  params: unknown
+  collaborationLease?: { leaseId: string; generation: number }
+}
+
 export interface CollaborationResourceState {
   resource: CollaborationLeaseResource
   resourceId: string

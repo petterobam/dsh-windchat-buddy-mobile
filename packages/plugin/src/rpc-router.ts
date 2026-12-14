@@ -49,6 +49,7 @@ import type { PluginRouteBridge } from './plugin-route-bridge.js'
 import type { RemoteCompactionOperations, RemoteCompactionOwner } from './remote-compaction-operations.js'
 import {
   CollaborationLeaseError,
+  type CollaborationMutationAuthorizationRequest,
   type CollaborationPeerRoute,
   type CollaborationLease as InternalCollaborationLease,
 } from './collaboration-lease-registry.js'
@@ -76,6 +77,18 @@ const COLLABORATION_MUTATION_ENDPOINTS = new Set([
   'session/selectModel',
   'session/selectPermission',
   'session/initializeDefaultModel',
+])
+const CODEX_COLLABORATION_MUTATIONS = new Set([
+  'turn/start',
+  'turn/steer',
+  'turn/interrupt',
+  'thread/settings/update',
+])
+const ACP_COLLABORATION_MUTATIONS = new Set([
+  'session/prompt',
+  'session/cancel',
+  'dsh/selectModel',
+  'session/set_mode',
 ])
 const apiMethods = new Set([
   ...sessionTransferMethods,
@@ -186,6 +199,8 @@ export class RpcRouter {
     private readonly collaboration?: CollaborationPeerRoute,
   ) {
     harnessRemote?.setCallAuthorizer?.(request => this.authorizeHarnessRemote(request))
+    codex?.setCallAuthorizer?.(request => this.authorizeAgentMutation(request, 'codex'))
+    acp?.setCallAuthorizer?.(request => this.authorizeAgentMutation(request, 'acp'))
   }
 
   async closePeerStreams(): Promise<void> {
@@ -481,6 +496,33 @@ export class RpcRouter {
       const route = this.requireCollaboration()
       const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder)
       if (lease.resource !== 'session-turn' || lease.resourceId !== sessionId) {
+        throw new RpcError('SESSION_LEASE_REQUIRED', 'The collaboration lease does not cover this session.')
+      }
+    } catch (error) {
+      if (error instanceof CollaborationLeaseError) throw new RpcError(error.code, error.message)
+      throw error
+    }
+  }
+
+  private authorizeAgentMutation(
+    request: CollaborationMutationAuthorizationRequest,
+    provider: 'codex' | 'acp',
+  ): void {
+    if ((this.collaboration?.peerCount() ?? 0) <= 1) return
+    const mutations = provider === 'codex' ? CODEX_COLLABORATION_MUTATIONS : ACP_COLLABORATION_MUTATIONS
+    if (!mutations.has(request.method)) return
+    const params = isRecord(request.params) ? request.params : {}
+    const resourceId = provider === 'codex'
+      ? typeof params.threadId === 'string' ? params.threadId : undefined
+      : typeof params.sessionId === 'string' ? params.sessionId : undefined
+    const reference = request.collaborationLease
+    if (resourceId === undefined || reference === undefined) {
+      throw new RpcError('SESSION_LEASE_REQUIRED', 'A collaboration lease is required while multiple clients are connected.')
+    }
+    try {
+      const route = this.requireCollaboration()
+      const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder)
+      if (lease.resource !== 'session-turn' || lease.resourceId !== resourceId) {
         throw new RpcError('SESSION_LEASE_REQUIRED', 'The collaboration lease does not cover this session.')
       }
     } catch (error) {

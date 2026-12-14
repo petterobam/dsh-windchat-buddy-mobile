@@ -23,6 +23,7 @@ import type { SafeLogger } from '../logging.js'
 import { RpcError } from '../safe-error.js'
 import type { AcpRemoteGateway } from './gateway.js'
 import { createTransferSchemas, PeerTransferStore } from '../virtual-peer-transfer.js'
+import type { CollaborationMutationAuthorizationRequest } from '../collaboration-lease-registry.js'
 
 export type PublishAcpFrame = (
   event: 'agent.acp.frame' | 'agent.acp.stream.closed' | 'agent.acp.catalog.changed',
@@ -59,6 +60,7 @@ export class AcpPeerBridge {
   })
   private readonly historyCommits = new Map<string, AbortController>()
   private closed = false
+  private callAuthorizer?: (request: CollaborationMutationAuthorizationRequest) => void
 
   constructor(
     private readonly domain: AcpRemoteGateway,
@@ -71,20 +73,26 @@ export class AcpPeerBridge {
     return this.callDomain(input, true)
   }
 
+  setCallAuthorizer(authorizer: (request: CollaborationMutationAuthorizationRequest) => void): void {
+    this.callAuthorizer = authorizer
+  }
+
   async publishArchived(data: AcpSessionArchivedData): Promise<void> {
     if (!this.closed) await this.publish('agent.acp.catalog.changed', data)
   }
 
   private async callDomain(input: unknown, logFailure: boolean, signal?: AbortSignal): Promise<unknown> {
     this.requireOpen()
+    const { request, authorization } = splitCollaborationLease(input)
+    this.callAuthorizer?.(authorization)
     try {
-      const result = await this.domain.call(this.context.connectionId, input, signal)
+      const result = await this.domain.call(this.context.connectionId, request, signal)
       signal?.throwIfAborted()
-      return this.compactHistoryEnabled && safeMethod(input) === 'dsh/sessionHistory' ? compactHistory(result) : result
+      return this.compactHistoryEnabled && safeMethod(request) === 'dsh/sessionHistory' ? compactHistory(result) : result
     } catch (error) {
       if (logFailure) {
         this.logger?.warn('Cursor call failed', {
-          method: safeMethod(input),
+          method: safeMethod(request),
           code: safeErrorCode(error),
         })
       }
@@ -315,4 +323,26 @@ function safeErrorCode(error: unknown): string {
 
 function safeMethod(input: unknown): string {
   return isRecord(input) && typeof input.method === 'string' ? input.method : 'invalid'
+}
+
+function splitCollaborationLease(input: unknown): {
+  request: unknown
+  authorization: CollaborationMutationAuthorizationRequest
+} {
+  if (!isRecord(input)) return { request: input, authorization: { method: 'invalid', params: undefined } }
+  const { collaborationLease, ...request } = input
+  const lease = isRecord(collaborationLease)
+    && typeof collaborationLease.leaseId === 'string'
+    && typeof collaborationLease.generation === 'number'
+    && Number.isSafeInteger(collaborationLease.generation)
+    ? { leaseId: collaborationLease.leaseId, generation: collaborationLease.generation }
+    : undefined
+  return {
+    request,
+    authorization: {
+      method: typeof input.method === 'string' ? input.method : 'invalid',
+      params: input.params,
+      ...(lease === undefined ? {} : { collaborationLease: lease }),
+    },
+  }
 }
