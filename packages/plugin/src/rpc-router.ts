@@ -22,6 +22,8 @@ import {
   REMOTE_DEVICE_METADATA_CAPABILITY,
   REMOTE_MULTI_CLIENT_CAPABILITY,
   REMOTE_COLLABORATION_CAPABILITY,
+  REMOTE_COLLABORATION_INTERACTIONS_CAPABILITY,
+  collaborationInteractionsResultSchema,
   collaborationDescribeResultSchema,
   collaborationLeaseAcquireRequestSchema,
   collaborationLeaseReleaseRequestSchema,
@@ -108,6 +110,7 @@ const apiMethods = new Set([
   'dsh.web.lan.direct.close',
   'remote.history.configure',
   'collaboration.describe',
+  'collaboration.interactions',
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
@@ -206,7 +209,11 @@ export class RpcRouter {
     private readonly workspaceGit?: WorkspaceGitHost,
     private readonly attention?: AttentionPeerRoute,
     private readonly collaboration?: CollaborationPeerRoute,
-    private readonly guestAccess?: { readonly access: Readonly<Record<string, boolean>>; readonly workspaceId?: string },
+    private readonly guestAccess?: {
+      readonly access: Readonly<Record<string, boolean>>
+      readonly workspaceId?: string
+      readonly sessionIds?: () => readonly string[]
+    },
     private readonly guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
     private readonly fileEdit?: WorkspaceFileEditHost,
   ) {
@@ -291,6 +298,9 @@ export class RpcRouter {
   private guestMethodDenial(method: string, params: unknown): string | undefined {
     if (method === 'collaboration.describe' || method === 'collaboration.follow' || method === 'collaboration.unfollow'
       || method === 'collaboration.lease.renew' || method === 'collaboration.lease.release') return undefined
+    if (method === 'collaboration.interactions') {
+      return this.guestAccess?.access.observe === true ? undefined : 'REMOTE_ACCESS_DENIED'
+    }
     if ((method === 'collaboration.lease.acquire' || method === 'collaboration.lease.takeover')
       && this.guestAccess?.access.prompt === true) return undefined
     if (method === 'workspace.edit.apply') return this.guestAccess?.access.editFiles === true ? undefined : 'REMOTE_ACCESS_DENIED'
@@ -343,6 +353,8 @@ export class RpcRouter {
           ...(this.dshWeb?.available() ? [DSH_WEB_CAPABILITY] : []),
           ...(this.transportUpgrade === undefined ? [] : [TRANSPORT_UPGRADE_CAPABILITY]),
           ...(this.attention === undefined ? [] : [ATTENTION_INBOX_CAPABILITY]),
+          ...(this.attention === undefined || this.guestAccess?.access.observe !== true
+            ? [] : [REMOTE_COLLABORATION_INTERACTIONS_CAPABILITY]),
         ])]
         let workspaceTypes: RemoteWorkspaceTypeDescription[] | undefined
         if (this.workspaceTypes !== undefined) {
@@ -376,6 +388,10 @@ export class RpcRouter {
       case 'collaboration.describe': {
         emptyParamsSchema.parse(params)
         return this.collaborationCall(route => this.collaborationDescription(route))
+      }
+      case 'collaboration.interactions': {
+        emptyParamsSchema.parse(params)
+        return this.collaborationInteractions()
       }
       case 'collaboration.lease.acquire': {
         const request = collaborationLeaseAcquireRequestSchema.parse(params)
@@ -626,6 +642,34 @@ export class RpcRouter {
       if (error instanceof CollaborationLeaseError) throw new RpcError(error.code, error.message)
       throw error
     }
+  }
+
+  private collaborationInteractions() {
+    const allowedSessions = new Set(this.guestAccess?.sessionIds?.() ?? [])
+    const attention = this.attention?.list()
+    const interactions = new Map<string, { sessionId: string; kind: 'approval' | 'question'; updatedAt: number }>()
+    for (const item of attention?.items ?? []) {
+      if (!allowedSessions.has(item.sessionId)) continue
+      const kind = item.status === 'waiting_approval'
+        ? 'approval'
+        : item.status === 'waiting_question'
+          ? 'question'
+          : undefined
+      if (kind === undefined) continue
+      const key = `${kind}:${item.sessionId}`
+      const current = interactions.get(key)
+      if (current === undefined || item.updatedAt > current.updatedAt) {
+        interactions.set(key, { sessionId: item.sessionId, kind, updatedAt: item.updatedAt })
+      }
+    }
+    return collaborationInteractionsResultSchema.parse({
+      version: 1,
+      revision: attention?.revision ?? 0,
+      interactions: [...interactions.values()].sort((left, right) =>
+        right.updatedAt - left.updatedAt
+        || left.sessionId.localeCompare(right.sessionId)
+        || left.kind.localeCompare(right.kind)),
+    })
   }
 
   private collaborationDescription(route: CollaborationPeerRoute): CollaborationDescribeResult {

@@ -93,3 +93,21 @@ export const collaborationFollowResultSchema = collaborationDescribeResultSchema
   streamId: z.string().min(1).max(128),
 }).strict()
 export type CollaborationFollowResult = z.infer<typeof collaborationFollowResultSchema>
+
+export const collaborationInteractionKindSchema = z.enum(['approval', 'question'])
+export type CollaborationInteractionKind = z.infer<typeof collaborationInteractionKindSchema>
+
+/** A guest-safe waiting indicator. It deliberately carries no Host payload. */
+export const collaborationInteractionSummarySchema = z.object({
+  sessionId: z.string().min(1).max(256),
+  kind: collaborationInteractionKindSchema,
+  updatedAt: z.number().int().nonnegative().safe(),
+}).strict()
+export type CollaborationInteractionSummary = z.infer<typeof collaborationInteractionSummarySchema>
+
+export const collaborationInteractionsResultSchema = z.object({
+  version: z.literal(1),
+  revision: z.number().int().nonnegative().safe(),
+  interactions: z.array(collaborationInteractionSummarySchema).max(64),
+}).strict()
+export type CollaborationInteractionsResult = z.infer<typeof collaborationInteractionsResultSchema>

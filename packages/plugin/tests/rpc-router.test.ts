@@ -89,6 +89,63 @@ describe('RpcRouter', () => {
     expect(approvalBlocked).toMatchObject({ type: 'rpc.error', payload: { code: 'COLLABORATOR_READ_ONLY_REQUIRED' } })
   })
 
+  it('returns only bounded guest interaction summaries inside the shared sessions', async () => {
+    const attention = {
+      list: () => ({
+        revision: 9,
+        digest: {} as never,
+        items: [
+          {
+            id: 'owner-approval', backend: 'harness', mode: 'agent', sessionId: 'session-1',
+            sessionTitle: 'Owner secret title', status: 'waiting_approval', summary: 'rm -rf /private', updatedAt: 100,
+          },
+          {
+            id: 'owner-question', backend: 'harness', mode: 'agent', sessionId: 'session-1',
+            sessionTitle: 'Owner secret title', status: 'waiting_question', summary: 'private answer', updatedAt: 90,
+          },
+          {
+            id: 'outside', backend: 'harness', mode: 'agent', sessionId: 'session-outside',
+            sessionTitle: 'Outside', status: 'waiting_approval', updatedAt: 300,
+          },
+          {
+            id: 'running', backend: 'harness', mode: 'agent', sessionId: 'session-1',
+            sessionTitle: 'Owner secret title', status: 'running', updatedAt: 400,
+          },
+        ],
+      } as never),
+      follow: vi.fn(), unfollow: vi.fn(), resolveToken: vi.fn(), ackUnread: vi.fn(), close: vi.fn(),
+    } satisfies import('../src/attention-tracker.js').AttentionPeerRoute
+    const router = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: true }, workspaceId: 'workspace-01', sessionIds: () => ['session-1'],
+    }, () => ({ sandbox: 'read-only', approval: 'never' }), undefined, attention)
+
+    const response = await router.handle(createRpcRequest('collaboration.interactions' as never, {}))
+    expect(response).toMatchObject({
+      type: 'rpc.response',
+      payload: {
+        result: {
+          version: 1,
+          revision: 9,
+          interactions: [
+            { sessionId: 'session-1', kind: 'approval', updatedAt: 100 },
+            { sessionId: 'session-1', kind: 'question', updatedAt: 90 },
+          ],
+        },
+      },
+    })
+    const wire = JSON.stringify(response)
+    expect(wire).not.toMatch(/Owner secret title|rm -rf|private answer|session-outside/)
+    const description = await router.handle(createRpcRequest('harness.transport.describe', {}))
+    expect((description.payload as { result: { capabilities: string[] } }).result.capabilities)
+      .toContain('remote.collaboration.interactions.v1')
+
+    const hidden = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: false, prompt: false }, workspaceId: 'workspace-01', sessionIds: () => ['session-1'],
+    }, undefined, undefined, attention)
+    const denied = await hidden.handle(createRpcRequest('collaboration.interactions' as never, {}))
+    expect(denied).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+  })
+
   it('denies the owner-only file, terminal, plugin and approval matrix for a collaborator', async () => {
     const call = vi.fn(async () => ({ rpcId: 'must-not-run', result: { ok: true, value: {} } }))
     const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
@@ -745,9 +802,14 @@ function createRouter(
   pluginRoute?: PluginRouteBridge,
   collaboration?: import('../src/collaboration-lease-registry.js').CollaborationPeerRoute,
   acp?: AcpPeerBridge,
-  guestAccess?: { readonly access: Readonly<Record<string, boolean>>; readonly workspaceId?: string },
+  guestAccess?: {
+    readonly access: Readonly<Record<string, boolean>>
+    readonly workspaceId?: string
+    readonly sessionIds?: () => readonly string[]
+  },
   guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
   fileEdit?: import('../src/workspace-file-edit.js').WorkspaceFileEditHost,
+  attention?: import('../src/attention-tracker.js').AttentionPeerRoute,
 ): RpcRouter {
   let authorize: ((request: unknown) => void) | undefined
   const call = overrides.call
@@ -765,6 +827,6 @@ function createRouter(
   return new RpcRouter(
     undefined, logger, undefined, bridge, capabilities, codex, acp, undefined,
     workspaceTypes, pluginRoute, undefined, undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess, guestSessionPermission, fileEdit,
+    undefined, undefined, undefined, undefined, attention, collaboration, guestAccess, guestSessionPermission, fileEdit,
   )
 }

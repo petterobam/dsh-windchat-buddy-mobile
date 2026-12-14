@@ -45,6 +45,8 @@ export const REMOTE_MULTI_CLIENT_CAPABILITY = 'remote.multi-client.v1'
 export const REMOTE_DEVICE_METADATA_CAPABILITY = 'remote.device-metadata.v1'
 /** Host-side collaboration lease and roster protocol is available. */
 export const REMOTE_COLLABORATION_CAPABILITY = 'remote.collaboration.v1'
+/** Guest-safe approval/question waiting summaries are available. */
+export const REMOTE_COLLABORATION_INTERACTIONS_CAPABILITY = 'remote.collaboration.interactions.v1'
 /** Host can accept cross-account Host Share memberships through a restricted viewer principal. */
 export const REMOTE_HOST_SHARE_CAPABILITY = 'remote.host-share.v1'
 export const WEBRTC_LEASE_MS = 300_000
@@ -254,6 +256,7 @@ export const rpcMethods = [
   'dsh.web.lan.direct.close',
   'remote.history.configure',
   'collaboration.describe',
+  'collaboration.interactions',
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
@@ -637,6 +640,7 @@ export const controlCapabilities = [
   REMOTE_MULTI_CLIENT_CAPABILITY,
   REMOTE_DEVICE_METADATA_CAPABILITY,
   REMOTE_COLLABORATION_CAPABILITY,
+  REMOTE_COLLABORATION_INTERACTIONS_CAPABILITY,
 ] as const
 
 /**

@@ -368,7 +368,10 @@ export class HostPluginRuntime {
         },
         context.authorization === 'host_share' ? {
           access: context.access ?? {},
-          ...(context.workspaceId === undefined ? {} : { workspaceId: context.workspaceId }),
+          ...(context.workspaceId === undefined ? {} : {
+            workspaceId: context.workspaceId,
+            sessionIds: () => this.sessionListCache?.sessionIdsForWorkspace(context.workspaceId!) ?? [],
+          }),
         } : undefined,
         this.sessionPermission,
         this.workspaceFileEdit,

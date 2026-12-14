@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   collaborationDescribeResultSchema,
+  collaborationInteractionsResultSchema,
   collaborationLeaseAcquireRequestSchema,
   collaborationLeaseReleaseRequestSchema,
   collaborationLeaseRenewRequestSchema,
@@ -17,6 +18,19 @@ describe('collaboration protocol', () => {
     })).toThrow()
     expect(() => collaborationLeaseAcquireRequestSchema.parse({
       resource: 'session-turn', resourceId: 'session-1', expectedGeneration: -1,
+    })).toThrow()
+  })
+
+  it('validates bounded guest interaction summaries without host payloads', () => {
+    expect(collaborationInteractionsResultSchema.parse({
+      version: 1,
+      revision: 7,
+      interactions: [{ sessionId: 'session-1', kind: 'approval', updatedAt: 100 }],
+    })).toMatchObject({ interactions: [{ kind: 'approval' }] })
+    expect(() => collaborationInteractionsResultSchema.parse({
+      version: 1,
+      revision: 7,
+      interactions: [{ sessionId: 'session-1', kind: 'approval', updatedAt: 100, command: 'rm -rf' }],
     })).toThrow()
   })
 
