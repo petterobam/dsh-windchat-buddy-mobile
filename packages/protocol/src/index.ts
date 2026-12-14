@@ -255,6 +255,8 @@ export const rpcMethods = [
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
+  'collaboration.follow',
+  'collaboration.unfollow',
   'harness.api.call',
   'harness.api.transfer.open',
   'harness.api.transfer.chunk',
@@ -319,6 +321,7 @@ export const remoteEvents = [
   'acp.session.closed',
   'remote.transport.upgrade.ice',
   'attention.follow.event',
+  'collaboration.event',
 ] as const
 
 export const errorCodes = [

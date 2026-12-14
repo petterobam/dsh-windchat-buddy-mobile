@@ -63,6 +63,7 @@ export type CollaborationResourceState = z.infer<typeof collaborationResourceSta
 
 export const collaborationDescribeResultSchema = z.object({
   version: z.literal(1),
+  revision: z.number().int().nonnegative().safe(),
   self: collaborationLeaseHolderSchema,
   limits: z.object({
     maxWritersPerSession: z.literal(1),
@@ -72,3 +73,19 @@ export const collaborationDescribeResultSchema = z.object({
   resources: z.array(collaborationResourceStateSchema),
 }).strict()
 export type CollaborationDescribeResult = z.infer<typeof collaborationDescribeResultSchema>
+
+export const collaborationLeaseEventSchema = collaborationLeaseSchema.extend({
+  state: z.enum(['active', 'interrupting', 'expired', 'released']),
+}).strict()
+
+export const collaborationEventSchema = z.object({
+  revision: z.number().int().positive().safe(),
+  type: z.enum(['lease.acquired', 'lease.renewed', 'lease.released', 'lease.expired', 'lease.holder-disconnected']),
+  lease: collaborationLeaseEventSchema,
+}).strict()
+export type CollaborationEvent = z.infer<typeof collaborationEventSchema>
+
+export const collaborationFollowResultSchema = collaborationDescribeResultSchema.extend({
+  streamId: z.string().min(1).max(128),
+}).strict()
+export type CollaborationFollowResult = z.infer<typeof collaborationFollowResultSchema>

@@ -59,8 +59,8 @@ describe('RpcRouter', () => {
     const leases = new CollaborationLeaseRegistry()
     const alice = { connectionId: 'alice-connection', deviceId: 'alice-phone', displayName: 'Alice' }
     const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
-    const aliceRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2 })
-    const bobRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2 })
+    const aliceRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
+    const bobRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
 
     const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
@@ -105,8 +105,8 @@ describe('RpcRouter', () => {
     const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
     const aliceCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
     const bobCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
-    const aliceRouter = createRouter({ call: aliceCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2 })
-    const bobRouter = createRouter({ call: bobCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2 })
+    const aliceRouter = createRouter({ call: aliceCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
+    const bobRouter = createRouter({ call: bobCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
     const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
     }))
@@ -138,6 +138,38 @@ describe('RpcRouter', () => {
       payload: { args: { sessionId: 'session-1', prompt: 'hello' } },
       collaborationLease: leaseReference,
     })
+  })
+
+  it('follows collaboration revisions and stops pushing after unfollow', async () => {
+    const leases = new CollaborationLeaseRegistry()
+    const alice = { connectionId: 'alice-connection', deviceId: 'alice-phone' }
+    const publishEvent = vi.fn(async () => undefined)
+    const router = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, {
+      leases,
+      holder: alice,
+      peerCount: () => 2,
+      publishEvent,
+    })
+    const followed = await router.handle(createRpcRequest('collaboration.follow', {}))
+    expect(followed).toMatchObject({
+      type: 'rpc.response',
+      payload: { result: { version: 1, revision: 0, self: alice, streamId: expect.any(String) } },
+    })
+    await router.handle(createRpcRequest('collaboration.lease.acquire', {
+      resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
+    }))
+    expect(publishEvent).toHaveBeenCalledWith(expect.objectContaining({
+      revision: 1,
+      type: 'lease.acquired',
+      lease: expect.objectContaining({ resourceId: 'session-1', state: 'active' }),
+    }))
+    await router.handle(createRpcRequest('collaboration.unfollow', {}))
+    publishEvent.mockClear()
+    await router.handle(createRpcRequest('collaboration.lease.release', {
+      leaseId: (await leases.active())[0]!.leaseId,
+      generation: 1,
+    }))
+    expect(publishEvent).not.toHaveBeenCalled()
   })
 
   it('closes native streams with the peer connection', async () => {

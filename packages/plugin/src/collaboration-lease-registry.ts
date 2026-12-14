@@ -27,12 +27,13 @@ export interface AcquireCollaborationLeaseInput {
   renewable?: boolean
 }
 
-export type CollaborationLeaseEvent =
+type CollaborationLeaseEventData =
   | { type: 'lease.acquired'; lease: CollaborationLease }
   | { type: 'lease.renewed'; lease: CollaborationLease }
   | { type: 'lease.released'; lease: CollaborationLease }
   | { type: 'lease.expired'; lease: CollaborationLease }
   | { type: 'lease.holder-disconnected'; lease: CollaborationLease }
+export type CollaborationLeaseEvent = CollaborationLeaseEventData & { revision: number }
 
 export type CollaborationLeaseErrorCode =
   | 'SESSION_LEASE_REQUIRED'
@@ -53,6 +54,7 @@ export interface CollaborationPeerRoute {
   leases: CollaborationLeaseRegistry
   holder: CollaborationLeaseHolder
   peerCount: () => number
+  publishEvent: (event: unknown) => Promise<void>
 }
 
 export interface CollaborationResourceState {
@@ -100,6 +102,8 @@ export class CollaborationLeaseRegistry {
   private readonly disconnectGraceMs: number
   private readonly maxActiveLeases: number
   private readonly onChange?: (event: CollaborationLeaseEvent) => void
+  private readonly listeners = new Set<(event: CollaborationLeaseEvent) => void>()
+  private revision = 0
 
   constructor(options: CollaborationLeaseRegistryOptions = {}) {
     this.now = options.now ?? Date.now
@@ -113,6 +117,15 @@ export class CollaborationLeaseRegistry {
 
   get activeLimit(): number {
     return this.maxActiveLeases
+  }
+
+  get currentRevision(): number {
+    return this.revision
+  }
+
+  subscribe(listener: (event: CollaborationLeaseEvent) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
   }
 
   acquire(input: AcquireCollaborationLeaseInput): CollaborationLease {
@@ -302,8 +315,16 @@ export class CollaborationLeaseRegistry {
       : `SESSION_LEASE_${suffix}`
   }
 
-  private emit(event: CollaborationLeaseEvent): void {
-    this.onChange?.({ ...event, lease: cloneLease(event.lease) })
+  private emit(event: CollaborationLeaseEventData): void {
+    const published = { ...event, revision: ++this.revision, lease: cloneLease(event.lease) } as CollaborationLeaseEvent
+    this.onChange?.(published)
+    for (const listener of [...this.listeners]) {
+      try {
+        listener(published)
+      } catch {
+        // A dead peer subscriber must not affect lease state for other peers.
+      }
+    }
   }
 }
 

@@ -64910,6 +64910,7 @@ var collaborationResourceStateSchema = external_exports.object({
 }).strict();
 var collaborationDescribeResultSchema = external_exports.object({
   version: external_exports.literal(1),
+  revision: external_exports.number().int().nonnegative().safe(),
   self: collaborationLeaseHolderSchema,
   limits: external_exports.object({
     maxWritersPerSession: external_exports.literal(1),
@@ -64917,6 +64918,17 @@ var collaborationDescribeResultSchema = external_exports.object({
   }).strict(),
   leases: external_exports.array(collaborationLeaseSchema),
   resources: external_exports.array(collaborationResourceStateSchema)
+}).strict();
+var collaborationLeaseEventSchema = collaborationLeaseSchema.extend({
+  state: external_exports.enum(["active", "interrupting", "expired", "released"])
+}).strict();
+var collaborationEventSchema = external_exports.object({
+  revision: external_exports.number().int().positive().safe(),
+  type: external_exports.enum(["lease.acquired", "lease.renewed", "lease.released", "lease.expired", "lease.holder-disconnected"]),
+  lease: collaborationLeaseEventSchema
+}).strict();
+var collaborationFollowResultSchema = collaborationDescribeResultSchema.extend({
+  streamId: external_exports.string().min(1).max(128)
 }).strict();
 
 // packages/protocol/dist/workspace-git.js
@@ -65262,6 +65274,8 @@ var rpcMethods = [
   "collaboration.lease.acquire",
   "collaboration.lease.renew",
   "collaboration.lease.release",
+  "collaboration.follow",
+  "collaboration.unfollow",
   "harness.api.call",
   "harness.api.transfer.open",
   "harness.api.transfer.chunk",
@@ -115535,6 +115549,9 @@ function shortId2(value) {
   return value.length <= 12 ? value : `${value.slice(0, 8)}\u2026${value.slice(-4)}`;
 }
 
+// packages/plugin/src/rpc-router.ts
+import { randomUUID as randomUUID20 } from "node:crypto";
+
 // packages/plugin/src/transport-upgrade.ts
 var DEFAULT_ACTIVATE_CONNECT_TIMEOUT_MS = 3e3;
 var DEFAULT_ATTEMPT_TTL_MS = 2e4;
@@ -115825,6 +115842,8 @@ var CollaborationLeaseRegistry = class {
   disconnectGraceMs;
   maxActiveLeases;
   onChange;
+  listeners = /* @__PURE__ */ new Set();
+  revision = 0;
   constructor(options = {}) {
     this.now = options.now ?? Date.now;
     this.createId = options.createId ?? randomUUID19;
@@ -115836,6 +115855,13 @@ var CollaborationLeaseRegistry = class {
   }
   get activeLimit() {
     return this.maxActiveLeases;
+  }
+  get currentRevision() {
+    return this.revision;
+  }
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
   acquire(input4) {
     const now = this.now();
@@ -115999,7 +116025,14 @@ var CollaborationLeaseRegistry = class {
     return resource === "terminal-input" ? suffix === "OWNED" ? "TERMINAL_LEASE_REQUIRED" : suffix === "EXPIRED" ? "TERMINAL_LEASE_REQUIRED" : "TERMINAL_LEASE_REQUIRED" : `SESSION_LEASE_${suffix}`;
   }
   emit(event2) {
-    this.onChange?.({ ...event2, lease: cloneLease(event2.lease) });
+    const published = { ...event2, revision: ++this.revision, lease: cloneLease(event2.lease) };
+    this.onChange?.(published);
+    for (const listener of [...this.listeners]) {
+      try {
+        listener(published);
+      } catch {
+      }
+    }
   }
 };
 function resourceKey(resource, resourceId) {
@@ -116050,6 +116083,8 @@ var apiMethods = /* @__PURE__ */ new Set([
   "collaboration.lease.acquire",
   "collaboration.lease.renew",
   "collaboration.lease.release",
+  "collaboration.follow",
+  "collaboration.unfollow",
   "harness.remote.call",
   "harness.remote.transfer.open",
   "harness.remote.transfer.chunk",
@@ -116131,7 +116166,10 @@ var RpcRouter = class {
     harnessRemote?.setCallAuthorizer?.((request2) => this.authorizeHarnessRemote(request2));
   }
   active = 0;
+  collaborationUnsubscribe;
   async closePeerStreams() {
+    this.collaborationUnsubscribe?.();
+    this.collaborationUnsubscribe = void 0;
     this.lanWeb?.dispose();
     this.attention?.close();
     this.loopback?.closeAll();
@@ -116273,6 +116311,30 @@ var RpcRouter = class {
           route.leases.release(request2.leaseId, route.holder);
           return { leaseId: lease.leaseId, generation: lease.generation, released: true };
         });
+      }
+      case "collaboration.follow": {
+        emptyParamsSchema.parse(params);
+        return this.collaborationCall((route) => {
+          this.collaborationUnsubscribe?.();
+          const streamId = randomUUID20();
+          this.collaborationUnsubscribe = route.leases.subscribe((event2) => {
+            void route.publishEvent({
+              revision: event2.revision,
+              type: event2.type,
+              lease: this.collaborationLeaseView(event2.lease, false)
+            }).catch(() => void 0);
+          });
+          return {
+            ...this.collaborationDescription(route),
+            streamId
+          };
+        });
+      }
+      case "collaboration.unfollow": {
+        emptyParamsSchema.parse(params);
+        this.collaborationUnsubscribe?.();
+        this.collaborationUnsubscribe = void 0;
+        return { following: false };
       }
       case "harness.remote.compaction.submit": {
         const route = this.requireCompaction();
@@ -116445,6 +116507,7 @@ var RpcRouter = class {
   collaborationDescription(route) {
     return collaborationDescribeResultSchema.parse({
       version: 1,
+      revision: route.leases.currentRevision,
       self: route.holder,
       limits: {
         maxWritersPerSession: 1,
@@ -116455,7 +116518,10 @@ var RpcRouter = class {
     });
   }
   collaborationView(lease) {
-    if (lease.state !== "active" && lease.state !== "interrupting") {
+    return this.collaborationLeaseView(lease, true);
+  }
+  collaborationLeaseView(lease, activeOnly) {
+    if (activeOnly && lease.state !== "active" && lease.state !== "interrupting") {
       throw new RpcError(
         lease.resource === "terminal-input" ? "TERMINAL_LEASE_REQUIRED" : "SESSION_LEASE_EXPIRED",
         "The lease is no longer active."
@@ -118297,7 +118363,7 @@ function closeCode(code) {
 }
 
 // packages/plugin/src/harness-remote-bridge.ts
-import { randomUUID as randomUUID20 } from "node:crypto";
+import { randomUUID as randomUUID21 } from "node:crypto";
 import { homedir as homedir10 } from "node:os";
 import { lstat as lstat9, realpath as realpath10, stat as stat12 } from "node:fs/promises";
 import { dirname as dirname11, isAbsolute as isAbsolute11, join as join22, parse as parse6, relative as relative6, resolve as resolve11, sep as sep5 } from "node:path";
@@ -119902,7 +119968,7 @@ var HarnessRemoteBridge = class {
       first2 = await iterator.next();
     } catch (error62) {
       if (!await this.canUseIdleRemoteEvents(error62, signal)) throw error62;
-      yield { type: "ready", clientId: randomUUID20(), host: { home: homedir10() } };
+      yield { type: "ready", clientId: randomUUID21(), host: { home: homedir10() } };
       await new Promise((resolve12) => {
         if (signal.aborted) {
           resolve12();
@@ -120077,7 +120143,7 @@ var HarnessRemoteBridge = class {
     const bytes = new TextEncoder().encode(JSON.stringify(frame));
     if (bytes.byteLength > MAX_HARNESS_API_TRANSFER_BYTES) throw new Error("Harness Remote stream item exceeds the bounded transfer limit");
     if (!this.transfers.hasActiveCapacity()) throw new Error("Too many Harness Remote response transfers are active");
-    const transferId = randomUUID20();
+    const transferId = randomUUID21();
     const totalChunks = Math.ceil(bytes.byteLength / HARNESS_API_TRANSFER_CHUNK_BYTES);
     let finish;
     const completed = new Promise((resolve12, reject) => {
@@ -120590,7 +120656,7 @@ function remoteOwnedBundleRow(row, plugin) {
 }
 
 // packages/plugin/src/remote-compaction-operations.ts
-import { randomUUID as randomUUID21 } from "node:crypto";
+import { randomUUID as randomUUID23 } from "node:crypto";
 var MIN_BUDGET_MS = 6e4;
 var MAX_BUDGET_MS = 72e5;
 var DEFAULT_BUDGET_MS = 18e5;
@@ -120698,7 +120764,7 @@ var RemoteCompactionOperations = class {
       resolveCommandSettled = resolve12;
     });
     return {
-      operationId: randomUUID21(),
+      operationId: randomUUID23(),
       requestId: params.requestId,
       sessionId: params.sessionId,
       ownerDeviceId: owner.deviceId,
@@ -121314,6 +121380,7 @@ var HostPluginRuntime = class {
         {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
+          publishEvent: (event2) => send(createEvent("collaboration.event", event2)),
           holder: {
             connectionId: context.connectionId,
             deviceId: context.peerDeviceId,
@@ -122371,10 +122438,10 @@ var PluginUpdateChecker = class {
 };
 
 // packages/plugin/src/plugin-self-update.ts
-import { randomUUID as randomUUID23 } from "node:crypto";
+import { randomUUID as randomUUID24 } from "node:crypto";
 var REMOTE_PLUGIN_PACKAGE = "dsh-windchat-buddy-mobile";
 var LocalPluginUpgrade = class {
-  constructor(checker, manager, subscribe, requestId2 = randomUUID23) {
+  constructor(checker, manager, subscribe, requestId2 = randomUUID24) {
     this.checker = checker;
     this.manager = manager;
     this.subscribe = subscribe;
@@ -122502,7 +122569,7 @@ async function assertRemoteEventSource(gateway) {
 }
 
 // packages/plugin/src/owner-peer.ts
-import { randomUUID as randomUUID24 } from "node:crypto";
+import { randomUUID as randomUUID25 } from "node:crypto";
 function ownerPeerConstructor(connectionExports) {
   const candidate = typeof connectionExports.Peer === "function" ? connectionExports.Peer : connectionExports.OperatorPeer;
   return typeof candidate === "function" ? candidate : void 0;
@@ -122565,7 +122632,7 @@ function isDisposedContext(ctx) {
 }
 function createStandInOwnerPeer(ctx, interactions) {
   if (isDisposedContext(ctx)) return void 0;
-  const id7 = randomUUID24();
+  const id7 = randomUUID25();
   const lifetime2 = new AbortController();
   const abortLifetime = () => {
     if (!lifetime2.signal.aborted) {

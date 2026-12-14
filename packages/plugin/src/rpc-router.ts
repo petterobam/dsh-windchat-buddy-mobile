@@ -1,4 +1,5 @@
 import type { DshWebLanPeer } from './dsh-web-lan.js'
+import { randomUUID } from 'node:crypto'
 import { DSH_WEB_CAPABILITY, DSH_WEB_LAN_CAPABILITY, DSH_WEB_LAN_IPV6_CAPABILITY } from '@dsh-remote/protocol'
 import type { DshWebPeer } from './dsh-web-host.js'
 import type { LanUploadHost } from './lan-upload.js'
@@ -90,6 +91,8 @@ const apiMethods = new Set([
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
+  'collaboration.follow',
+  'collaboration.unfollow',
   'harness.remote.call',
   'harness.remote.transfer.open',
   'harness.remote.transfer.chunk',
@@ -156,6 +159,7 @@ export interface RemoteCompactionRoute {
 
 export class RpcRouter {
   private active = 0
+  private collaborationUnsubscribe?: () => void
 
   constructor(
     private readonly maxPending = 128,
@@ -185,6 +189,8 @@ export class RpcRouter {
   }
 
   async closePeerStreams(): Promise<void> {
+    this.collaborationUnsubscribe?.()
+    this.collaborationUnsubscribe = undefined
     this.lanWeb?.dispose()
     this.attention?.close()
     this.loopback?.closeAll()
@@ -328,6 +334,30 @@ export class RpcRouter {
           route.leases.release(request.leaseId, route.holder)
           return { leaseId: lease.leaseId, generation: lease.generation, released: true as const }
         })
+      }
+      case 'collaboration.follow': {
+        emptyParamsSchema.parse(params)
+        return this.collaborationCall(route => {
+          this.collaborationUnsubscribe?.()
+          const streamId = randomUUID()
+          this.collaborationUnsubscribe = route.leases.subscribe(event => {
+            void route.publishEvent({
+              revision: event.revision,
+              type: event.type,
+              lease: this.collaborationLeaseView(event.lease, false),
+            }).catch(() => undefined)
+          })
+          return {
+            ...this.collaborationDescription(route),
+            streamId,
+          }
+        })
+      }
+      case 'collaboration.unfollow': {
+        emptyParamsSchema.parse(params)
+        this.collaborationUnsubscribe?.()
+        this.collaborationUnsubscribe = undefined
+        return { following: false as const }
       }
       case 'harness.remote.compaction.submit': {
         const route = this.requireCompaction()
@@ -473,6 +503,7 @@ export class RpcRouter {
   private collaborationDescription(route: CollaborationPeerRoute): CollaborationDescribeResult {
     return collaborationDescribeResultSchema.parse({
       version: 1,
+      revision: route.leases.currentRevision,
       self: route.holder,
       limits: {
         maxWritersPerSession: 1,
@@ -484,7 +515,11 @@ export class RpcRouter {
   }
 
   private collaborationView(lease: InternalCollaborationLease): CollaborationLeaseView {
-    if (lease.state !== 'active' && lease.state !== 'interrupting') {
+    return this.collaborationLeaseView(lease, true) as CollaborationLeaseView
+  }
+
+  private collaborationLeaseView(lease: InternalCollaborationLease, activeOnly: boolean) {
+    if (activeOnly && lease.state !== 'active' && lease.state !== 'interrupting') {
       throw new RpcError(
         lease.resource === 'terminal-input' ? 'TERMINAL_LEASE_REQUIRED' : 'SESSION_LEASE_EXPIRED',
         'The lease is no longer active.',

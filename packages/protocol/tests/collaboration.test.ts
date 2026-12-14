@@ -27,6 +27,7 @@ describe('collaboration protocol', () => {
       .toEqual({ leaseId: 'lease-1', generation: 2 })
     expect(collaborationDescribeResultSchema.parse({
       version: 1,
+      revision: 1,
       self: { connectionId: 'connection-1', deviceId: 'phone-1' },
       limits: { maxWritersPerSession: 1, maxActiveLeases: 64 },
       leases: [{

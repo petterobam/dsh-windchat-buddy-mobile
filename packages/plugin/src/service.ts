@@ -324,6 +324,7 @@ export class HostPluginRuntime {
         {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
+          publishEvent: event => send(createEvent('collaboration.event', event)),
           holder: {
             connectionId: context.connectionId,
             deviceId: context.peerDeviceId,
