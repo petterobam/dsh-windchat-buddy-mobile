@@ -75467,7 +75467,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.3";
+var PLUGIN_VERSION = "0.2.4";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -113527,9 +113527,8 @@ var READ_ACTIONS = [
 ];
 var COLLABORATOR_ACTIONS = [
   "session/prompt",
-  "session/updateQueue",
-  "session/selectModel",
-  "session/rename"
+  "session/cancel",
+  "session/updateQueue"
 ];
 function includesWorkspace(value, workspaceId, depth = 0) {
   if (depth > 5 || value === null || typeof value !== "object") return false;
@@ -116481,7 +116480,7 @@ var HOST_CAPABILITIES = [
   "agent.acp.transfer.v1"
 ];
 var RpcRouter = class {
-  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention, collaboration, guestAccess) {
+  constructor(maxPending = 128, logger2, _reserved, harnessRemote, capabilities = () => HOST_CAPABILITIES, codex, acp, loopback, workspaceTypes, pluginRoute, workspaceUpload, compaction, lanUpload, transportUpgrade, sessionTransfer, dshWeb, lanWeb, sameLinkIpv6Endpoints, workspaceGit, attention, collaboration, guestAccess, guestSessionPermission) {
     this.maxPending = maxPending;
     this.logger = logger2;
     this.harnessRemote = harnessRemote;
@@ -116503,6 +116502,7 @@ var RpcRouter = class {
     this.attention = attention;
     this.collaboration = collaboration;
     this.guestAccess = guestAccess;
+    this.guestSessionPermission = guestSessionPermission;
     harnessRemote?.setCallAuthorizer?.((request2) => this.authorizeHarnessRemote(request2));
     codex?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "codex"));
     acp?.setCallAuthorizer?.((request2) => this.authorizeAgentMutation(request2, "acp"));
@@ -116536,8 +116536,11 @@ var RpcRouter = class {
     if (!apiMethods.has(parsedPayload.data.method)) {
       return createRpcError(message.id, "METHOD_NOT_FOUND", "The requested method does not exist.");
     }
-    if (this.guestAccess !== void 0 && !this.guestMethodAllowed(parsedPayload.data.method, parsedPayload.data.params)) {
-      return createRpcError(message.id, "REMOTE_ACCESS_DENIED", "This action is not available to a Host Share participant.");
+    if (this.guestAccess !== void 0) {
+      const denial = this.guestMethodDenial(parsedPayload.data.method, parsedPayload.data.params);
+      if (denial !== void 0) {
+        return createRpcError(message.id, denial, denial === "COLLABORATOR_READ_ONLY_REQUIRED" ? "Collaborator prompts require a read-only permission preset with approvals disabled." : "This action is not available to a Host Share participant.");
+      }
     }
     const request2 = message;
     if (this.active >= this.maxPending) {
@@ -116573,11 +116576,21 @@ var RpcRouter = class {
       this.active -= 1;
     }
   }
-  guestMethodAllowed(method, _params) {
-    if (method === "collaboration.describe" || method === "collaboration.follow" || method === "collaboration.unfollow" || method === "collaboration.lease.renew" || method === "collaboration.lease.release") return true;
-    if ((method === "collaboration.lease.acquire" || method === "collaboration.lease.takeover") && this.guestAccess?.access.prompt === true) return true;
-    if (method === "harness.transport.describe" || method === "harness.remote.call") return true;
-    return false;
+  guestMethodDenial(method, params) {
+    if (method === "collaboration.describe" || method === "collaboration.follow" || method === "collaboration.unfollow" || method === "collaboration.lease.renew" || method === "collaboration.lease.release") return void 0;
+    if ((method === "collaboration.lease.acquire" || method === "collaboration.lease.takeover") && this.guestAccess?.access.prompt === true) return void 0;
+    if (method === "harness.transport.describe") return void 0;
+    if (method !== "harness.remote.call") return "REMOTE_ACCESS_DENIED";
+    if (!isRecord28(params) || typeof params.endpoint !== "string") return "REMOTE_ACCESS_DENIED";
+    const endpoint = params.endpoint;
+    if (endpoint !== "session/prompt" && endpoint !== "session/cancel" && endpoint !== "session/updateQueue" && endpoint !== "session/page" && endpoint !== "session/events" && endpoint !== "session/projections" && endpoint !== "session/state" && endpoint !== "session/list" && endpoint !== "session/search" && endpoint !== "workspace/list" && endpoint !== "workspace/get") return "REMOTE_ACCESS_DENIED";
+    if (endpoint === "session/prompt" || endpoint === "session/updateQueue") {
+      if (this.guestAccess?.access.prompt !== true) return "REMOTE_ACCESS_DENIED";
+      const sessionId = harnessSessionId(params.payload);
+      const permission = sessionId === void 0 ? void 0 : this.guestSessionPermission?.(sessionId);
+      if (permission?.sandbox !== "read-only" || permission.approval !== "never") return "COLLABORATOR_READ_ONLY_REQUIRED";
+    }
+    return void 0;
   }
   async invoke(method, params) {
     switch (method) {
@@ -121703,7 +121716,7 @@ var CodexWorkspaceBridge = class extends WorkspaceBridge {
 // packages/plugin/src/service.ts
 var CODEX_STARTUP_GRACE_MS = 1500;
 var HostPluginRuntime = class {
-  constructor(config2, identities, logger2, localGateway, _reserved, terminalSpawner, pluginRoutes, schedule, transferServices, resolveDshWeb, codexStartupGraceMs = CODEX_STARTUP_GRACE_MS, attachmentHostPath, remoteAccess) {
+  constructor(config2, identities, logger2, localGateway, _reserved, terminalSpawner, pluginRoutes, schedule, transferServices, resolveDshWeb, codexStartupGraceMs = CODEX_STARTUP_GRACE_MS, attachmentHostPath, remoteAccess, sessionPermission) {
     this.config = config2;
     this.identities = identities;
     this.logger = logger2;
@@ -121713,6 +121726,7 @@ var HostPluginRuntime = class {
     this.schedule = schedule;
     this.codexStartupGraceMs = codexStartupGraceMs;
     this.remoteAccess = remoteAccess;
+    this.sessionPermission = sessionPermission;
     this.terminalEnabled = config2.terminal.enabled;
     this.loopbackPorts = [...config2.loopback.ports];
     this.sessionListCache = localGateway?.supportsCarrier === true ? new HostSessionListCache(localGateway, { onChanged: () => this.remoteAccess?.invalidate?.() }) : void 0;
@@ -121917,7 +121931,8 @@ var HostPluginRuntime = class {
             ...trustedPeer === void 0 ? {} : { displayName: trustedPeer.name }
           }
         },
-        context.authorization === "host_share" ? { access: context.access ?? {} } : void 0
+        context.authorization === "host_share" ? { access: context.access ?? {} } : void 0,
+        this.sessionPermission
       );
     }, this.logger, (context) => {
       this.collaborationLeases.holderDisconnected({
@@ -123804,6 +123819,17 @@ async function activate(ctx, readConfig, entryId, requireRemoteEvents = false) {
   try {
     const nativeTypertGateway = ctx.get("typertGateway");
     const remoteAccess = safeGetService2(ctx, "remoteAccess") ?? safeGetService2(rootContext(ctx), "remoteAccess");
+    const sessions = safeGetService2(ctx, "sessions");
+    const permissionPresets = safeGetService2(ctx, "permissionPresets");
+    const sessionPermission = (sessionId) => {
+      try {
+        const session2 = sessions?.get?.(sessionId);
+        if (session2 === void 0 || permissionPresets?.current === void 0 || permissionPresets.resolve === void 0) return void 0;
+        return permissionPresets.resolve(permissionPresets.current(session2));
+      } catch {
+        return void 0;
+      }
+    };
     let connectionExports = {};
     try {
       connectionExports = await import("@deepseek-ai/dsh-client-connection");
@@ -123866,7 +123892,8 @@ async function activate(ctx, readConfig, entryId, requireRemoteEvents = false) {
           const attachments = safeGetService2(ctx, "attachments") ?? safeGetService2(rootContext(ctx), "attachments");
           return attachments?.fileHostPath?.(ref);
         },
-        remoteAccess
+        remoteAccess,
+        sessionPermission
       );
       let nextClientRuntime;
       if (nextConfig.serverUrl !== void 0 && connection !== void 0) {

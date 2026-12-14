@@ -129,6 +129,10 @@ const archivedManifest = JSON.parse(readFileSync(packageEntry.path, 'utf8'))
 if (archivedManifest.name !== MANIFEST.name || archivedManifest.version !== MANIFEST.version) {
   fail('root package.json identity does not match the current manifest')
 }
+const archivedPluginManifest = JSON.parse(readFileSync(join(ROOT, 'dsh-plugin.json'), 'utf8'))
+if (archivedPluginManifest.name !== MANIFEST.name || archivedPluginManifest.version !== MANIFEST.version) {
+  fail('root dsh-plugin.json identity does not match package.json')
+}
 if (archivedManifest.dsh?.bundle?.patch === undefined) {
   fail('root package.json must declare dsh.bundle.patch')
 }

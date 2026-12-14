@@ -26,4 +26,17 @@ if (packageVersion !== pluginVersion) {
   )
 }
 
+for (const [label, manifestPath] of [
+  ['packages/plugin/dsh-plugin.json', join(root, 'dsh-plugin.json')],
+  ['repository dsh-plugin.json', join(root, '..', '..', 'dsh-plugin.json')],
+]) {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  if (manifest.name !== packageJson.name || manifest.version !== packageVersion) {
+    throw new Error(
+      `Version mismatch: ${label} declares ${String(manifest.name)}@${String(manifest.version)}, ` +
+        `but package.json declares ${packageJson.name}@${packageVersion}.`
+    )
+  }
+}
+
 console.log(`Version sync verified: ${packageVersion}`)
