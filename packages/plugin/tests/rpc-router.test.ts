@@ -89,6 +89,33 @@ describe('RpcRouter', () => {
     expect(approvalBlocked).toMatchObject({ type: 'rpc.error', payload: { code: 'COLLABORATOR_READ_ONLY_REQUIRED' } })
   })
 
+  it('denies the owner-only file, terminal, plugin and approval matrix for a collaborator', async () => {
+    const call = vi.fn(async () => ({ rpcId: 'must-not-run', result: { ok: true, value: {} } }))
+    const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: true, editFiles: false, viewTerminal: false },
+    }, () => ({ sandbox: 'read-only', approval: 'never' }))
+    const directMethods = [
+      'codex.app.call', 'agent.acp.call', 'loopback.call', 'harness.remote.transfer.open',
+      'harness.remote.stream.open', 'session.transfer.export.open', 'workspace.git.status',
+    ]
+    for (const method of directMethods) {
+      const response = await router.handle(createRpcRequest(method as never, {}))
+      expect(response, method).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+    }
+    const endpoints = [
+      'workspaceFiles/read', 'workspaceFiles/stat', 'terminal/list', 'terminal/create', 'terminal/write',
+      'settings/update', 'userQuestions/answer', '$events/result', 'remoteUploads/upload', 'fileUploads/upload',
+    ]
+    for (const endpoint of endpoints) {
+      const response = await router.handle(createRpcRequest('harness.remote.call', {
+        endpoint,
+        payload: { args: { sessionId: 'session-01', path: '/tmp/secret' } },
+      }))
+      expect(response, endpoint).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+    }
+    expect(call).not.toHaveBeenCalled()
+  })
+
   it('describes only the Host transports available on this encrypted connection', async () => {
     const capabilities = () => ['transport.relay', 'harness.remote.v1']
     const router = createRouter({}, undefined, undefined, capabilities)
