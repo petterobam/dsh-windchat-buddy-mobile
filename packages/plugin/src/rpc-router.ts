@@ -280,7 +280,10 @@ export class RpcRouter {
   }
 
   private guestMethodAllowed(method: string, _params: unknown): boolean {
-    if (method.startsWith('collaboration.')) return true
+    if (method === 'collaboration.describe' || method === 'collaboration.follow' || method === 'collaboration.unfollow'
+      || method === 'collaboration.lease.renew' || method === 'collaboration.lease.release') return true
+    if ((method === 'collaboration.lease.acquire' || method === 'collaboration.lease.takeover')
+      && this.guestAccess?.access.prompt === true) return true
     if (method === 'harness.transport.describe' || method === 'harness.remote.call') return true
     return false
   }
@@ -302,7 +305,9 @@ export class RpcRouter {
         return { closed: true }
       case 'harness.transport.describe': {
         const { sameLinkIpv6Pair } = z.object({ sameLinkIpv6Pair: sameLinkIpv6PairSchema.optional() }).strict().parse(params)
-        const hostCapabilities = (await this.capabilities()).filter(capability => capability !== BINARY_UPLOAD_CAPABILITY && capability !== LAN_UPLOAD_CAPABILITY)
+        const hostCapabilities = (await this.capabilities())
+          .filter(capability => capability !== BINARY_UPLOAD_CAPABILITY && capability !== LAN_UPLOAD_CAPABILITY)
+          .filter(capability => this.guestAccess === undefined || !/(?:upload|terminal|workspace\.git|dsh\.web|attention|compaction|codex|acp)/iu.test(capability))
         const remoteAvailable = hostCapabilities.includes('harness.remote.v1') || hostCapabilities.includes('harness.remote.v3')
         const capabilities = [...new Set([...hostCapabilities, 'remote.history.compact.v1',
           ...(this.harnessRemote === undefined || !remoteAvailable ? [] : ['harness.remote.stream.transfer.v1']),

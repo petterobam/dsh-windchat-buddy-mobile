@@ -44,7 +44,9 @@ describe('RpcRouter', () => {
 
   it('denies owner-only RPC methods to a Host Share peer', async () => {
     const call = vi.fn(async () => ({ rpcId: 'share-read', result: { ok: true, value: [] } }))
-    const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+    const router = createRouter({ call }, undefined, undefined, () => [
+      'workspace.upload.v1', 'workspace.git.v1', 'agent.acp.pi.v1', 'harness.remote.v1', 'remote.collaboration.v1',
+    ], undefined, undefined, undefined, undefined, undefined, {
       access: { observe: true, prompt: false },
     })
     const denied = await router.handle(createRpcRequest('codex.app.call', { endpoint: 'thread/list' }))
@@ -55,6 +57,14 @@ describe('RpcRouter', () => {
     }))
     expect(allowed.type).toBe('rpc.response')
     expect(call).toHaveBeenCalledTimes(1)
+    const acquire = await router.handle(createRpcRequest('collaboration.lease.acquire' as never, {}))
+    expect(acquire).toMatchObject({ type: 'rpc.error', payload: { code: 'REMOTE_ACCESS_DENIED' } })
+    const description = await router.handle(createRpcRequest('harness.transport.describe', {}))
+    const capabilities = (description.payload as { result: { capabilities: string[] } }).result.capabilities
+    expect(capabilities).toContain('harness.remote.v1')
+    expect(capabilities).not.toContain('workspace.upload.v1')
+    expect(capabilities).not.toContain('workspace.git.v1')
+    expect(capabilities).not.toContain('agent.acp.pi.v1')
   })
 
   it('describes only the Host transports available on this encrypted connection', async () => {
