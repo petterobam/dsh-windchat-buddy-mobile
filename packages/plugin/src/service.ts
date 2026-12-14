@@ -325,6 +325,14 @@ export class HostPluginRuntime {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
           publishEvent: event => send(createEvent('collaboration.event', event)),
+          peers: () => this.connections.authenticatedPeers().map(peer => {
+            const trusted = this.identities.trustedPeer(peer.deviceId)
+            return {
+              connectionId: peer.connectionId,
+              deviceId: peer.deviceId,
+              ...(trusted === undefined ? {} : { displayName: trusted.name }),
+            }
+          }),
           holder: {
             connectionId: context.connectionId,
             deviceId: context.peerDeviceId,

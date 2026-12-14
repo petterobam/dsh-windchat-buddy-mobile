@@ -29,6 +29,7 @@ describe('collaboration protocol', () => {
       version: 1,
       revision: 1,
       self: { connectionId: 'connection-1', deviceId: 'phone-1' },
+      peers: [{ connectionId: 'connection-1', deviceId: 'phone-1' }],
       limits: { maxWritersPerSession: 1, maxActiveLeases: 64 },
       leases: [{
         leaseId: 'lease-1',

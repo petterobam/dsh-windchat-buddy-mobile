@@ -65,6 +65,7 @@ export const collaborationDescribeResultSchema = z.object({
   version: z.literal(1),
   revision: z.number().int().nonnegative().safe(),
   self: collaborationLeaseHolderSchema,
+  peers: z.array(collaborationLeaseHolderSchema),
   limits: z.object({
     maxWritersPerSession: z.literal(1),
     maxActiveLeases: z.number().int().positive().safe(),

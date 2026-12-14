@@ -64912,6 +64912,7 @@ var collaborationDescribeResultSchema = external_exports.object({
   version: external_exports.literal(1),
   revision: external_exports.number().int().nonnegative().safe(),
   self: collaborationLeaseHolderSchema,
+  peers: external_exports.array(collaborationLeaseHolderSchema),
   limits: external_exports.object({
     maxWritersPerSession: external_exports.literal(1),
     maxActiveLeases: external_exports.number().int().positive().safe()
@@ -115441,6 +115442,12 @@ var ConnectionController = class {
     }
     return peers;
   }
+  authenticatedPeers() {
+    return [...this.active.values()].map((connection) => ({
+      connectionId: connection.channel.security.connectionId,
+      deviceId: connection.channel.peerDeviceId
+    }));
+  }
   peerDeviceId() {
     const peers = this.peerDeviceIds();
     return peers.length === 1 ? peers[0] : void 0;
@@ -116582,6 +116589,7 @@ var RpcRouter = class {
       version: 1,
       revision: route.leases.currentRevision,
       self: route.holder,
+      peers: route.peers(),
       limits: {
         maxWritersPerSession: 1,
         maxActiveLeases: route.leases.activeLimit
@@ -121454,6 +121462,14 @@ var HostPluginRuntime = class {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
           publishEvent: (event2) => send(createEvent("collaboration.event", event2)),
+          peers: () => this.connections.authenticatedPeers().map((peer) => {
+            const trusted = this.identities.trustedPeer(peer.deviceId);
+            return {
+              connectionId: peer.connectionId,
+              deviceId: peer.deviceId,
+              ...trusted === void 0 ? {} : { displayName: trusted.name }
+            };
+          }),
           holder: {
             connectionId: context.connectionId,
             deviceId: context.peerDeviceId,

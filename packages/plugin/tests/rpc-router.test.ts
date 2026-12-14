@@ -60,8 +60,8 @@ describe('RpcRouter', () => {
     const leases = new CollaborationLeaseRegistry()
     const alice = { connectionId: 'alice-connection', deviceId: 'alice-phone', displayName: 'Alice' }
     const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
-    const aliceRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
-    const bobRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
+    const aliceRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined), peers: () => [alice, bob] })
+    const bobRouter = createRouter({}, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined), peers: () => [alice, bob] })
 
     const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
@@ -106,8 +106,8 @@ describe('RpcRouter', () => {
     const bob = { connectionId: 'bob-connection', deviceId: 'bob-phone', displayName: 'Bob' }
     const aliceCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
     const bobCall = vi.fn(async () => ({ ok: true, value: { accepted: true } }))
-    const aliceRouter = createRouter({ call: aliceCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
-    const bobRouter = createRouter({ call: bobCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined) })
+    const aliceRouter = createRouter({ call: aliceCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: alice, peerCount: () => 2, publishEvent: vi.fn(async () => undefined), peers: () => [alice, bob] })
+    const bobRouter = createRouter({ call: bobCall }, undefined, undefined, undefined, undefined, undefined, undefined, { leases, holder: bob, peerCount: () => 2, publishEvent: vi.fn(async () => undefined), peers: () => [alice, bob] })
     const acquired = await aliceRouter.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'session-1', expectedGeneration: 0,
     }))
@@ -150,6 +150,7 @@ describe('RpcRouter', () => {
       holder: alice,
       peerCount: () => 2,
       publishEvent,
+      peers: () => [alice],
     })
     const followed = await router.handle(createRpcRequest('collaboration.follow', {}))
     expect(followed).toMatchObject({
@@ -192,6 +193,7 @@ describe('RpcRouter', () => {
       holder: alice,
       peerCount: () => 2,
       publishEvent: vi.fn(async () => undefined),
+      peers: () => [alice],
     })
     const acquired = await router.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'thread-1', expectedGeneration: 0,
@@ -236,6 +238,7 @@ describe('RpcRouter', () => {
       holder: alice,
       peerCount: () => 2,
       publishEvent: vi.fn(async () => undefined),
+      peers: () => [alice],
     }, acp)
     const acquired = await router.handle(createRpcRequest('collaboration.lease.acquire', {
       resource: 'session-turn', resourceId: 'acp-session', expectedGeneration: 0,

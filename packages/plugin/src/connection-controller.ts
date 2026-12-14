@@ -140,6 +140,13 @@ export class ConnectionController {
     return peers
   }
 
+  authenticatedPeers(): Array<{ connectionId: string; deviceId: string }> {
+    return [...this.active.values()].map(connection => ({
+      connectionId: connection.channel.security.connectionId,
+      deviceId: connection.channel.peerDeviceId,
+    }))
+  }
+
   peerDeviceId(): string | undefined {
     const peers = this.peerDeviceIds()
     return peers.length === 1 ? peers[0] : undefined

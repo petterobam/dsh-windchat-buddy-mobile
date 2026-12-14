@@ -547,6 +547,7 @@ export class RpcRouter {
       version: 1,
       revision: route.leases.currentRevision,
       self: route.holder,
+      peers: route.peers(),
       limits: {
         maxWritersPerSession: 1,
         maxActiveLeases: route.leases.activeLimit,

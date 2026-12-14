@@ -55,6 +55,7 @@ export interface CollaborationPeerRoute {
   holder: CollaborationLeaseHolder
   peerCount: () => number
   publishEvent: (event: unknown) => Promise<void>
+  peers: () => CollaborationLeaseHolder[]
 }
 
 export interface CollaborationMutationAuthorizationRequest {
