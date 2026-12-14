@@ -4428,7 +4428,7 @@ If a code was sent, recover the original submission without changing it.`,
   function createHostSharePanel(React) {
     let HostPairingPanel = createHostPairingPanel(React);
     return function(props) {
-      let { t } = props, [shares, setShares] = React.useState([]), [workspaceId, setWorkspaceId] = React.useState(""), [workspaceName, setWorkspaceName] = React.useState(""), [mode, setMode] = React.useState("viewer"), [days, setDays] = React.useState(1), [busy, setBusy] = React.useState(!1), [error, setError] = React.useState(void 0), [notice, setNotice] = React.useState(void 0), [invite, setInvite] = React.useState(void 0), mounted = React.useRef(!1), flight = React.useRef(!1);
+      let { t } = props, [shares, setShares] = React.useState([]), [workspaces, setWorkspaces] = React.useState([]), [workspaceId, setWorkspaceId] = React.useState(""), [workspaceName, setWorkspaceName] = React.useState(""), [mode, setMode] = React.useState("viewer"), [days, setDays] = React.useState(1), [busy, setBusy] = React.useState(!1), [error, setError] = React.useState(void 0), [notice, setNotice] = React.useState(void 0), [invite, setInvite] = React.useState(void 0), mounted = React.useRef(!1), flight = React.useRef(!1);
       React.useEffect(() => (mounted.current = !0, () => {
         mounted.current = !1;
       }), []);
@@ -4444,9 +4444,17 @@ If a code was sent, recover the original submission without changing it.`,
             flight.current = !1;
           }
         }
+      }, refreshWorkspaces = async () => {
+        try {
+          let next = await props.control("host.workspaces.list");
+          if (!mounted.current) return;
+          setWorkspaces(next), workspaceId === "" && next[0] !== void 0 && (setWorkspaceId(next[0].workspaceId), workspaceName.trim() === "" && setWorkspaceName(next[0].title));
+        } catch (reason) {
+          mounted.current && setError(messageOf(reason, t));
+        }
       };
       React.useEffect(() => {
-        props.disabled || !props.serverUrl || refresh();
+        props.disabled || !props.serverUrl || (refresh(), refreshWorkspaces());
       }, [props.serverUrl, props.disabled]);
       let run = async (action, shareId) => {
         if (!flight.current) {
@@ -4485,12 +4493,19 @@ If a code was sent, recover the original submission without changing it.`,
         React.createElement(
           "div",
           { className: "dshRemotePairingCodeForm" },
-          React.createElement("label", null, t("hostSharesWorkspace"), React.createElement("input", {
-            type: "text",
+          React.createElement("label", null, t("hostSharesWorkspace"), React.createElement("select", {
             value: workspaceId,
             disabled: busy || props.disabled,
-            onChange: (event) => setWorkspaceId(event.target.value)
-          })),
+            onChange: (event) => {
+              let next = event.target.value;
+              setWorkspaceId(next);
+              let workspace = workspaces.find((item) => item.workspaceId === next);
+              workspace !== void 0 && setWorkspaceName(workspace.title);
+            }
+          }, ...workspaces.map((workspace) => React.createElement("option", {
+            key: workspace.workspaceId,
+            value: workspace.workspaceId
+          }, workspace.title === "" ? workspace.path : workspace.title)))),
           React.createElement("label", null, t("hostSharesWorkspaceName"), React.createElement("input", {
             type: "text",
             value: workspaceName,

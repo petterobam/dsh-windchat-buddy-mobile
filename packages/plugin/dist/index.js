@@ -75467,7 +75467,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.2";
+var PLUGIN_VERSION = "0.2.3";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -111249,6 +111249,12 @@ var PluginControlRuntime = class {
         }
         return ok3(await this.host.hostSharesControl(action, input4));
       }
+      if (endpoint === "host.workspaces.list") {
+        if (this.host?.listHostWorkspaces === void 0) throw new ClientModeError("METHOD_NOT_ALLOWED", "Host Workspaces are unavailable.");
+        const input4 = record10(payload);
+        if (Object.keys(input4).length !== 0) throw new ClientModeError("INVALID_MESSAGE", "Invalid Host Workspace request.");
+        return ok3(await this.host.listHostWorkspaces());
+      }
       if (endpoint === "settings.development.set") return ok3(await this.setDevelopment(payload));
       if (endpoint === "settings.appearance.set") return ok3(await this.setAppearance(payload));
       if (endpoint === "settings.get") return ok3(await this.settingsView());
@@ -116568,7 +116574,8 @@ var RpcRouter = class {
     }
   }
   guestMethodAllowed(method, _params) {
-    if (method.startsWith("collaboration.")) return true;
+    if (method === "collaboration.describe" || method === "collaboration.follow" || method === "collaboration.unfollow" || method === "collaboration.lease.renew" || method === "collaboration.lease.release") return true;
+    if ((method === "collaboration.lease.acquire" || method === "collaboration.lease.takeover") && this.guestAccess?.access.prompt === true) return true;
     if (method === "harness.transport.describe" || method === "harness.remote.call") return true;
     return false;
   }
@@ -116589,7 +116596,7 @@ var RpcRouter = class {
         return { closed: true };
       case "harness.transport.describe": {
         const { sameLinkIpv6Pair } = external_exports.object({ sameLinkIpv6Pair: sameLinkIpv6PairSchema.optional() }).strict().parse(params);
-        const hostCapabilities = (await this.capabilities()).filter((capability) => capability !== BINARY_UPLOAD_CAPABILITY && capability !== LAN_UPLOAD_CAPABILITY);
+        const hostCapabilities = (await this.capabilities()).filter((capability) => capability !== BINARY_UPLOAD_CAPABILITY && capability !== LAN_UPLOAD_CAPABILITY).filter((capability) => this.guestAccess === void 0 || !/(?:upload|terminal|workspace\.git|dsh\.web|attention|compaction|codex|acp)/iu.test(capability));
         const remoteAvailable = hostCapabilities.includes("harness.remote.v1") || hostCapabilities.includes("harness.remote.v3");
         const capabilities = [.../* @__PURE__ */ new Set([
           ...hostCapabilities,
@@ -122119,6 +122126,29 @@ var HostPluginRuntime = class {
       return [await api.updateHostShare(shareId, input4)];
     }
     return [await api.revokeHostShare(shareId)];
+  }
+  async listHostWorkspaces() {
+    const gateway = this.localGateway?.createPeer?.({ interactions: "none" }) ?? this.localGateway;
+    if (gateway === void 0) throw new RpcError("HARNESS_UNAVAILABLE", "The Host Harness Gateway is unavailable.");
+    const lifetime2 = new AbortController();
+    const signal = AbortSignal.any([lifetime2.signal, AbortSignal.timeout(5e3)]);
+    let iterator;
+    try {
+      const source = await gateway.open("workspace/follow", { args: {} }, signal);
+      iterator = source[Symbol.asyncIterator]();
+      const first2 = await iterator.next();
+      if (first2.done || !isPlainRecord4(first2.value) || first2.value.type !== "baseline" || !isPlainRecord4(first2.value.value) || !Array.isArray(first2.value.value.items)) {
+        throw new RpcError("INVALID_MESSAGE", "The Host returned an invalid Workspace baseline.");
+      }
+      return first2.value.value.items.flatMap((item) => {
+        if (!isPlainRecord4(item) || typeof item.workspaceId !== "string" || typeof item.path !== "string" || typeof item.title !== "string") return [];
+        return [{ workspaceId: item.workspaceId, path: item.path, title: item.title }];
+      });
+    } finally {
+      lifetime2.abort("workspace-list-complete");
+      await iterator?.return?.().catch(() => void 0);
+      await gateway.dispose?.();
+    }
   }
   async hasStoredAuthorization() {
     return this.serverApi?.hasStoredAuthorization() ?? false;
