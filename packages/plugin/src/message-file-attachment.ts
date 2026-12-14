@@ -1,4 +1,5 @@
 const PREFIX = '.dsh-remote-message-file/'
+export const REMOTE_MESSAGE_IMAGE_PREFIX = '.dsh-remote-message-image/'
 const attachmentIdPattern = /^sha256:[a-f0-9]{64}$/
 
 export interface MessageFileAttachment {
@@ -26,7 +27,7 @@ export function messageFilePath(ref: MessageFileAttachment): string {
 }
 
 export function isMessageFilePath(path: unknown): path is string {
-  return typeof path === 'string' && path.startsWith(PREFIX)
+  return typeof path === 'string' && (path.startsWith(PREFIX) || path.startsWith(REMOTE_MESSAGE_IMAGE_PREFIX))
 }
 
 /** One authenticated connection's index of attachments delivered by the Host's session journal. */

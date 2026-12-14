@@ -34,6 +34,7 @@ import { RpcError } from './rpc-router.js'
 import { workspaceFileFailure, workspaceFileFailureReason } from './safe-error.js'
 import type { LocalTypertGateway, TypertRpcResult } from './typert-gateway-contract.js'
 import { isMessageFilePath, MessageFileAttachments, type MessageFileAttachment } from './message-file-attachment.js'
+import { RemoteMarkdownImages } from './remote-markdown-image.js'
 import { CodexWorkspaceBridge } from './codex-workspace-bridge.js'
 import { BOT_REMOTE_OPERATION_SET, sanitizeBotRequestBody, sanitizeBotResponseJson } from './plugin-route-bridge.js'
 import { compareVersions } from './version-compare.js'
@@ -131,6 +132,7 @@ const SESSION_LIST_INVALIDATING_EVENTS = new Set([
   'api-session/status',
   'api-session/updated',
 ])
+const SESSION_MARKDOWN_IMAGE_ENDPOINTS = new Set(['session/page', 'session/events', 'session/history'])
 
 /** Fixed Typert Remote subset exposed to authenticated peers. */
 export const HARNESS_REMOTE_ALLOWLIST = [
@@ -374,6 +376,7 @@ export class HarnessRemoteBridge {
     private readonly attachmentHostPath?: (ref: MessageFileAttachment) => string | undefined,
     private readonly forwardedEventsObserver?: HarnessForwardedEventsObserver,
     private readonly sessionListCache?: HostSessionListCache,
+    private readonly markdownImages = new RemoteMarkdownImages(),
   ) {
     this.terminalCarrier = usesDuplexTerminal(harnessVersion) ? new TerminalCarrierCompat(gateway) : undefined
   }
@@ -493,6 +496,12 @@ export class HarnessRemoteBridge {
         nativeResult = {
           ...nativeResult,
           value: sanitizeBotResponseJson(validatedDsBotBody.endpoint, nativeResult.value),
+        }
+      }
+      if (nativeResult.ok && SESSION_MARKDOWN_IMAGE_ENDPOINTS.has(params.endpoint)) {
+        const sessionId = journalSessionId(nativePayload)
+        if (sessionId !== undefined) {
+          nativeResult = { ...nativeResult, value: await this.markdownImages.project(sessionId, nativeResult.value, signal) }
         }
       }
       if (params.endpoint === 'session/page' && nativeResult.ok) {
@@ -821,6 +830,7 @@ export class HarnessRemoteBridge {
     this.streams.clear()
     this.transfers.clear()
     this.messageFiles.clear()
+    this.markdownImages.clear()
     for (const [, stream] of streams) stream.controller.abort(reason)
     await Promise.all([this.gateway.dispose?.(), this.codexWorkspace?.closeAll()])
   }
@@ -916,15 +926,16 @@ export class HarnessRemoteBridge {
     try {
       for await (const value of source) {
         if (signal.aborted) break
-        if (sessionId !== undefined) this.messageFiles.observe(sessionId, value)
+        const projectedValue = sessionId === undefined ? value : await this.markdownImages.project(sessionId, value, signal)
+        if (sessionId !== undefined) this.messageFiles.observe(sessionId, projectedValue)
         if (forwardedEvents) {
-          if (this.sessionListCache !== undefined && isRecord(value) && value.type === 'emit'
-            && typeof value.event === 'string' && SESSION_LIST_INVALIDATING_EVENTS.has(value.event)) {
+          if (this.sessionListCache !== undefined && isRecord(projectedValue) && projectedValue.type === 'emit'
+            && typeof projectedValue.event === 'string' && SESSION_LIST_INVALIDATING_EVENTS.has(projectedValue.event)) {
             this.sessionListCache.invalidate()
           }
           if (this.forwardedEventsObserver !== undefined) {
             try {
-              this.forwardedEventsObserver.onFrame(value)
+              this.forwardedEventsObserver.onFrame(projectedValue)
             } catch {
               // Read-only event observation must never disrupt the forwarded stream.
             }
@@ -933,7 +944,7 @@ export class HarnessRemoteBridge {
         const frame: HarnessRemoteFrameData = {
           streamId,
           hasValue: true,
-          ...(value === undefined ? {} : { value: historyFollow && this.compactHistoryEnabled && isCompactSnapshot(value) ? compactHistory(value) : value }),
+          ...(projectedValue === undefined ? {} : { value: historyFollow && this.compactHistoryEnabled && isCompactSnapshot(projectedValue) ? compactHistory(projectedValue) : projectedValue }),
         }
         if (encodeMessage(createEvent('harness.remote.frame', frame)).byteLength > MAX_SECURE_MESSAGE_BYTES) {
           if (!transferFrames) throw new Error('Oversized Harness Remote frame')
@@ -999,16 +1010,20 @@ export class HarnessRemoteBridge {
     const args = payload.args
     const sessionId = args.workspaceFileScopeId
     if (typeof sessionId !== 'string' || !isMessageFilePath(args.path)) throw deny()
-    const reference = this.messageFiles.get(sessionId, args.path)
-    if (reference === undefined || this.attachmentHostPath === undefined) throw deny()
     signal.throwIfAborted()
 
-    let path: string | undefined
+    const remoteImage = this.markdownImages.resolve(sessionId, args.path)
+    const reference = remoteImage === undefined ? this.messageFiles.get(sessionId, args.path) : undefined
+    if (remoteImage === undefined && (reference === undefined || this.attachmentHostPath === undefined)) throw deny()
+    const expectedBytes = remoteImage?.bytes ?? reference?.bytes
+    if (expectedBytes === undefined) throw deny()
+
+    let path: string | undefined = remoteImage?.hostPath
     try {
-      path = this.attachmentHostPath(reference)
+      if (path === undefined && reference !== undefined) path = this.attachmentHostPath?.(reference)
       if (path !== undefined && isAbsolute(path)) {
         const info = await lstat(path)
-        if (!info.isSymbolicLink() && info.isFile() && info.size === reference.bytes) {
+        if (!info.isSymbolicLink() && info.isFile() && info.size === expectedBytes) {
           path = await realpath(path)
         } else {
           path = undefined
@@ -1018,14 +1033,14 @@ export class HarnessRemoteBridge {
       throw deny()
     }
     if (path === undefined || !isAbsolute(path)) throw deny()
-    if (endpoint === 'workspaceFiles/readAll' && reference.bytes > MAX_READ_BYTES) {
+    if (endpoint === 'workspaceFiles/readAll' && expectedBytes > MAX_READ_BYTES) {
       throw workspaceFileFailure('WORKSPACE_TOO_LARGE', 'The requested workspace file is too large.', 'too-large')
     }
     if (endpoint === 'workspaceFiles/readBytes') {
       const options = isRecord(args.options) ? args.options : {}
       if ('baseFile' in args || 'baseFile' in options) throw deny()
       if (!isRecord(options.range) && !isRecord(args.range)) {
-        if (reference.bytes > MAX_READ_BYTES) {
+        if (expectedBytes > MAX_READ_BYTES) {
           throw workspaceFileFailure('WORKSPACE_TOO_LARGE', 'The requested workspace file is too large.', 'too-large')
         }
         return { ...payload, args: { ...args, path } }
