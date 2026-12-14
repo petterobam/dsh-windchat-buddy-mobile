@@ -35,9 +35,8 @@ const READ_ACTIONS = [
 
 const COLLABORATOR_ACTIONS = [
   'session/prompt',
+  'session/cancel',
   'session/updateQueue',
-  'session/selectModel',
-  'session/rename',
 ] as const
 
 function includesWorkspace(value: unknown, workspaceId: string, depth = 0): boolean {

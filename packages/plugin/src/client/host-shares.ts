@@ -141,6 +141,7 @@ export function createHostSharePanel(React: ClientReact) {
           type: 'button', className: 'dshRemoteSave', disabled: busy || props.disabled || workspaceId.trim() === '',
           onClick: () => void run('create'),
         }, t('hostSharesCreate'))),
+      mode === 'collaborator' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesCollaboratorHint')) : null,
       shares.length === 0 ? React.createElement('p', { className: 'dshRemoteSettingsState' }, t('hostSharesEmpty')) : null,
       ...shares.map(share => React.createElement('div', { key: share.id, className: 'dshRemoteManagedDeviceRow' },
         React.createElement('div', null,

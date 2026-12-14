@@ -140,6 +140,7 @@ export class HostPluginRuntime {
     private readonly codexStartupGraceMs: number = CODEX_STARTUP_GRACE_MS,
     attachmentHostPath?: (ref: MessageFileAttachment) => string | undefined,
     private readonly remoteAccess?: RemoteAccessControlLike,
+    private readonly sessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
   ) {
     this.terminalEnabled = config.terminal.enabled
     this.loopbackPorts = [...config.loopback.ports]
@@ -363,6 +364,7 @@ export class HostPluginRuntime {
           },
         },
         context.authorization === 'host_share' ? { access: context.access ?? {} } : undefined,
+        this.sessionPermission,
       )
     }, this.logger, context => {
       this.collaborationLeases.holderDisconnected({

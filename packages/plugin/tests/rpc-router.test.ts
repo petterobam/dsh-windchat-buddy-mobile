@@ -67,6 +67,28 @@ describe('RpcRouter', () => {
     expect(capabilities).not.toContain('agent.acp.pi.v1')
   })
 
+  it('allows collaborator prompts only in read-only sessions with approvals disabled', async () => {
+    const call = vi.fn(async () => ({ rpcId: 'collaborator-prompt', result: { ok: true, value: { accepted: true } } }))
+    let permission: { sandbox: string; approval: string } | undefined = { sandbox: 'workspace-write', approval: 'ask' }
+    const router = createRouter({ call }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
+      access: { observe: true, prompt: true },
+    }, sessionId => sessionId === 'session-01' ? permission : undefined)
+    const prompt = {
+      endpoint: 'session/prompt',
+      payload: { args: { sessionId: 'session-01', text: 'Summarize this session' } },
+    }
+    const denied = await router.handle(createRpcRequest('harness.remote.call', prompt))
+    expect(denied).toMatchObject({ type: 'rpc.error', payload: { code: 'COLLABORATOR_READ_ONLY_REQUIRED' } })
+    expect(call).not.toHaveBeenCalled()
+    permission = { sandbox: 'read-only', approval: 'never' }
+    const allowed = await router.handle(createRpcRequest('harness.remote.call', prompt))
+    expect(allowed.type).toBe('rpc.response')
+    expect(call).toHaveBeenCalledTimes(1)
+    permission = { sandbox: 'read-only', approval: 'ask' }
+    const approvalBlocked = await router.handle(createRpcRequest('harness.remote.call', prompt))
+    expect(approvalBlocked).toMatchObject({ type: 'rpc.error', payload: { code: 'COLLABORATOR_READ_ONLY_REQUIRED' } })
+  })
+
   it('describes only the Host transports available on this encrypted connection', async () => {
     const capabilities = () => ['transport.relay', 'harness.remote.v1']
     const router = createRouter({}, undefined, undefined, capabilities)
@@ -678,6 +700,7 @@ function createRouter(
   collaboration?: import('../src/collaboration-lease-registry.js').CollaborationPeerRoute,
   acp?: AcpPeerBridge,
   guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
+  guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
 ): RpcRouter {
   let authorize: ((request: unknown) => void) | undefined
   const call = overrides.call
@@ -695,6 +718,6 @@ function createRouter(
   return new RpcRouter(
     undefined, logger, undefined, bridge, capabilities, codex, acp, undefined,
     workspaceTypes, pluginRoute, undefined, undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess,
+    undefined, undefined, undefined, undefined, undefined, collaboration, guestAccess, guestSessionPermission,
   )
 }

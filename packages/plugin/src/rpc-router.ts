@@ -205,6 +205,7 @@ export class RpcRouter {
     private readonly attention?: AttentionPeerRoute,
     private readonly collaboration?: CollaborationPeerRoute,
     private readonly guestAccess?: { readonly access: Readonly<Record<string, boolean>> },
+    private readonly guestSessionPermission?: (sessionId: string) => { readonly sandbox: string; readonly approval: string } | undefined,
   ) {
     harnessRemote?.setCallAuthorizer?.(request => this.authorizeHarnessRemote(request))
     codex?.setCallAuthorizer?.(request => this.authorizeAgentMutation(request, 'codex'))
@@ -239,8 +240,13 @@ export class RpcRouter {
     if (!apiMethods.has(parsedPayload.data.method)) {
       return createRpcError(message.id, 'METHOD_NOT_FOUND', 'The requested method does not exist.')
     }
-    if (this.guestAccess !== undefined && !this.guestMethodAllowed(parsedPayload.data.method, parsedPayload.data.params)) {
-      return createRpcError(message.id, 'REMOTE_ACCESS_DENIED', 'This action is not available to a Host Share participant.')
+    if (this.guestAccess !== undefined) {
+      const denial = this.guestMethodDenial(parsedPayload.data.method, parsedPayload.data.params)
+      if (denial !== undefined) {
+        return createRpcError(message.id, denial, denial === 'COLLABORATOR_READ_ONLY_REQUIRED'
+          ? 'Collaborator prompts require a read-only permission preset with approvals disabled.'
+          : 'This action is not available to a Host Share participant.')
+      }
     }
     const request = message as RemoteMessage<RpcRequestPayload>
     if (this.active >= this.maxPending) {
@@ -279,13 +285,26 @@ export class RpcRouter {
     }
   }
 
-  private guestMethodAllowed(method: string, _params: unknown): boolean {
+  private guestMethodDenial(method: string, params: unknown): string | undefined {
     if (method === 'collaboration.describe' || method === 'collaboration.follow' || method === 'collaboration.unfollow'
-      || method === 'collaboration.lease.renew' || method === 'collaboration.lease.release') return true
+      || method === 'collaboration.lease.renew' || method === 'collaboration.lease.release') return undefined
     if ((method === 'collaboration.lease.acquire' || method === 'collaboration.lease.takeover')
-      && this.guestAccess?.access.prompt === true) return true
-    if (method === 'harness.transport.describe' || method === 'harness.remote.call') return true
-    return false
+      && this.guestAccess?.access.prompt === true) return undefined
+    if (method === 'harness.transport.describe') return undefined
+    if (method !== 'harness.remote.call') return 'REMOTE_ACCESS_DENIED'
+    if (!isRecord(params) || typeof params.endpoint !== 'string') return 'REMOTE_ACCESS_DENIED'
+    const endpoint = params.endpoint
+    if (endpoint !== 'session/prompt' && endpoint !== 'session/cancel' && endpoint !== 'session/updateQueue'
+      && endpoint !== 'session/page' && endpoint !== 'session/events' && endpoint !== 'session/projections'
+      && endpoint !== 'session/state' && endpoint !== 'session/list' && endpoint !== 'session/search'
+      && endpoint !== 'workspace/list' && endpoint !== 'workspace/get') return 'REMOTE_ACCESS_DENIED'
+    if (endpoint === 'session/prompt' || endpoint === 'session/updateQueue') {
+      if (this.guestAccess?.access.prompt !== true) return 'REMOTE_ACCESS_DENIED'
+      const sessionId = harnessSessionId(params.payload)
+      const permission = sessionId === undefined ? undefined : this.guestSessionPermission?.(sessionId)
+      if (permission?.sandbox !== 'read-only' || permission.approval !== 'never') return 'COLLABORATOR_READ_ONLY_REQUIRED'
+    }
+    return undefined
   }
 
   private async invoke(method: string, params: unknown): Promise<unknown> {
