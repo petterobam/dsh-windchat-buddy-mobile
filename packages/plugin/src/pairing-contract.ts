@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { deviceTokenPairSchema } from '@dsh-remote/protocol';
+export const pairingModeSchema = z.enum(['owner_bind', 'host_share']);
 export const pairingDeviceSchema = z.object({
     deviceId: z.string().min(1).max(128), name: z.string().max(128), role: z.enum(['host', 'client']),
     platform: z.string().max(32), identityKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
@@ -7,15 +8,18 @@ export const pairingDeviceSchema = z.object({
 }).strict();
 export const pairingCreatedSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(), expiresAt: z.number().int().positive(),
     serverPublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), scanSecret: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-    serverUrl: z.string().url().optional(), host: pairingDeviceSchema }).strict();
+    serverUrl: z.string().url().optional(), host: pairingDeviceSchema, mode: pairingModeSchema.optional(),
+    shareId: z.string().min(1).max(64).optional(), accessVersion: z.number().int().positive().optional() }).strict();
 export const pairingCredentialsSchema = z.object({ account: z.string().min(1).max(254), accountKind: z.enum(['standard', 'device_only']),
     device: pairingDeviceSchema, inboundOnly: z.boolean(), pairingRestricted: z.boolean(), tokens: deviceTokenPairSchema }).strict();
 export const pairingStatusSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(),
     state: z.enum(['created', 'claimed', 'approved', 'completed', 'failed', 'cancelled', 'expired']),
     expiresAt: z.number().int().positive(), recoverUntil: z.number().int().positive(), failureReason: z.string().nullable(),
     attemptConsumed: z.boolean(), submissionId: z.string().nullable(), host: pairingDeviceSchema,
-    mobile: pairingDeviceSchema.nullable(), credentials: pairingCredentialsSchema.nullable() }).strict();
+    mobile: pairingDeviceSchema.nullable(), credentials: pairingCredentialsSchema.nullable(), mode: pairingModeSchema.optional(),
+    shareId: z.string().min(1).max(64).optional(), accessVersion: z.number().int().positive().optional() }).strict();
 export type PairingCredentials = z.infer<typeof pairingCredentialsSchema>;
+export type PairingMode = z.infer<typeof pairingModeSchema>;
 /** Snapshot captured before the paired Host submission or status request. */
 export interface PairingAuthorization {
     generation: string | undefined;
@@ -34,6 +38,9 @@ export interface HostPairingView {
         fingerprint: string;
     };
     failureReason?: string;
+    mode?: PairingMode;
+    shareId?: string;
+    accessVersion?: number;
     canRetry: boolean;
     localSaved: boolean;
 }

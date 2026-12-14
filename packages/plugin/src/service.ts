@@ -1,4 +1,5 @@
 import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_COLLABORATION_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
+import { createHash, randomUUID } from 'node:crypto'
 import { DshWebLanPeer } from './dsh-web-lan.js'
 import { DshWebPeer, type DshWebRuntime } from './dsh-web-host.js'
 import { HostAttentionTracker } from './attention-tracker.js'
@@ -7,6 +8,7 @@ import { SessionTransferHost, type TransferServices } from './session-transfer.j
 import { LanUploadHost } from './lan-upload.js'
 import { HostPairing } from './host-pairing.js'
 import type { HostPairingView } from './pairing-contract.js'
+import type { HostShareCreateInput, HostShareUpdateInput, HostShareView } from './host-share-contract.js'
 import { WorkspaceGitHost } from './workspace-git.js'
 import { WorkspaceUploadHost } from './workspace-upload.js'
 import { WorkspaceUploadBudget } from './workspace-upload-budget.js'
@@ -471,12 +473,13 @@ export class HostPluginRuntime {
       deviceId: this.identity.deviceId, name: this.identity.name, role: 'host', platform: process.platform,
       identityKey: this.identity.publicKey,
       ...(this.harnessVersion === undefined ? {} : { harnessVersion: this.harnessVersion }),
-    }, async (result, authorization) => { await this.serverApi!.adoptPairing(result, authorization); if (!this.closed) this.serverConnection?.reconnect() }, fetch, this.config.httpServerAllowlist)
+    }, async (result, authorization) => { await this.serverApi!.adoptPairing(result, authorization); if (!this.closed) this.serverConnection?.reconnect() }, fetch, this.config.httpServerAllowlist,
+    (path, body) => this.serverApi!.authorizedJsonRequest(path, { method: 'POST', body }))
   }
 
-  async pairingControl(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string }): Promise<HostPairingView | undefined> {
+  async pairingControl(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string; shareId?: string }): Promise<HostPairingView | undefined> {
     if (this.pairing === undefined || this.closed) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure and save the Server URL before pairing.', false)
-    if (action === 'start') return this.pairing.start()
+    if (action === 'start') return this.pairing.start({ shareId: input.shareId })
     if (action === 'status') return this.pairing.status()
     if (typeof input.sessionId !== 'string') throw new ServerApiError('INVALID_MESSAGE', 'A specific pairing session is required.', false)
     if (action !== 'confirm') return this.pairing.cancel(input.sessionId)
@@ -486,6 +489,40 @@ export class HostPluginRuntime {
       if (!this.closed) this.serverConnection?.reconnect()
     }
     return confirmed
+  }
+
+  async hostSharesControl(action: 'list' | 'create' | 'update' | 'revoke', input: Record<string, unknown>): Promise<HostShareView[]> {
+    const api = this.serverApi
+    const identity = this.identity
+    if (api === undefined || identity === undefined || this.closed) {
+      throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure and save the Server URL before managing shares.', false)
+    }
+    if (action === 'list') {
+      return (await api.listHostShares()).filter(share => share.hostDeviceId === identity.deviceId)
+    }
+    if (action === 'create') {
+      const workspaceId = typeof input.workspaceId === 'string' ? input.workspaceId.trim() : ''
+      if (!workspaceId || workspaceId.length > 256) throw new ServerApiError('INVALID_MESSAGE', 'A workspace is required.', false)
+      const create = input as unknown as HostShareCreateInput
+      const share = await api.createHostShare({
+        workspaceId,
+        ...(typeof input.workspaceName === 'string' && input.workspaceName.trim() !== '' ? { workspaceName: input.workspaceName.trim() } : {}),
+        ...(typeof input.guestUserId === 'string' && input.guestUserId.trim() !== '' ? { guestUserId: input.guestUserId.trim() } : {}),
+        access: create.access,
+        ...(typeof input.expiresAt === 'number' ? { expiresAt: input.expiresAt } : {}),
+        ...(typeof input.maxDevices === 'number' ? { maxDevices: input.maxDevices } : {}),
+        requestId: typeof input.requestId === 'string' ? input.requestId : randomUUID(),
+        hostDeviceId: identity.deviceId,
+        scopeDigest: createHash('sha256').update(`workspace:${workspaceId}`, 'utf8').digest('hex'),
+      })
+      return [share]
+    }
+    const shareId = typeof input.shareId === 'string' ? input.shareId : ''
+    if (!shareId) throw new ServerApiError('INVALID_MESSAGE', 'A share id is required.', false)
+    if (action === 'update') {
+      return [await api.updateHostShare(shareId, input as unknown as HostShareUpdateInput)]
+    }
+    return [await api.revokeHostShare(shareId)]
   }
 
   async hasStoredAuthorization(): Promise<boolean> {

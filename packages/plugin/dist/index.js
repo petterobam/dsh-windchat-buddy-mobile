@@ -2278,7 +2278,7 @@ var require_websocket = __commonJS({
     var http2 = __require("http");
     var net2 = __require("net");
     var tls3 = __require("tls");
-    var { randomBytes: randomBytes17, createHash: createHash10 } = __require("crypto");
+    var { randomBytes: randomBytes17, createHash: createHash11 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2946,7 +2946,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash10("sha1").update(key2 + GUID).digest("base64");
+        const digest = createHash11("sha1").update(key2 + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -3315,7 +3315,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter3 = __require("events");
     var http2 = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash10 } = __require("crypto");
+    var { createHash: createHash11 } = __require("crypto");
     var extension3 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -3622,7 +3622,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash10("sha1").update(key2 + GUID).digest("base64");
+        const digest = createHash11("sha1").update(key2 + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -66883,6 +66883,27 @@ var AccountTwoFactorRequired = class extends Error {
   code = "TWO_FACTOR_REQUIRED";
 };
 
+// packages/plugin/src/host-share-contract.ts
+var hostShareSchema = external_exports.object({
+  id: external_exports.string().min(1),
+  requestId: external_exports.string().min(1).optional(),
+  ownerUserId: external_exports.string().min(1),
+  hostDeviceId: external_exports.string().min(1),
+  guestUserId: external_exports.string().min(1).optional(),
+  workspaceId: external_exports.string().min(1).optional(),
+  workspaceName: external_exports.string().min(1).optional(),
+  access: external_exports.record(external_exports.string(), external_exports.unknown()),
+  scopeDigest: external_exports.string().min(1),
+  accessVersion: external_exports.number().int().positive(),
+  status: external_exports.enum(["active", "revoked", "expired"]),
+  expiresAt: external_exports.number().int().positive().optional(),
+  maxDevices: external_exports.number().int().positive(),
+  createdAt: external_exports.number().int().positive(),
+  updatedAt: external_exports.number().int().positive(),
+  revokedAt: external_exports.number().int().positive().optional()
+}).strict();
+var hostShareListSchema = external_exports.object({ items: external_exports.array(hostShareSchema), nextCursor: external_exports.null().optional() }).strict();
+
 // packages/plugin/src/server-api.ts
 import { platform } from "node:os";
 
@@ -75541,6 +75562,30 @@ var HostServerApi = class {
       method: this.credentials.authorizationMethod,
       ...this.credentials.account === void 0 ? {} : { account: this.credentials.account }
     };
+  }
+  /** Authenticated JSON request for desktop-owned control-plane operations. */
+  async authorizedJsonRequest(path, init = {}) {
+    return this.request(path, init);
+  }
+  async listHostShares() {
+    return hostShareListSchema.parse(await this.authorizedJsonRequest("/api/v1/host-shares", { method: "GET" })).items;
+  }
+  async createHostShare(input4) {
+    return hostShareSchema.parse(await this.authorizedJsonRequest("/api/v1/host-shares", {
+      method: "POST",
+      body: JSON.stringify(input4)
+    }));
+  }
+  async updateHostShare(shareId, input4) {
+    return hostShareSchema.parse(await this.authorizedJsonRequest(`/api/v1/host-shares/${encodeURIComponent(shareId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input4)
+    }));
+  }
+  async revokeHostShare(shareId) {
+    return hostShareSchema.parse(await this.authorizedJsonRequest(`/api/v1/host-shares/${encodeURIComponent(shareId)}`, {
+      method: "DELETE"
+    }));
   }
   /** Check the persisted device credential without issuing or refreshing one. */
   async hasStoredAuthorization() {
@@ -95007,6 +95052,7 @@ import { hostname as hostname4 } from "node:os";
 import { execFileSync as execFileSync3 } from "node:child_process";
 
 // packages/plugin/src/pairing-contract.ts
+var pairingModeSchema = external_exports.enum(["owner_bind", "host_share"]);
 var pairingDeviceSchema = external_exports.object({
   deviceId: external_exports.string().min(1).max(128),
   name: external_exports.string().max(128),
@@ -95023,7 +95069,10 @@ var pairingCreatedSchema = external_exports.object({
   serverPublicKey: external_exports.string().regex(/^[A-Za-z0-9_-]{43}$/),
   scanSecret: external_exports.string().regex(/^[A-Za-z0-9_-]{43}$/),
   serverUrl: external_exports.string().url().optional(),
-  host: pairingDeviceSchema
+  host: pairingDeviceSchema,
+  mode: pairingModeSchema.optional(),
+  shareId: external_exports.string().min(1).max(64).optional(),
+  accessVersion: external_exports.number().int().positive().optional()
 }).strict();
 var pairingCredentialsSchema = external_exports.object({
   account: external_exports.string().min(1).max(254),
@@ -95044,7 +95093,10 @@ var pairingStatusSchema = external_exports.object({
   submissionId: external_exports.string().nullable(),
   host: pairingDeviceSchema,
   mobile: pairingDeviceSchema.nullable(),
-  credentials: pairingCredentialsSchema.nullable()
+  credentials: pairingCredentialsSchema.nullable(),
+  mode: pairingModeSchema.optional(),
+  shareId: external_exports.string().min(1).max(64).optional(),
+  accessVersion: external_exports.number().int().positive().optional()
 }).strict();
 var savedPairingSchema = external_exports.object({
   serverUrl: external_exports.string().url(),
@@ -111126,7 +111178,7 @@ var PluginControlRuntime = class {
         const action = endpoint.slice("host.pairing.".length);
         if (action !== "start" && action !== "status" && action !== "confirm" && action !== "cancel") throw new ClientModeError("METHOD_NOT_ALLOWED", "Unknown pairing action.");
         const input4 = record10(payload);
-        if (Object.keys(input4).some((key2) => key2 !== "sessionId" && key2 !== "verificationCode") || input4.sessionId !== void 0 && typeof input4.sessionId !== "string" || input4.verificationCode !== void 0 && typeof input4.verificationCode !== "string") throw new ClientModeError("INVALID_MESSAGE", "Invalid pairing request.");
+        if (Object.keys(input4).some((key2) => key2 !== "sessionId" && key2 !== "verificationCode" && key2 !== "shareId") || input4.sessionId !== void 0 && typeof input4.sessionId !== "string" || input4.verificationCode !== void 0 && typeof input4.verificationCode !== "string" || input4.shareId !== void 0 && typeof input4.shareId !== "string") throw new ClientModeError("INVALID_MESSAGE", "Invalid pairing request.");
         if (action === "start") await this.client?.handleControl("mode.set", { mode: "local" }, signal);
         const view = await this.host.pairingControl(action, input4);
         if (view?.localSaved) {
@@ -111134,6 +111186,24 @@ var PluginControlRuntime = class {
           if (this.host.hostStatus().pairingHostOnly) await this.client?.handleControl("mode.set", { mode: "local" }, signal);
         }
         return ok3(view);
+      }
+      if (endpoint.startsWith("host.shares.")) {
+        if (this.host?.hostSharesControl === void 0) throw new ClientModeError("METHOD_NOT_ALLOWED", "Host sharing is unavailable.");
+        const action = endpoint.slice("host.shares.".length);
+        if (action !== "list" && action !== "create" && action !== "update" && action !== "revoke") {
+          throw new ClientModeError("METHOD_NOT_ALLOWED", "Unknown Host Share action.");
+        }
+        const input4 = record10(payload);
+        if (action === "list" && Object.keys(input4).length !== 0) {
+          throw new ClientModeError("INVALID_MESSAGE", "Invalid Host Share request.");
+        }
+        if ((action === "update" || action === "revoke") && (typeof input4.shareId !== "string" || input4.shareId.length === 0)) {
+          throw new ClientModeError("INVALID_MESSAGE", "A share id is required.");
+        }
+        if (action === "create" && (typeof input4.workspaceId !== "string" || input4.workspaceId.trim() === "")) {
+          throw new ClientModeError("INVALID_MESSAGE", "A workspace is required.");
+        }
+        return ok3(await this.host.hostSharesControl(action, input4));
       }
       if (endpoint === "settings.development.set") return ok3(await this.setDevelopment(payload));
       if (endpoint === "settings.appearance.set") return ok3(await this.setAppearance(payload));
@@ -112306,6 +112376,9 @@ function redact(value, key2 = "") {
   return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, redact(child, childKey)]));
 }
 
+// packages/plugin/src/service.ts
+import { createHash as createHash10, randomUUID as randomUUID24 } from "node:crypto";
+
 // packages/plugin/src/dsh-web-lan.ts
 import { randomBytes as randomBytes14, randomUUID as randomUUID16 } from "node:crypto";
 import { createServer as createServer4, request } from "node:http";
@@ -113113,12 +113186,13 @@ ${createHash8("sha256").update(raw).digest("hex")}`).digest("base64url");
 }
 var fullFingerprint = (key2) => createHash8("sha256").update(rawKey(key2)).digest("hex");
 var HostPairing = class {
-  constructor(serverUrl, directory, identity3, descriptor, adopt, fetcher = fetch, httpServerAllowlist = []) {
+  constructor(serverUrl, directory, identity3, descriptor, adopt, fetcher = fetch, httpServerAllowlist = [], authorizedRequest) {
     this.identity = identity3;
     this.descriptor = descriptor;
     this.adopt = adopt;
     this.fetcher = fetcher;
     this.httpServerAllowlist = httpServerAllowlist;
+    this.authorizedRequest = authorizedRequest;
     this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
     this.store = new ServerCredentialStore(directory);
     this.path = join17(directory, "host-pairing.json");
@@ -113141,7 +113215,7 @@ var HostPairing = class {
     this.queue = task;
     return task;
   }
-  start() {
+  start(options = {}) {
     return this.serial(async () => {
       const old = await this.load();
       let previousId = old?.session.sessionId;
@@ -113154,10 +113228,16 @@ var HostPairing = class {
       const generation = await this.store.authorizationGeneration();
       const discovery = await this.request("/api/v1/auth/oauth/providers", void 0, void 0, "GET");
       const compactQr = discovery.capabilities?.devicePairingQr === "fragment-ticket-v1";
-      const session2 = pairingCreatedSchema.parse(await this.request(root, JSON.stringify({ v: 1, device: this.descriptor })));
+      const body = JSON.stringify({ v: 1, device: this.descriptor, ...options.shareId === void 0 ? {} : { mode: "host_share", shareId: options.shareId } });
+      const response = options.shareId === void 0 ? await this.request(root, body) : await this.authorizedCreate(body);
+      const session2 = pairingCreatedSchema.parse(response);
       if (session2.serverUrl !== void 0 && normalizeServerUrl(session2.serverUrl, this.httpServerAllowlist) !== this.serverUrl)
         throw new ServerApiError("PAIRING_SERVER_MISMATCH", "The pairing session belongs to another Server.", false);
       this.assertHost(session2.host);
+      if (options.shareId !== void 0 && (session2.mode !== "host_share" || session2.shareId !== options.shareId || session2.accessVersion === void 0))
+        throw new ServerApiError("SHARE_GRANT_MISMATCH", "The Server returned a different share session.", false);
+      if (options.shareId === void 0 && session2.mode !== void 0 && session2.mode !== "owner_bind")
+        throw new ServerApiError("INVALID_MESSAGE", "The Server returned an unexpected pairing mode.", false);
       if (session2.expiresAt <= Date.now() || session2.expiresAt > Date.now() + 24e4)
         throw new ServerApiError("INVALID_MESSAGE", "Invalid pairing expiry.", false);
       const saved = { serverUrl: this.serverUrl, deviceId: this.identity.deviceId, session: session2, generation, state: "created", localSaved: false, ...compactQr ? { qrFormat: "fragment-ticket-v1" } : {} };
@@ -113257,14 +113337,20 @@ var HostPairing = class {
       s.mobile = r.mobile;
     }
     if (r.state === "completed") {
-      if (!r.credentials)
-        throw new ServerApiError("INVALID_MESSAGE", "Missing Host credentials.", false);
-      this.assertHost(r.credentials.device);
-      if (r.credentials.pairingRestricted && !r.credentials.inboundOnly)
-        throw new ServerApiError("DEVICE_SCOPE_REQUIRED", "Paired Host must remain inbound only.", false);
-      if (!s.localSaved) {
-        await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
+      if (s.session.mode === "host_share") {
+        if (r.credentials !== null)
+          throw new ServerApiError("INVALID_MESSAGE", "Host Share pairing must not replace Host credentials.", false);
         s.localSaved = true;
+      } else {
+        if (!r.credentials)
+          throw new ServerApiError("INVALID_MESSAGE", "Missing Host credentials.", false);
+        this.assertHost(r.credentials.device);
+        if (r.credentials.pairingRestricted && !r.credentials.inboundOnly)
+          throw new ServerApiError("DEVICE_SCOPE_REQUIRED", "Paired Host must remain inbound only.", false);
+        if (!s.localSaved) {
+          await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
+          s.localSaved = true;
+        }
       }
     }
     s.state = r.state;
@@ -113286,6 +113372,9 @@ var HostPairing = class {
       expiresAt: s.session.expiresAt,
       serverUrl: this.serverUrl,
       hostFingerprint: fullFingerprint(this.identity.publicKey),
+      ...s.session.mode === void 0 ? {} : { mode: s.session.mode },
+      ...s.session.shareId === void 0 ? {} : { shareId: s.session.shareId },
+      ...s.session.accessVersion === void 0 ? {} : { accessVersion: s.session.accessVersion },
       ...s.state === "created" ? { qrPayload: s.qrFormat === "fragment-ticket-v1" ? `${this.serverUrl}/pair#v1.${s.session.scanSecret}` : JSON.stringify({ type: "dsh.remote.pairing", ...s.session, serverUrl: this.serverUrl }) } : {},
       ...s.mobile ? { mobile: { deviceId: s.mobile.deviceId, name: s.mobile.name, fingerprint: fullFingerprint(s.mobile.identityKey) } } : {},
       ...reason ? { failureReason: reason } : {},
@@ -113296,6 +113385,11 @@ var HostPairing = class {
   send(s, action, raw) {
     const path = `${root}/${s.session.sessionId}/${action}`;
     return this.request(path, raw, pairingProof(this.identity.privateKey, s.session.serverPublicKey, s.session.sessionId, path, raw));
+  }
+  authorizedCreate(body) {
+    if (this.authorizedRequest === void 0)
+      throw new ServerApiError("SERVER_NOT_CONFIGURED", "Host authorization is required to create a share invitation.", false);
+    return this.authorizedRequest(root, body);
   }
   async request(path, body, proof, method = "POST") {
     try {
@@ -121710,21 +121804,30 @@ var HostPluginRuntime = class {
       this.pairing = void 0;
       return;
     }
-    this.pairing = new HostPairing(this.config.serverUrl, this.identities.directory, this.identity, {
-      deviceId: this.identity.deviceId,
-      name: this.identity.name,
-      role: "host",
-      platform: process.platform,
-      identityKey: this.identity.publicKey,
-      ...this.harnessVersion === void 0 ? {} : { harnessVersion: this.harnessVersion }
-    }, async (result, authorization) => {
-      await this.serverApi.adoptPairing(result, authorization);
-      if (!this.closed) this.serverConnection?.reconnect();
-    }, fetch, this.config.httpServerAllowlist);
+    this.pairing = new HostPairing(
+      this.config.serverUrl,
+      this.identities.directory,
+      this.identity,
+      {
+        deviceId: this.identity.deviceId,
+        name: this.identity.name,
+        role: "host",
+        platform: process.platform,
+        identityKey: this.identity.publicKey,
+        ...this.harnessVersion === void 0 ? {} : { harnessVersion: this.harnessVersion }
+      },
+      async (result, authorization) => {
+        await this.serverApi.adoptPairing(result, authorization);
+        if (!this.closed) this.serverConnection?.reconnect();
+      },
+      fetch,
+      this.config.httpServerAllowlist,
+      (path, body) => this.serverApi.authorizedJsonRequest(path, { method: "POST", body })
+    );
   }
   async pairingControl(action, input4) {
     if (this.pairing === void 0 || this.closed) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure and save the Server URL before pairing.", false);
-    if (action === "start") return this.pairing.start();
+    if (action === "start") return this.pairing.start({ shareId: input4.shareId });
     if (action === "status") return this.pairing.status();
     if (typeof input4.sessionId !== "string") throw new ServerApiError("INVALID_MESSAGE", "A specific pairing session is required.", false);
     if (action !== "confirm") return this.pairing.cancel(input4.sessionId);
@@ -121734,6 +121837,39 @@ var HostPluginRuntime = class {
       if (!this.closed) this.serverConnection?.reconnect();
     }
     return confirmed;
+  }
+  async hostSharesControl(action, input4) {
+    const api = this.serverApi;
+    const identity3 = this.identity;
+    if (api === void 0 || identity3 === void 0 || this.closed) {
+      throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure and save the Server URL before managing shares.", false);
+    }
+    if (action === "list") {
+      return (await api.listHostShares()).filter((share) => share.hostDeviceId === identity3.deviceId);
+    }
+    if (action === "create") {
+      const workspaceId = typeof input4.workspaceId === "string" ? input4.workspaceId.trim() : "";
+      if (!workspaceId || workspaceId.length > 256) throw new ServerApiError("INVALID_MESSAGE", "A workspace is required.", false);
+      const create = input4;
+      const share = await api.createHostShare({
+        workspaceId,
+        ...typeof input4.workspaceName === "string" && input4.workspaceName.trim() !== "" ? { workspaceName: input4.workspaceName.trim() } : {},
+        ...typeof input4.guestUserId === "string" && input4.guestUserId.trim() !== "" ? { guestUserId: input4.guestUserId.trim() } : {},
+        access: create.access,
+        ...typeof input4.expiresAt === "number" ? { expiresAt: input4.expiresAt } : {},
+        ...typeof input4.maxDevices === "number" ? { maxDevices: input4.maxDevices } : {},
+        requestId: typeof input4.requestId === "string" ? input4.requestId : randomUUID24(),
+        hostDeviceId: identity3.deviceId,
+        scopeDigest: createHash10("sha256").update(`workspace:${workspaceId}`, "utf8").digest("hex")
+      });
+      return [share];
+    }
+    const shareId = typeof input4.shareId === "string" ? input4.shareId : "";
+    if (!shareId) throw new ServerApiError("INVALID_MESSAGE", "A share id is required.", false);
+    if (action === "update") {
+      return [await api.updateHostShare(shareId, input4)];
+    }
+    return [await api.revokeHostShare(shareId)];
   }
   async hasStoredAuthorization() {
     return this.serverApi?.hasStoredAuthorization() ?? false;
@@ -122620,10 +122756,10 @@ var PluginUpdateChecker = class {
 };
 
 // packages/plugin/src/plugin-self-update.ts
-import { randomUUID as randomUUID24 } from "node:crypto";
+import { randomUUID as randomUUID25 } from "node:crypto";
 var REMOTE_PLUGIN_PACKAGE = "dsh-windchat-buddy-mobile";
 var LocalPluginUpgrade = class {
-  constructor(checker, manager, subscribe, requestId2 = randomUUID24) {
+  constructor(checker, manager, subscribe, requestId2 = randomUUID25) {
     this.checker = checker;
     this.manager = manager;
     this.subscribe = subscribe;
@@ -122751,7 +122887,7 @@ async function assertRemoteEventSource(gateway) {
 }
 
 // packages/plugin/src/owner-peer.ts
-import { randomUUID as randomUUID25 } from "node:crypto";
+import { randomUUID as randomUUID26 } from "node:crypto";
 function ownerPeerConstructor(connectionExports) {
   const candidate = typeof connectionExports.Peer === "function" ? connectionExports.Peer : connectionExports.OperatorPeer;
   return typeof candidate === "function" ? candidate : void 0;
@@ -122814,7 +122950,7 @@ function isDisposedContext(ctx) {
 }
 function createStandInOwnerPeer(ctx, interactions) {
   if (isDisposedContext(ctx)) return void 0;
-  const id7 = randomUUID25();
+  const id7 = randomUUID26();
   const lifetime2 = new AbortController();
   const abortLifetime = () => {
     if (!lifetime2.signal.aborted) {

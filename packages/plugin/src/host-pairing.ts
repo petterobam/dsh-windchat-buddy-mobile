@@ -31,6 +31,7 @@ export function pairingProof(privateKey: string, serverKey: string, id: string, 
     }
 }
 export const fullFingerprint = (key: string): string => createHash('sha256').update(rawKey(key)).digest('hex');
+export type AuthorizedPairingRequest = (path: string, body: string) => Promise<unknown>;
 /** Host-only local workflow. No phone code retrieval, model tools or tunnel RPC. */
 export class HostPairing {
     private readonly path: string;
@@ -38,7 +39,7 @@ export class HostPairing {
     private readonly serverUrl: string;
     private readonly lifetime = new AbortController();
     private queue: Promise<unknown> = Promise.resolve();
-    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = []) {
+    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = [], private readonly authorizedRequest?: AuthorizedPairingRequest) {
         this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
         this.store = new ServerCredentialStore(directory);
         this.path = join(directory, 'host-pairing.json');
@@ -46,7 +47,7 @@ export class HostPairing {
     close(): void { this.lifetime.abort(); }
     async discard(): Promise<void> { this.close(); await this.queue.catch(() => undefined); await rm(this.path, { force: true }); }
     private serial<T>(fn: () => Promise<T>): Promise<T> { const task = this.queue.catch(() => undefined).then(fn); this.queue = task; return task; }
-    start(): Promise<HostPairingView> {
+    start(options: { shareId?: string } = {}): Promise<HostPairingView> {
         return this.serial(async () => {
             const old = await this.load();
             let previousId = old?.session.sessionId;
@@ -59,10 +60,18 @@ export class HostPairing {
             const generation = await this.store.authorizationGeneration();
             const discovery = await this.request('/api/v1/auth/oauth/providers', undefined, undefined, 'GET') as { capabilities?: { devicePairingQr?: unknown } };
             const compactQr = discovery.capabilities?.devicePairingQr === 'fragment-ticket-v1';
-            const session = pairingCreatedSchema.parse(await this.request(root, JSON.stringify({ v: 1, device: this.descriptor })));
+            const body = JSON.stringify({ v: 1, device: this.descriptor, ...(options.shareId === undefined ? {} : { mode: 'host_share', shareId: options.shareId }) });
+            const response = options.shareId === undefined
+                ? await this.request(root, body)
+                : await this.authorizedCreate(body);
+            const session = pairingCreatedSchema.parse(response);
             if (session.serverUrl !== undefined && normalizeServerUrl(session.serverUrl, this.httpServerAllowlist) !== this.serverUrl)
                 throw new ServerApiError('PAIRING_SERVER_MISMATCH', 'The pairing session belongs to another Server.', false);
             this.assertHost(session.host);
+            if (options.shareId !== undefined && (session.mode !== 'host_share' || session.shareId !== options.shareId || session.accessVersion === undefined))
+                throw new ServerApiError('SHARE_GRANT_MISMATCH', 'The Server returned a different share session.', false);
+            if (options.shareId === undefined && session.mode !== undefined && session.mode !== 'owner_bind')
+                throw new ServerApiError('INVALID_MESSAGE', 'The Server returned an unexpected pairing mode.', false);
             if (session.expiresAt <= Date.now() || session.expiresAt > Date.now() + 240000)
                 throw new ServerApiError('INVALID_MESSAGE', 'Invalid pairing expiry.', false);
             const saved: Saved = { serverUrl: this.serverUrl, deviceId: this.identity.deviceId, session, generation, state: 'created', localSaved: false, ...(compactQr ? { qrFormat: 'fragment-ticket-v1' as const } : {}) };
@@ -157,14 +166,20 @@ export class HostPairing {
             s.mobile = r.mobile;
         }
         if (r.state === 'completed') {
-            if (!r.credentials)
-                throw new ServerApiError('INVALID_MESSAGE', 'Missing Host credentials.', false);
-            this.assertHost(r.credentials.device);
-            if (r.credentials.pairingRestricted && !r.credentials.inboundOnly)
-                throw new ServerApiError('DEVICE_SCOPE_REQUIRED', 'Paired Host must remain inbound only.', false);
-            if (!s.localSaved) {
-                await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
+            if (s.session.mode === 'host_share') {
+                if (r.credentials !== null)
+                    throw new ServerApiError('INVALID_MESSAGE', 'Host Share pairing must not replace Host credentials.', false);
                 s.localSaved = true;
+            } else {
+                if (!r.credentials)
+                    throw new ServerApiError('INVALID_MESSAGE', 'Missing Host credentials.', false);
+                this.assertHost(r.credentials.device);
+                if (r.credentials.pairingRestricted && !r.credentials.inboundOnly)
+                    throw new ServerApiError('DEVICE_SCOPE_REQUIRED', 'Paired Host must remain inbound only.', false);
+                if (!s.localSaved) {
+                    await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
+                    s.localSaved = true;
+                }
             }
         }
         s.state = r.state;
@@ -181,6 +196,9 @@ export class HostPairing {
     }
     private view(s: Saved, reason?: string | null): HostPairingView {
         return { sessionId: s.session.sessionId, state: s.state, expiresAt: s.session.expiresAt, serverUrl: this.serverUrl, hostFingerprint: fullFingerprint(this.identity.publicKey),
+            ...(s.session.mode === undefined ? {} : { mode: s.session.mode }),
+            ...(s.session.shareId === undefined ? {} : { shareId: s.session.shareId }),
+            ...(s.session.accessVersion === undefined ? {} : { accessVersion: s.session.accessVersion }),
             ...(s.state === 'created' ? { qrPayload: s.qrFormat === 'fragment-ticket-v1' ? `${this.serverUrl}/pair#v1.${s.session.scanSecret}` : JSON.stringify({ type: 'dsh.remote.pairing', ...s.session, serverUrl: this.serverUrl }) } : {}),
             ...(s.mobile ? { mobile: { deviceId: s.mobile.deviceId, name: s.mobile.name, fingerprint: fullFingerprint(s.mobile.identityKey) } } : {}),
             ...(reason ? { failureReason: reason } : {}), canRetry: s.submission !== undefined && active.has(s.state), localSaved: s.localSaved };
@@ -188,6 +206,11 @@ export class HostPairing {
     private send(s: Saved, action: string, raw: string): Promise<unknown> {
         const path = `${root}/${s.session.sessionId}/${action}`;
         return this.request(path, raw, pairingProof(this.identity.privateKey, s.session.serverPublicKey, s.session.sessionId, path, raw));
+    }
+    private authorizedCreate(body: string): Promise<unknown> {
+        if (this.authorizedRequest === undefined)
+            throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Host authorization is required to create a share invitation.', false);
+        return this.authorizedRequest(root, body);
     }
     private async request(path: string, body: string | undefined, proof?: string, method = 'POST'): Promise<unknown> {
         try {

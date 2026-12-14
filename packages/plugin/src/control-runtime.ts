@@ -162,16 +162,35 @@ export class PluginControlRuntime {
         const action = endpoint.slice('host.pairing.'.length)
         if (action !== 'start' && action !== 'status' && action !== 'confirm' && action !== 'cancel') throw new ClientModeError('METHOD_NOT_ALLOWED', 'Unknown pairing action.')
         const input = record(payload)
-        if (Object.keys(input).some(key => key !== 'sessionId' && key !== 'verificationCode')
+        if (Object.keys(input).some(key => key !== 'sessionId' && key !== 'verificationCode' && key !== 'shareId')
           || input.sessionId !== undefined && typeof input.sessionId !== 'string'
-          || input.verificationCode !== undefined && typeof input.verificationCode !== 'string') throw new ClientModeError('INVALID_MESSAGE', 'Invalid pairing request.')
+          || input.verificationCode !== undefined && typeof input.verificationCode !== 'string'
+          || input.shareId !== undefined && typeof input.shareId !== 'string') throw new ClientModeError('INVALID_MESSAGE', 'Invalid pairing request.')
         if (action === 'start') await this.client?.handleControl('mode.set', { mode: 'local' }, signal)
-        const view = await this.host.pairingControl(action, input as { sessionId?: string; verificationCode?: string })
+        const view = await this.host.pairingControl(action, input as { sessionId?: string; verificationCode?: string; shareId?: string })
         if (view?.localSaved) {
           await this.persistHostControlEnabled(true, { onlyIfChanged: true })
           if (this.host.hostStatus().pairingHostOnly) await this.client?.handleControl('mode.set', { mode: 'local' }, signal)
         }
         return ok(view)
+      }
+      if (endpoint.startsWith('host.shares.')) {
+        if (this.host?.hostSharesControl === undefined) throw new ClientModeError('METHOD_NOT_ALLOWED', 'Host sharing is unavailable.')
+        const action = endpoint.slice('host.shares.'.length)
+        if (action !== 'list' && action !== 'create' && action !== 'update' && action !== 'revoke') {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'Unknown Host Share action.')
+        }
+        const input = record(payload)
+        if (action === 'list' && Object.keys(input).length !== 0) {
+          throw new ClientModeError('INVALID_MESSAGE', 'Invalid Host Share request.')
+        }
+        if ((action === 'update' || action === 'revoke') && (typeof input.shareId !== 'string' || input.shareId.length === 0)) {
+          throw new ClientModeError('INVALID_MESSAGE', 'A share id is required.')
+        }
+        if (action === 'create' && (typeof input.workspaceId !== 'string' || input.workspaceId.trim() === '')) {
+          throw new ClientModeError('INVALID_MESSAGE', 'A workspace is required.')
+        }
+        return ok(await this.host.hostSharesControl(action, input))
       }
       if (endpoint === 'settings.development.set') return ok(await this.setDevelopment(payload))
       if (endpoint === 'settings.appearance.set') return ok(await this.setAppearance(payload))

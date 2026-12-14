@@ -1,5 +1,12 @@
 import { AccountTwoFactorRequired } from './account-two-factor-required.js'
 import type { PairingAuthorization, PairingCredentials } from './pairing-contract.js'
+import {
+  hostShareListSchema,
+  hostShareSchema,
+  type HostShareCreateInput,
+  type HostShareUpdateInput,
+  type HostShareView,
+} from './host-share-contract.js'
 import { platform } from 'node:os'
 import { fromBase64Url, toBase64Url } from '@dsh-remote/crypto'
 import { deviceTokenPairSchema, parseRtcIceServer, type DeviceTokenPair as TokenPair } from '@dsh-remote/protocol'
@@ -199,6 +206,35 @@ export class HostServerApi {
       method: this.credentials.authorizationMethod,
       ...(this.credentials.account === undefined ? {} : { account: this.credentials.account }),
     }
+  }
+
+  /** Authenticated JSON request for desktop-owned control-plane operations. */
+  async authorizedJsonRequest<TResult>(path: string, init: RequestInit = {}): Promise<TResult> {
+    return this.request<TResult>(path, init)
+  }
+
+  async listHostShares(): Promise<HostShareView[]> {
+    return hostShareListSchema.parse(await this.authorizedJsonRequest('/api/v1/host-shares', { method: 'GET' })).items
+  }
+
+  async createHostShare(input: HostShareCreateInput & { requestId: string; hostDeviceId: string; scopeDigest: string }): Promise<HostShareView> {
+    return hostShareSchema.parse(await this.authorizedJsonRequest('/api/v1/host-shares', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }))
+  }
+
+  async updateHostShare(shareId: string, input: HostShareUpdateInput): Promise<HostShareView> {
+    return hostShareSchema.parse(await this.authorizedJsonRequest(`/api/v1/host-shares/${encodeURIComponent(shareId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }))
+  }
+
+  async revokeHostShare(shareId: string): Promise<HostShareView> {
+    return hostShareSchema.parse(await this.authorizedJsonRequest(`/api/v1/host-shares/${encodeURIComponent(shareId)}`, {
+      method: 'DELETE',
+    }))
   }
 
   /** Check the persisted device credential without issuing or refreshing one. */

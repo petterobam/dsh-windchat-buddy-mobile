@@ -1809,6 +1809,20 @@ Minimum version required to store current data is: ` + bestVersion + `.
     pairingUnsupported: "This Server does not support device pairing.",
     pairingError: `Could not finish pairing. Check the connection.
 If a code was sent, recover the original submission without changing it.`,
+    hostSharesTitle: "Collaborative access",
+    hostSharesHint: "Invite another \u6709\u98CE Buddy account to one workspace. Guest runtime stays limited to the M4 allowlist.",
+    hostSharesEmpty: "No host shares yet.",
+    hostSharesWorkspace: "Workspace ID",
+    hostSharesWorkspaceName: "Workspace name",
+    hostSharesMode: "Share level",
+    hostSharesViewer: "Viewer",
+    hostSharesCollaborator: "Collaborator",
+    hostSharesExpiryDays: "Expires in days",
+    hostSharesCreate: "Create invite",
+    hostSharesRevoke: "Revoke share",
+    hostSharesCreated: "Share created. Generate its one-time QR code below.",
+    hostSharesRevoked: "Share revoked. Active guest links were closed.",
+    hostSharesError: "Could not load or update host shares.",
     buddyAccountTab: "\u6709\u98CE Buddy account",
     buddyAccountTitle: "Authorize with the current \u6709\u98CE Buddy account",
     buddyAccountHint: "Sign in to \u6709\u98CE Buddy Desktop first, then authorize this computer with one click.",
@@ -2259,6 +2273,20 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u5F53\u524D\u670D\u52A1\u5668\u4E0D\u652F\u6301\u8BBE\u5907\u626B\u7801\u914D\u5BF9\u3002",
     pairingError: `\u6682\u65F6\u65E0\u6CD5\u5B8C\u6210\u914D\u5BF9\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u3002
 \u82E5\u5DF2\u63D0\u4EA4\u9A8C\u8BC1\u7801\uFF0C\u8BF7\u6062\u590D\u539F\u63D0\u4EA4\uFF0C\u4E0D\u8981\u66F4\u6362\u9A8C\u8BC1\u7801\u3002`,
+    hostSharesTitle: "\u534F\u4F5C\u8BBF\u95EE",
+    hostSharesHint: "\u9080\u8BF7\u53E6\u4E00\u4E2A\u6709\u98CE Buddy \u8D26\u53F7\u8BBF\u95EE\u4E00\u4E2A Workspace\uFF1BM4 \u767D\u540D\u5355\u5B8C\u6210\u524D\uFF0C\u4E0D\u4F1A\u5F00\u653E guest runtime\u3002",
+    hostSharesEmpty: "\u8FD8\u6CA1\u6709\u5206\u4EAB\u3002",
+    hostSharesWorkspace: "Workspace ID",
+    hostSharesWorkspaceName: "Workspace \u540D\u79F0",
+    hostSharesMode: "\u5206\u4EAB\u6863\u4F4D",
+    hostSharesViewer: "\u53EA\u8BFB",
+    hostSharesCollaborator: "\u534F\u4F5C",
+    hostSharesExpiryDays: "\u6709\u6548\u671F\uFF08\u5929\uFF09",
+    hostSharesCreate: "\u521B\u5EFA\u9080\u8BF7",
+    hostSharesRevoke: "\u64A4\u9500\u5206\u4EAB",
+    hostSharesCreated: "\u5206\u4EAB\u5DF2\u521B\u5EFA\uFF0C\u8BF7\u5728\u4E0B\u65B9\u751F\u6210\u4E00\u6B21\u6027\u4E8C\u7EF4\u7801\u3002",
+    hostSharesRevoked: "\u5206\u4EAB\u5DF2\u64A4\u9500\uFF0C\u73B0\u6709 guest \u8FDE\u63A5\u5DF2\u5173\u95ED\u3002",
+    hostSharesError: "\u65E0\u6CD5\u8BFB\u53D6\u6216\u66F4\u65B0\u4E3B\u673A\u5206\u4EAB\u3002",
     buddyAccountTab: "\u6709\u98CE\u8D26\u53F7",
     buddyAccountTitle: "\u4F7F\u7528\u5F53\u524D\u6709\u98CE Buddy \u8D26\u53F7",
     buddyAccountHint: "\u8BF7\u5148\u5728\u684C\u9762\u7AEF\u767B\u5F55\u6709\u98CE Buddy\uFF0C\u518D\u4E00\u952E\u6388\u6743\u8FD9\u53F0\u7535\u8111\u3002",
@@ -2709,6 +2737,20 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u042D\u0442\u043E\u0442 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432.",
     pairingError: `\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435.
 \u0415\u0441\u043B\u0438 \u043A\u043E\u0434 \u0443\u0436\u0435 \u0431\u044B\u043B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D, \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u043D\u0435 \u043C\u0435\u043D\u044F\u044F \u0435\u0433\u043E.`,
+    hostSharesTitle: "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u044B\u0439 \u0434\u043E\u0441\u0442\u0443\u043F",
+    hostSharesHint: "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy \u043A \u043E\u0434\u043D\u043E\u043C\u0443 workspace. Runtime \u0433\u043E\u0441\u0442\u044F \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u043D\u044B\u043C \u0434\u043E M4.",
+    hostSharesEmpty: "\u041E\u0431\u0449\u0438\u0445 \u0434\u043E\u0441\u0442\u0443\u043F\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.",
+    hostSharesWorkspace: "ID workspace",
+    hostSharesWorkspaceName: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 workspace",
+    hostSharesMode: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0434\u043E\u0441\u0442\u0443\u043F\u0430",
+    hostSharesViewer: "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
+    hostSharesCollaborator: "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u0440\u0430\u0431\u043E\u0442\u0430",
+    hostSharesExpiryDays: "\u0421\u0440\u043E\u043A \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F, \u0434\u043D\u0435\u0439",
+    hostSharesCreate: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435",
+    hostSharesRevoke: "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F",
+    hostSharesCreated: "\u0414\u043E\u0441\u0442\u0443\u043F \u0441\u043E\u0437\u0434\u0430\u043D. \u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043E\u0434\u043D\u043E\u0440\u0430\u0437\u043E\u0432\u044B\u0439 QR-\u043A\u043E\u0434 \u043D\u0438\u0436\u0435.",
+    hostSharesRevoked: "\u0414\u043E\u0441\u0442\u0443\u043F \u043E\u0442\u043E\u0437\u0432\u0430\u043D, \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0433\u043E\u0441\u0442\u044F \u0437\u0430\u043A\u0440\u044B\u0442\u044B.",
+    hostSharesError: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0438\u043B\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043E\u0431\u0449\u0438\u0439 \u0434\u043E\u0441\u0442\u0443\u043F.",
     buddyAccountTab: "\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
     buddyAccountTitle: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u043E\u0432\u0430\u0442\u044C \u0447\u0435\u0440\u0435\u0437 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
     buddyAccountHint: "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 \u6709\u98CE Buddy Desktop, \u0437\u0430\u0442\u0435\u043C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0439\u0442\u0435 \u044D\u0442\u043E\u0442 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u043E\u0434\u043D\u0438\u043C \u043D\u0430\u0436\u0430\u0442\u0438\u0435\u043C.",
@@ -3159,6 +3201,20 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u0426\u0435\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457\u0432.",
     pairingError: `\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F. \u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F.
 \u042F\u043A\u0449\u043E \u043A\u043E\u0434 \u0443\u0436\u0435 \u043D\u0430\u0434\u0456\u0441\u043B\u0430\u043D\u043E, \u0432\u0456\u0434\u043D\u043E\u0432\u0456\u0442\u044C \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0435 \u043D\u0430\u0434\u0441\u0438\u043B\u0430\u043D\u043D\u044F, \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0447\u0438 \u0439\u043E\u0433\u043E.`,
+    hostSharesTitle: "\u0421\u043F\u0456\u043B\u044C\u043D\u0438\u0439 \u0434\u043E\u0441\u0442\u0443\u043F",
+    hostSharesHint: "\u0417\u0430\u043F\u0440\u043E\u0441\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u0438\u0439 \u0437\u0430\u043F\u0438\u0441 \u6709\u98CE Buddy \u0434\u043E \u043E\u0434\u043D\u043E\u0433\u043E workspace. Runtime \u0433\u043E\u0441\u0442\u044F \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u0438\u0439 \u0434\u043E M4.",
+    hostSharesEmpty: "\u0421\u043F\u0456\u043B\u044C\u043D\u0438\u0445 \u0434\u043E\u0441\u0442\u0443\u043F\u0456\u0432 \u0449\u0435 \u043D\u0435\u043C\u0430\u0454.",
+    hostSharesWorkspace: "ID workspace",
+    hostSharesWorkspaceName: "\u041D\u0430\u0437\u0432\u0430 workspace",
+    hostSharesMode: "\u0420\u0456\u0432\u0435\u043D\u044C \u0434\u043E\u0441\u0442\u0443\u043F\u0443",
+    hostSharesViewer: "\u041F\u0435\u0440\u0435\u0433\u043B\u044F\u0434",
+    hostSharesCollaborator: "\u0421\u043F\u0456\u043B\u044C\u043D\u0430 \u0440\u043E\u0431\u043E\u0442\u0430",
+    hostSharesExpiryDays: "\u0422\u0435\u0440\u043C\u0456\u043D \u0434\u0456\u0457, \u0434\u043D\u0456\u0432",
+    hostSharesCreate: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0437\u0430\u043F\u0440\u043E\u0448\u0435\u043D\u043D\u044F",
+    hostSharesRevoke: "\u0412\u0456\u0434\u043A\u043B\u0438\u043A\u0430\u0442\u0438 \u0434\u043E\u0441\u0442\u0443\u043F",
+    hostSharesCreated: "\u0414\u043E\u0441\u0442\u0443\u043F \u0441\u0442\u0432\u043E\u0440\u0435\u043D\u043E. \u0421\u0442\u0432\u043E\u0440\u0456\u0442\u044C \u043E\u0434\u043D\u043E\u0440\u0430\u0437\u043E\u0432\u0438\u0439 QR-\u043A\u043E\u0434 \u043D\u0438\u0436\u0447\u0435.",
+    hostSharesRevoked: "\u0414\u043E\u0441\u0442\u0443\u043F \u0432\u0456\u0434\u043A\u043B\u0438\u043A\u0430\u043D\u043E, \u0430\u043A\u0442\u0438\u0432\u043D\u0456 \u0437\u2019\u0454\u0434\u043D\u0430\u043D\u043D\u044F \u0433\u043E\u0441\u0442\u044F \u0437\u0430\u043A\u0440\u0438\u0442\u043E.",
+    hostSharesError: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0437\u0430\u0432\u0430\u043D\u0442\u0430\u0436\u0438\u0442\u0438 \u0430\u0431\u043E \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u0441\u043F\u0456\u043B\u044C\u043D\u0438\u0439 \u0434\u043E\u0441\u0442\u0443\u043F.",
     buddyAccountTab: "\u0410\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
     buddyAccountTitle: "\u0410\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0432\u0430\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \u043F\u043E\u0442\u043E\u0447\u043D\u0438\u0439 \u0430\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy",
     buddyAccountHint: "\u0421\u043F\u043E\u0447\u0430\u0442\u043A\u0443 \u0443\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u0443 \u6709\u98CE Buddy Desktop, \u043F\u043E\u0442\u0456\u043C \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0443\u0439\u0442\u0435 \u0446\u0435\u0439 \u043A\u043E\u043C\u043F\u2019\u044E\u0442\u0435\u0440 \u043E\u0434\u043D\u0438\u043C \u043D\u0430\u0442\u0438\u0441\u043A\u0430\u043D\u043D\u044F\u043C.",
@@ -4198,7 +4254,7 @@ If a code was sent, recover the original submission without changing it.`,
           completed.current === sessionId && (completed.current = void 0), mounted.current && currentEpoch === epoch.current && setError(messageOf(reason, t));
         }
       }, apply = (next) => {
-        mounted.current && (next && !["created", "claimed", "approved"].includes(next.state) && attempts.current.delete(next.sessionId), setView(next), setLocked(next?.canRetry === !0 || next !== void 0 && attempts.current.has(next.sessionId)), next?.localSaved && triggerComplete(next.sessionId));
+        mounted.current && (props.shareId !== void 0 && next !== void 0 && next.shareId !== props.shareId || (next && !["created", "claimed", "approved"].includes(next.state) && attempts.current.delete(next.sessionId), setView(next), setLocked(next?.canRetry === !0 || next !== void 0 && attempts.current.has(next.sessionId)), next?.localSaved && triggerComplete(next.sessionId)));
       };
       React.useEffect(() => (mounted.current = !0, () => {
         mounted.current = !1;
@@ -4258,7 +4314,9 @@ If a code was sent, recover the original submission without changing it.`,
         let currentEpoch = ++epoch.current;
         setBusy(!0), setError(void 0), action === "confirm" && (view && attempts.current.add(view.sessionId), setLocked(!0), setCode(""));
         try {
-          let next = await props.control("host.pairing." + action, action === "start" ? {} : {
+          let next = await props.control("host.pairing." + action, action === "start" ? {
+            ...props.shareId === void 0 ? {} : { shareId: props.shareId }
+          } : {
             sessionId: view?.sessionId,
             ...action === "confirm" && !retry2 ? { verificationCode: code } : {}
           });
@@ -4361,6 +4419,142 @@ If a code was sent, recover the original submission without changing it.`,
             onClick: () => void run(active ? "cancel" : "start")
           }, t(busy ? "pairingBusy" : active ? "pairingCancel" : "pairingStart"))
         )
+      );
+    };
+  }
+
+  // packages/plugin/src/client/host-shares.ts
+  init_page_globals();
+  function createHostSharePanel(React) {
+    let HostPairingPanel = createHostPairingPanel(React);
+    return function(props) {
+      let { t } = props, [shares, setShares] = React.useState([]), [workspaceId, setWorkspaceId] = React.useState(""), [workspaceName, setWorkspaceName] = React.useState(""), [mode, setMode] = React.useState("viewer"), [days, setDays] = React.useState(1), [busy, setBusy] = React.useState(!1), [error, setError] = React.useState(void 0), [notice, setNotice] = React.useState(void 0), [invite, setInvite] = React.useState(void 0), mounted = React.useRef(!1), flight = React.useRef(!1);
+      React.useEffect(() => (mounted.current = !0, () => {
+        mounted.current = !1;
+      }), []);
+      let refresh = async () => {
+        if (!flight.current) {
+          flight.current = !0;
+          try {
+            let next = await props.control("host.shares.list");
+            mounted.current && setShares(next);
+          } catch (reason) {
+            mounted.current && setError(messageOf(reason, t));
+          } finally {
+            flight.current = !1;
+          }
+        }
+      };
+      React.useEffect(() => {
+        props.disabled || !props.serverUrl || refresh();
+      }, [props.serverUrl, props.disabled]);
+      let run = async (action, shareId) => {
+        if (!flight.current) {
+          flight.current = !0, setBusy(!0), setError(void 0), setNotice(void 0);
+          try {
+            if (action === "create") {
+              let expiresAt = Date.now() + Math.max(1, Math.min(30, days)) * 864e5, result = await props.control("host.shares.create", {
+                workspaceId: workspaceId.trim(),
+                ...workspaceName.trim() === "" ? {} : { workspaceName: workspaceName.trim() },
+                access: { observe: !0, prompt: mode === "collaborator", editFiles: !1 },
+                expiresAt,
+                maxDevices: 1
+              });
+              mounted.current && (setShares((previous) => [...result.filter((item) => !previous.some((existing) => existing.id === item.id)), ...previous]), setInvite(result[0]), setNotice(t("hostSharesCreated")), setWorkspaceId(""), setWorkspaceName(""));
+            } else if (shareId !== void 0) {
+              let result = await props.control("host.shares.revoke", { shareId });
+              mounted.current && (setShares((previous) => previous.map((item) => result.find((changed) => changed.id === item.id) ?? item)), invite?.id === shareId && setInvite(void 0), setNotice(t("hostSharesRevoked")));
+            }
+            await refresh();
+          } catch (reason) {
+            mounted.current && setError(messageOf(reason, t));
+          } finally {
+            flight.current = !1, mounted.current && setBusy(!1);
+          }
+        }
+      }, status = (share) => share.status === "active" ? share.guestUserId === void 0 ? t("pairingHint") : t("pairingPending") : t("pairingClosed");
+      return React.createElement(
+        "section",
+        { className: "dshRemoteAuthorizationSetting", "aria-label": t("hostSharesTitle") },
+        React.createElement(
+          "div",
+          null,
+          React.createElement("strong", null, t("hostSharesTitle")),
+          React.createElement("p", null, t("hostSharesHint"))
+        ),
+        React.createElement(
+          "div",
+          { className: "dshRemotePairingCodeForm" },
+          React.createElement("label", null, t("hostSharesWorkspace"), React.createElement("input", {
+            type: "text",
+            value: workspaceId,
+            disabled: busy || props.disabled,
+            onChange: (event) => setWorkspaceId(event.target.value)
+          })),
+          React.createElement("label", null, t("hostSharesWorkspaceName"), React.createElement("input", {
+            type: "text",
+            value: workspaceName,
+            disabled: busy || props.disabled,
+            onChange: (event) => setWorkspaceName(event.target.value)
+          })),
+          React.createElement("label", null, t("hostSharesMode"), React.createElement(
+            "select",
+            {
+              value: mode,
+              disabled: busy || props.disabled,
+              onChange: (event) => setMode(event.target.value)
+            },
+            React.createElement("option", { value: "viewer" }, t("hostSharesViewer")),
+            React.createElement("option", { value: "collaborator" }, t("hostSharesCollaborator"))
+          )),
+          React.createElement("label", null, t("hostSharesExpiryDays"), React.createElement("input", {
+            type: "number",
+            min: 1,
+            max: 30,
+            value: days,
+            disabled: busy || props.disabled,
+            onChange: (event) => setDays(Number(event.target.value) || 1)
+          })),
+          React.createElement("button", {
+            type: "button",
+            className: "dshRemoteSave",
+            disabled: busy || props.disabled || workspaceId.trim() === "",
+            onClick: () => void run("create")
+          }, t("hostSharesCreate"))
+        ),
+        shares.length === 0 ? React.createElement("p", { className: "dshRemoteSettingsState" }, t("hostSharesEmpty")) : null,
+        ...shares.map((share) => React.createElement(
+          "div",
+          { key: share.id, className: "dshRemoteManagedDeviceRow" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement("strong", null, share.workspaceName ?? share.workspaceId ?? share.id),
+            React.createElement("p", null, status(share)),
+            share.expiresAt === void 0 ? null : React.createElement("p", null, t("pairingExpires", {
+              time: new Date(share.expiresAt).toLocaleString()
+            }))
+          ),
+          share.status === "active" ? React.createElement("button", {
+            type: "button",
+            className: "dshRemoteDiscard",
+            disabled: busy || props.disabled,
+            onClick: () => void run("revoke", share.id)
+          }, t("hostSharesRevoke")) : null
+        )),
+        notice === void 0 ? null : React.createElement("p", { className: "dshRemoteNotice", role: "status" }, notice),
+        error === void 0 ? null : React.createElement("p", { className: "dshRemoteError", role: "alert" }, error),
+        invite === void 0 ? null : React.createElement(HostPairingPanel, {
+          key: invite.id,
+          control: props.control,
+          serverUrl: props.serverUrl,
+          disabled: props.disabled,
+          t,
+          shareId: invite.id,
+          onComplete: async () => {
+            setInvite(void 0), await refresh();
+          }
+        })
       );
     };
   }
@@ -4610,7 +4804,7 @@ If a code was sent, recover the original submission without changing it.`,
     kimi: "Kimi"
   }, BUILTIN_ACP_SCAN_ONLY = /* @__PURE__ */ new Set(["cursor", "antigravity", "hermes", "kimi"]);
   function createRemotePluginOptions(React) {
-    let ServerNotice = createServerNotice(React), HostPairingPanel = createHostPairingPanel(React), ManagedDevicesPanel = createManagedDevicesPanel(React);
+    let ServerNotice = createServerNotice(React), HostPairingPanel = createHostPairingPanel(React), HostSharePanel = createHostSharePanel(React), ManagedDevicesPanel = createManagedDevicesPanel(React);
     function RemotePluginOptions(props) {
       let { t } = props, subscribeStatus = typeof props.statusFeed?.subscribe == "function" ? props.statusFeed.subscribe : () => () => {
       }, getStatusSnapshot = typeof props.statusFeed?.getSnapshot == "function" ? props.statusFeed.getSnapshot : () => {
@@ -5631,6 +5825,12 @@ If a code was sent, recover the original submission without changing it.`,
               control: props.control,
               disabled: busy || !writable,
               deviceRevision: modeStatus?.host?.deviceRevision,
+              t
+            }) : null,
+            hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(HostSharePanel, {
+              control: props.control,
+              serverUrl: settingsView?.config.serverUrl ?? "",
+              disabled: busy || !writable || serverDirty,
               t
             }) : null,
             hostStatus?.error === void 0 || hostStatus.online || hostStatus.reconnecting && hostStatus.error === "CONNECTION_FAILED" ? null : React.createElement("p", { className: "dshRemoteConnectionIssue", role: "status" }, connectionErrorMessage(hostStatus.error, t)),

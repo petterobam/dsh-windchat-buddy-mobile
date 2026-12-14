@@ -132,7 +132,8 @@ export interface HostAuthorizationControl {
   setAgentBackends?(config: ResolvedConfig): Promise<void>
   setTerminalEnabled?(enabled: boolean): void
   setLoopbackPorts?(ports: readonly number[]): void
-  pairingControl?(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string }): Promise<import('./pairing-contract.js').HostPairingView | undefined>
+  pairingControl?(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string; shareId?: string }): Promise<import('./pairing-contract.js').HostPairingView | undefined>
+  hostSharesControl?(action: 'list' | 'create' | 'update' | 'revoke', input: Record<string, unknown>): Promise<Array<import('./host-share-contract.js').HostShareView>>
   revokePeer?(deviceId: string): Promise<boolean>
   listManagedDevices?(): Promise<Array<AuthorizedPeerDevice & { locallyTrusted: boolean; localPolicy?: { state: 'trusted' | 'suspended' | 'revoked'; suspendedUntil?: number; reason?: string; updatedAt: number } }>>
   renameManagedDevice?(deviceId: string, name: string, expectedNameVersion?: number): Promise<AuthorizedPeerDevice>

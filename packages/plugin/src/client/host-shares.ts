@@ -1,0 +1,145 @@
+import type { ClientReact } from './types.js'
+import type { Translate } from '../client-locale.js'
+import type { HostShareView } from '../host-share-contract.js'
+import { messageOf } from './presentation.js'
+import { createHostPairingPanel } from './pairing.js'
+
+export function createHostSharePanel(React: ClientReact) {
+  const HostPairingPanel = createHostPairingPanel(React)
+  return function HostSharePanel(props: {
+    control: <T>(endpoint: string, payload?: unknown) => Promise<T>
+    serverUrl: string
+    disabled: boolean
+    t: Translate
+  }): unknown {
+    const { t } = props
+    const [shares, setShares] = React.useState<HostShareView[]>([])
+    const [workspaceId, setWorkspaceId] = React.useState('')
+    const [workspaceName, setWorkspaceName] = React.useState('')
+    const [mode, setMode] = React.useState<'viewer' | 'collaborator'>('viewer')
+    const [days, setDays] = React.useState(1)
+    const [busy, setBusy] = React.useState(false)
+    const [error, setError] = React.useState<string | undefined>(undefined)
+    const [notice, setNotice] = React.useState<string | undefined>(undefined)
+    const [invite, setInvite] = React.useState<HostShareView | undefined>(undefined)
+    const mounted = React.useRef(false)
+    const flight = React.useRef(false)
+
+    React.useEffect(() => {
+      mounted.current = true
+      return () => { mounted.current = false }
+    }, [])
+
+    const refresh = async (): Promise<void> => {
+      if (flight.current) return
+      flight.current = true
+      try {
+        const next = await props.control<HostShareView[]>('host.shares.list')
+        if (mounted.current) setShares(next)
+      } catch (reason) {
+        if (mounted.current) setError(messageOf(reason, t))
+      } finally {
+        flight.current = false
+      }
+    }
+
+    React.useEffect(() => {
+      if (props.disabled || !props.serverUrl) return
+      void refresh()
+    }, [props.serverUrl, props.disabled])
+
+    const run = async (action: 'create' | 'revoke', shareId?: string): Promise<void> => {
+      if (flight.current) return
+      flight.current = true
+      setBusy(true)
+      setError(undefined)
+      setNotice(undefined)
+      try {
+        if (action === 'create') {
+          const expiresAt = Date.now() + Math.max(1, Math.min(30, days)) * 86_400_000
+          const result = await props.control<HostShareView[]>('host.shares.create', {
+            workspaceId: workspaceId.trim(),
+            ...(workspaceName.trim() === '' ? {} : { workspaceName: workspaceName.trim() }),
+            access: { observe: true, prompt: mode === 'collaborator', editFiles: false },
+            expiresAt,
+            maxDevices: 1,
+          })
+          if (mounted.current) {
+            setShares(previous => [...result.filter(item => !previous.some(existing => existing.id === item.id)), ...previous])
+            setInvite(result[0])
+            setNotice(t('hostSharesCreated'))
+            setWorkspaceId('')
+            setWorkspaceName('')
+          }
+        } else if (shareId !== undefined) {
+          const result = await props.control<HostShareView[]>('host.shares.revoke', { shareId })
+          if (mounted.current) {
+            setShares(previous => previous.map(item => result.find(changed => changed.id === item.id) ?? item))
+            if (invite?.id === shareId) setInvite(undefined)
+            setNotice(t('hostSharesRevoked'))
+          }
+        }
+        await refresh()
+      } catch (reason) {
+        if (mounted.current) setError(messageOf(reason, t))
+      } finally {
+        flight.current = false
+        if (mounted.current) setBusy(false)
+      }
+    }
+
+    const status = (share: HostShareView): string => share.status === 'active'
+      ? share.guestUserId === undefined ? t('pairingHint') : t('pairingPending')
+      : t('pairingClosed')
+
+    return React.createElement('section', { className: 'dshRemoteAuthorizationSetting', 'aria-label': t('hostSharesTitle') },
+      React.createElement('div', null,
+        React.createElement('strong', null, t('hostSharesTitle')),
+        React.createElement('p', null, t('hostSharesHint'))),
+      React.createElement('div', { className: 'dshRemotePairingCodeForm' },
+        React.createElement('label', null, t('hostSharesWorkspace'), React.createElement('input', {
+          type: 'text', value: workspaceId, disabled: busy || props.disabled,
+          onChange: (event: Event) => setWorkspaceId((event.target as HTMLInputElement).value),
+        })),
+        React.createElement('label', null, t('hostSharesWorkspaceName'), React.createElement('input', {
+          type: 'text', value: workspaceName, disabled: busy || props.disabled,
+          onChange: (event: Event) => setWorkspaceName((event.target as HTMLInputElement).value),
+        })),
+        React.createElement('label', null, t('hostSharesMode'), React.createElement('select', {
+          value: mode, disabled: busy || props.disabled,
+          onChange: (event: Event) => setMode((event.target as HTMLSelectElement).value as 'viewer' | 'collaborator'),
+        }, React.createElement('option', { value: 'viewer' }, t('hostSharesViewer')),
+        React.createElement('option', { value: 'collaborator' }, t('hostSharesCollaborator')))),
+        React.createElement('label', null, t('hostSharesExpiryDays'), React.createElement('input', {
+          type: 'number', min: 1, max: 30, value: days, disabled: busy || props.disabled,
+          onChange: (event: Event) => setDays(Number((event.target as HTMLInputElement).value) || 1),
+        })),
+        React.createElement('button', {
+          type: 'button', className: 'dshRemoteSave', disabled: busy || props.disabled || workspaceId.trim() === '',
+          onClick: () => void run('create'),
+        }, t('hostSharesCreate'))),
+      shares.length === 0 ? React.createElement('p', { className: 'dshRemoteSettingsState' }, t('hostSharesEmpty')) : null,
+      ...shares.map(share => React.createElement('div', { key: share.id, className: 'dshRemoteManagedDeviceRow' },
+        React.createElement('div', null,
+          React.createElement('strong', null, share.workspaceName ?? share.workspaceId ?? share.id),
+          React.createElement('p', null, status(share)),
+          share.expiresAt === undefined ? null : React.createElement('p', null, t('pairingExpires', {
+            time: new Date(share.expiresAt).toLocaleString(),
+          }))),
+        share.status === 'active' ? React.createElement('button', {
+          type: 'button', className: 'dshRemoteDiscard', disabled: busy || props.disabled,
+          onClick: () => void run('revoke', share.id),
+        }, t('hostSharesRevoke')) : null)),
+      notice === undefined ? null : React.createElement('p', { className: 'dshRemoteNotice', role: 'status' }, notice),
+      error === undefined ? null : React.createElement('p', { className: 'dshRemoteError', role: 'alert' }, error),
+      invite === undefined ? null : React.createElement(HostPairingPanel, {
+        key: invite.id,
+        control: props.control,
+        serverUrl: props.serverUrl,
+        disabled: props.disabled,
+        t,
+        shareId: invite.id,
+        onComplete: async () => { setInvite(undefined); await refresh() },
+      }))
+  }
+}

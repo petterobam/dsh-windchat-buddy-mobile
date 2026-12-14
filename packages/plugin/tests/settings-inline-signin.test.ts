@@ -371,4 +371,38 @@ describe('HostPairingPanel completion and polling lifecycle', () => {
       unmount()
     }
   })
+
+  it('passes a Host Share id only when starting a share invitation', async () => {
+    vi.useFakeTimers()
+    const { React, resetRender, unmount } = createTestHarness()
+    const payloads: unknown[] = []
+    const session = {
+      sessionId: '019a0000-0000-7000-8000-000000000101',
+      expiresAt: Date.now() + 180_000,
+      serverUrl: 'https://dsh.r2049.cn',
+      hostFingerprint: 'host-fp',
+      canRetry: false,
+      localSaved: false,
+    }
+    const control = vi.fn(async (endpoint: string, payload?: unknown) => {
+      if (endpoint === 'host.pairing.status') return undefined
+      if (endpoint === 'host.pairing.start') {
+        payloads.push(payload)
+        return { ...session, state: 'created', mode: 'host_share', shareId: 'share-01', accessVersion: 1, qrPayload: 'https://dsh.r2049.cn/pair#v1.abc' }
+      }
+      return undefined
+    })
+    const Panel = createHostPairingPanel(React) as any
+    try {
+      let tree = Panel({ control, serverUrl: 'https://dsh.r2049.cn', disabled: false, t: (k: string) => k, shareId: 'share-01', onComplete: vi.fn() })
+      await vi.advanceTimersByTimeAsync(0)
+      tree = Panel({ control, serverUrl: 'https://dsh.r2049.cn', disabled: false, t: (k: string) => k, shareId: 'share-01', onComplete: vi.fn() })
+      findElement(tree, (n: any) => n.type === 'button' && n.children?.includes('pairingStart')).props.onClick()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(payloads).toEqual([{ shareId: 'share-01' }])
+    } finally {
+      unmount()
+      resetRender()
+    }
+  })
 })

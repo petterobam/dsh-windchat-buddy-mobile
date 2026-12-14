@@ -258,3 +258,63 @@ it('never adopts an unversioned pending v1 pairing after a logout and restart', 
     expect(await store.load(url, f.identity.deviceId)).toBeUndefined();
     expect(f.fetcher).not.toHaveBeenCalled();
 });
+
+it('creates a host-share invitation with the authenticated Host token and never replaces owner credentials', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'remote-pairing-share-'));
+    directories.push(directory);
+    const identity = await new IdentityStore({ directory }).loadOrCreate('Host');
+    const host = { deviceId: identity.deviceId, name: identity.name, role: 'host' as const, platform: 'desktop', identityKey: identity.publicKey };
+    const mobile = { ...host, deviceId: 'phone-guest', role: 'client' as const, identityKey: vectors.devicePublicKey };
+    const session = {
+        v: 1 as const,
+        sessionId: '019a0000-0000-7000-8000-000000000009',
+        expiresAt: Date.now() + 180000,
+        serverPublicKey: generateKeyPair().publicKey,
+        scanSecret: generateKeyPair().publicKey,
+        host,
+        mode: 'host_share' as const,
+        shareId: 'share-0001',
+        accessVersion: 3,
+    };
+    const authorized = vi.fn(async (_path: string, _body: string) => session);
+    const adopt = vi.fn(async () => { });
+    const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+        const path = new URL(String(url)).pathname;
+        if (path.endsWith('/oauth/providers')) return Response.json({ capabilities: { devicePairingQr: 'fragment-ticket-v1' } });
+        if (path.endsWith('/host/status')) return Response.json({
+            v: 1, sessionId: session.sessionId, state: 'claimed', expiresAt: session.expiresAt,
+            recoverUntil: session.expiresAt + 300000, failureReason: null, attemptConsumed: false,
+            submissionId: null, host, mobile, credentials: null, mode: 'host_share',
+            shareId: session.shareId, accessVersion: session.accessVersion,
+        });
+        expect(path).toContain('/host/confirm');
+        expect(String(init!.body)).toContain('12345678');
+        return Response.json({
+            v: 1,
+            sessionId: session.sessionId,
+            state: 'completed',
+            expiresAt: session.expiresAt,
+            recoverUntil: session.expiresAt + 300000,
+            failureReason: null,
+            attemptConsumed: true,
+            submissionId: 'submission-host-share-0001',
+            host,
+            mobile,
+            credentials: null,
+            mode: 'host_share',
+            shareId: session.shareId,
+            accessVersion: session.accessVersion,
+        });
+    });
+    const pairing = new HostPairing('http://127.0.0.1:8081', directory, identity, host, adopt, fetcher, [], authorized);
+    const view = await pairing.start({ shareId: session.shareId });
+    expect(view).toMatchObject({ state: 'created', mode: 'host_share', shareId: session.shareId, accessVersion: 3 });
+    expect(JSON.parse(String(authorized.mock.calls[0]![1]))).toMatchObject({ mode: 'host_share', shareId: session.shareId });
+    expect(view.qrPayload).toBe(`http://127.0.0.1:8081/pair#v1.${session.scanSecret}`);
+
+    await pairing.status();
+    const completed = await pairing.confirm(session.sessionId, '12345678');
+    expect(completed).toMatchObject({ state: 'completed', localSaved: true, shareId: session.shareId });
+    expect(adopt).not.toHaveBeenCalled();
+    pairing.close();
+});

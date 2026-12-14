@@ -7,7 +7,7 @@ import { messageOf } from './presentation.js'
 export function createHostPairingPanel(React: ClientReact) {
   return function HostPairingPanel(props: {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
-    serverUrl: string; disabled: boolean; t: Translate; onComplete(): void | Promise<void>
+    serverUrl: string; disabled: boolean; t: Translate; shareId?: string; onComplete(): void | Promise<void>
   }): unknown {
     const { t } = props
     const [view, setView] = React.useState<HostPairingView | undefined>(undefined)
@@ -49,6 +49,7 @@ export function createHostPairingPanel(React: ClientReact) {
     }
     const apply = (next: HostPairingView | undefined): void => {
       if (!mounted.current) return
+      if (props.shareId !== undefined && next !== undefined && next.shareId !== props.shareId) return
       if (next && !['created', 'claimed', 'approved'].includes(next.state)) attempts.current.delete(next.sessionId)
       setView(next); setLocked(next?.canRetry === true || next !== undefined && attempts.current.has(next.sessionId))
       if (next?.localSaved) void triggerComplete(next.sessionId)
@@ -125,7 +126,9 @@ export function createHostPairingPanel(React: ClientReact) {
       setBusy(true); setError(undefined)
       if (action === 'confirm') { if (view) attempts.current.add(view.sessionId); setLocked(true); setCode('') }
       try {
-        const next = await props.control<HostPairingView>('host.pairing.' + action, action === 'start' ? {} : {
+        const next = await props.control<HostPairingView>('host.pairing.' + action, action === 'start' ? {
+          ...(props.shareId === undefined ? {} : { shareId: props.shareId }),
+        } : {
           sessionId: view?.sessionId, ...(action === 'confirm' && !retry ? { verificationCode: code } : {}),
         })
         if (!mounted.current || currentEpoch !== epoch.current) return
