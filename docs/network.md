@@ -184,7 +184,11 @@ Relay 通过分配的 WSS data endpoint 转发 Base64URL 编码的 Noise ciphert
 - WebRTC 层还会对较大的 Noise ciphertext 做透明 chunking，以适配不同 DataChannel 实现的发送限制；重组发生在 Noise 之下，不改变加密语义。
 - 图片 Prompt、attachment response 与 File Viewer range read 还有各自的有界业务分块和并发限制。
 
-任何未知 connection、错误 target、非法顺序、重复分片或超限消息都必须 fail closed，不能因为网络重试而放宽身份或消息校验。
+任何未知 connection、错误 target、同一 counter 的异密文、超出 reorder buffer 的跳变、伪造或 gap timeout 都必须 fail closed，不能因为网络重试而放宽身份或消息校验。
+
+Relay ciphertext 可能经 Control/Data 不同路径乱序到达。Gateway 只做有界乱序窗口内的透明转发；完全相同的 counter+ciphertext 可忽略，窗口内迟到帧必须继续交给端点。Host/Client 的 Noise reorder buffer 负责最终排序；不要把 `counter < highest` 本身当作断链理由，也不要让 Gateway 解密或解析 Relay payload。
+
+2026-12-14 的跨 WiFi 事故就是 gateway 对 counter 回退过度 fail-closed，导致已可用的 Relay 被反复关闭。跨仓库回归矩阵和发布门禁见 `windchat-buddy-mobile/docs/mobile-remote-connection-stability/07-critical-lessons.md`。
 
 ## 8. 断线与恢复
 

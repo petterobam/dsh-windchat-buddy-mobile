@@ -6,6 +6,14 @@
 - **兼容与待办**：兼容基线见 [compatibility.zh.md](docs/compatibility.zh.md)（[EN](docs/compatibility.md)）；待办与限制见 [TODO.md](docs/TODO.md)。
 - **协议权威**：线协议以 [protocol.md](docs/protocol.md)、`packages/protocol` 与 `fixtures/` 为准。
 
+## Remote transport stability is release-blocking
+
+- Relay is the control baseline. A failed LAN/P2P/TURN probe or in-band upgrade must never tear down a healthy Relay link.
+- Host must preserve its bounded Noise ciphertext reorder buffer and keep the final ordering decision at the endpoint. Gateway/Server may forward late frames inside a bounded window; Host/Client must not assume network delivery order.
+- Never treat `counter < highest` as a reason for the Host to reset or discard the whole Noise session. Exact duplicate ciphertext may be ignored; same-counter different ciphertext, wrong connection/target, gaps beyond the reorder buffer, forgery, and gap timeout remain fail-closed.
+- Do not change Relay forwarding, handshake staging, reconnect, transport upgrade, or WebRTC fallback without the cross-repo regression matrix in the `windchat-buddy-mobile` `07-critical-lessons.md` document.
+- At minimum run `pnpm -r check`, `pnpm -r test`, `node scripts/verify-dsh-plugin.mjs`, and `node scripts/verify-packed-webrtc.mjs` for changes affecting this path. A LAN-only or happy-path test is not sufficient.
+
 ## Repository Boundary
 
 ### 已实现
