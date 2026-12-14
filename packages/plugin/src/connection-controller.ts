@@ -158,6 +158,12 @@ export class ConnectionController {
     await Promise.all(revoked.map(connection => this.disconnect(connection, 'DEVICE_REVOKED')))
   }
 
+  async disconnectDevice(deviceId: string, code = 'DEVICE_DISCONNECTED'): Promise<number> {
+    const matches = [...this.active.values()].filter(connection => connection.channel.peerDeviceId === deviceId)
+    await Promise.all(matches.map(connection => this.disconnect(connection, code)))
+    return matches.length
+  }
+
   async closeConnection(connectionId: string, code?: string, detail?: ConnectionCloseDetail): Promise<boolean> {
     const connection = this.active.get(connectionId)
     if (connection === undefined) return false

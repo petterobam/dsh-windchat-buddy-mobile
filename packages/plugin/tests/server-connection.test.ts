@@ -36,6 +36,33 @@ class FakeWebSocket {
 }
 
 describe('HostServerConnection', () => {
+  it('applies device.updated to the local trusted peer name', async () => {
+    const socket = new FakeWebSocket()
+    const renamePeer = vi.fn(async () => undefined)
+    const server = new HostServerConnection(
+      config(),
+      { schemaVersion: 1, deviceId: 'host-1', name: 'Host', fingerprint: 'HOST', ...generateKeyPair() },
+      { renamePeer } as unknown as IdentityStore,
+      { baseUrl: 'https://remote.test', forgetHostGateway: async () => {}, discoverHostGateway: async () => undefined, authenticate: async () => ({ accessToken: 'test-token' }) } as unknown as HostServerApi,
+      { close: async () => {} } as unknown as ConnectionController,
+      logger(),
+      () => socket,
+    )
+    try {
+      server.start()
+      await vi.waitFor(() => expect(socket.onopen).not.toBeNull())
+      socket.open()
+      socket.receive(createControlFrame('hello.ack', helloAck('device-update')))
+      await vi.waitFor(() => expect(server.isOnline()).toBe(true))
+      socket.receive(createControlFrame('device.updated', {
+        deviceId: 'phone-1', name: '新的手机名称', nameVersion: 2, updatedAt: Date.now(),
+      }))
+      await vi.waitFor(() => expect(renamePeer).toHaveBeenCalledWith('phone-1', '新的手机名称'))
+    } finally {
+      await server.stop()
+    }
+  })
+
   it('rediscovers before reconnecting and follows a changed assignment with the same identity', async () => {
     const primary = 'https://test-dsh.r2049.cn'
     const discover = vi.fn().mockResolvedValueOnce('https://test-pro.r2049.cn').mockResolvedValueOnce(undefined)

@@ -38,6 +38,10 @@ import { z } from 'zod'
 
 export const WEBRTC_RESUME_CAPABILITY = 'transport.webrtc.resume.v1'
 export const RELAY_RESUME_CAPABILITY = 'transport.relay.resume.v1'
+/** A Host can keep links for multiple distinct client devices at the same time. */
+export const REMOTE_MULTI_CLIENT_CAPABILITY = 'remote.multi-client.v1'
+/** Optional device application/installation metadata carried by device descriptors. */
+export const REMOTE_DEVICE_METADATA_CAPABILITY = 'remote.device-metadata.v1'
 export const WEBRTC_LEASE_MS = 300_000
 import { SERVER_SHUTDOWN_REASON as SERVER_SHUTDOWN_REASON_NAME } from './close-semantics.js'
 export {
@@ -211,6 +215,7 @@ export const controlFrameTypes = [
   'connection.lease.ack',
   'connection.lease.close',
   'host.attention.signal',
+  'device.updated',
   'ping',
   'pong',
   'error',
@@ -326,6 +331,7 @@ export const errorCodes = [
   'TOKEN_EXPIRED',
   'DEVICE_NOT_FOUND',
   'DEVICE_REVOKED',
+  'DEVICE_SUSPENDED',
   'DEVICE_OWNERSHIP_REQUIRED',
   'MEMBERSHIP_REQUIRED',
   'PEER_IDENTITY_MISMATCH',
@@ -370,7 +376,26 @@ export type ControlFrameType = typeof controlFrameTypes[number]
 export type RpcMethod = typeof rpcMethods[number]
 export type RemoteEventName = typeof remoteEvents[number]
 
-export interface HostDeviceDescriptor {
+export interface DeviceApplicationMetadata {
+  nameVersion?: number
+  productId?: string
+  appId?: string
+  appVariant?: 'stable' | 'beta' | 'dev'
+  channel?: string
+  installationId?: string
+  deviceModel?: string
+  osVersion?: string
+  buildNumber?: string
+}
+
+export interface DeviceUpdatedPayload {
+  deviceId: string
+  name: string
+  nameVersion: number
+  updatedAt: number
+}
+
+export interface HostDeviceDescriptor extends DeviceApplicationMetadata {
   deviceId: string
   name: string
   role: 'host'
@@ -380,7 +405,7 @@ export interface HostDeviceDescriptor {
   harnessVersion?: string
 }
 
-export interface ClientDeviceDescriptor {
+export interface ClientDeviceDescriptor extends DeviceApplicationMetadata {
   deviceId: string
   name: string
   role: 'client'
@@ -587,6 +612,8 @@ export const controlCapabilities = [
   RELAY_RESUME_CAPABILITY,
   ATTENTION_SIGNAL_CAPABILITY,
   PUSH_WAKE_CAPABILITY,
+  REMOTE_MULTI_CLIENT_CAPABILITY,
+  REMOTE_DEVICE_METADATA_CAPABILITY,
 ] as const
 
 /**
@@ -694,7 +721,7 @@ export interface EventPayload<TData = unknown> {
   data: TData
 }
 
-export interface DeviceDescriptor {
+export interface DeviceDescriptor extends DeviceApplicationMetadata {
   deviceId: string
   name: string
   role: 'host' | 'client'
@@ -1108,6 +1135,15 @@ export const hostDeviceDescriptorSchema: z.ZodType<HostDeviceDescriptor> = z.obj
   identityKey: identityKeySchema,
   clientVersion: deviceVersionSchema,
   harnessVersion: deviceVersionSchema.optional(),
+  nameVersion: z.number().int().positive().safe().optional(),
+  productId: z.string().min(1).max(128).optional(),
+  appId: z.string().min(1).max(256).optional(),
+  appVariant: z.enum(['stable', 'beta', 'dev']).optional(),
+  channel: z.string().min(1).max(64).optional(),
+  installationId: z.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: z.string().min(1).max(64).optional(),
 }).strict()
 
 export const clientDeviceDescriptorSchema: z.ZodType<ClientDeviceDescriptor> = z.object({
@@ -1117,6 +1153,15 @@ export const clientDeviceDescriptorSchema: z.ZodType<ClientDeviceDescriptor> = z
   platform: devicePlatformSchema,
   identityKey: identityKeySchema,
   clientVersion: deviceVersionSchema,
+  nameVersion: z.number().int().positive().safe().optional(),
+  productId: z.string().min(1).max(128).optional(),
+  appId: z.string().min(1).max(256).optional(),
+  appVariant: z.enum(['stable', 'beta', 'dev']).optional(),
+  channel: z.string().min(1).max(64).optional(),
+  installationId: z.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: z.string().min(1).max(64).optional(),
 }).strict()
 
 export const accountDeviceDescriptorSchema: z.ZodType<AccountDeviceDescriptor> = z.union([
@@ -1132,6 +1177,15 @@ export const deviceDescriptorSchema: z.ZodType<DeviceDescriptor> = z.object({
   identityKey: identityKeySchema,
   clientVersion: deviceVersionSchema,
   harnessVersion: deviceVersionSchema.optional(),
+  nameVersion: z.number().int().positive().safe().optional(),
+  productId: z.string().min(1).max(128).optional(),
+  appId: z.string().min(1).max(256).optional(),
+  appVariant: z.enum(['stable', 'beta', 'dev']).optional(),
+  channel: z.string().min(1).max(64).optional(),
+  installationId: z.string().min(8).max(128).optional(),
+  deviceModel: boundedUtf8Schema(1, 160).optional(),
+  osVersion: boundedUtf8Schema(1, 160).optional(),
+  buildNumber: z.string().min(1).max(64).optional(),
   attentionDigest: attentionDigestSchema.optional(),
 })
 
@@ -1141,6 +1195,13 @@ export const devicePresenceResponseSchema: z.ZodType<DevicePresenceResponse> = z
   lastSeenAt: z.number().int().min(0).safe().nullable().optional(),
   attentionDigest: attentionDigestSchema.optional(),
 })
+
+export const deviceUpdatedPayloadSchema: z.ZodType<DeviceUpdatedPayload> = z.object({
+  deviceId: z.string().min(1).max(128),
+  name: z.string().trim().min(1).max(MAX_DEVICE_NAME_LENGTH),
+  nameVersion: z.number().int().positive().safe(),
+  updatedAt: z.number().int().positive().safe(),
+}).strict()
 
 export const deviceRegistrationRequestSchema: z.ZodType<DeviceRegistrationRequest> = z.object({
   v: z.literal(PROTOCOL_VERSION),
@@ -1409,6 +1470,7 @@ const controlFramePayloadSchemas: Record<ControlFrameType, z.ZodType> = {
   'connection.lease.ack': connectionLeaseAckSchema,
   'connection.lease.close': z.object({ connectionId: z.string().min(1).max(128) }),
   'host.attention.signal': hostAttentionSignalPayloadSchema,
+  'device.updated': deviceUpdatedPayloadSchema,
   'ping': pingPongPayloadSchema,
   'pong': pingPongPayloadSchema,
   'error': controlErrorPayloadSchema,

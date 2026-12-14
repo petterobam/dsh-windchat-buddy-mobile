@@ -77,6 +77,7 @@ export interface RemoteStatus {
       platform?: string
       mode?: 'LAN' | 'P2P' | 'TURN' | 'Relay'
     }>
+    deviceRevision?: number
   }
 }
 
@@ -104,6 +105,35 @@ interface RemoteNetworkDetails {
     availableOutgoingBitrate?: number
     bytesSent?: number
     bytesReceived?: number
+  }
+}
+
+export interface ManagedDevice {
+  deviceId: string
+  name: string
+  role: 'client'
+  platform: string
+  identityKey: string
+  membershipId: string
+  online?: boolean
+  lastSeenAt?: number
+  clientVersion?: string
+  harnessVersion?: string
+  nameVersion?: number
+  productId?: string
+  appId?: string
+  appVariant?: 'stable' | 'beta' | 'dev'
+  channel?: string
+  installationId?: string
+  deviceModel?: string
+  osVersion?: string
+  buildNumber?: string
+  locallyTrusted: boolean
+  localPolicy?: {
+    state: 'trusted' | 'suspended' | 'revoked'
+    suspendedUntil?: number
+    reason?: string
+    updatedAt: number
   }
 }
 

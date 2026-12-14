@@ -66,6 +66,15 @@ export interface ServerHostDevice {
   lastSeenAt?: number
   clientVersion?: string
   harnessVersion?: string
+  nameVersion?: number
+  productId?: string
+  appId?: string
+  appVariant?: 'stable' | 'beta' | 'dev'
+  channel?: string
+  installationId?: string
+  deviceModel?: string
+  osVersion?: string
+  buildNumber?: string
 }
 
 export interface AuthorizedPeerDevice extends ServerHostDevice {
@@ -660,6 +669,45 @@ export class HostServerApi {
     return parseAuthorizedPeer(result)
   }
 
+  async listHostClients(hostDeviceId: string, signal?: AbortSignal): Promise<AuthorizedPeerDevice[]> {
+    const result = requireRecord(await this.request<unknown>(`/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients?limit=500`, { signal }), 'Host client list')
+    if (!Array.isArray(result.items)) {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Server returned an invalid Host client list.', false)
+    }
+    const items = result.items.map(parseAuthorizedPeer)
+    if (new Set(items.map(item => item.deviceId)).size !== items.length) {
+      throw new ServerApiError('INVALID_MESSAGE', 'The Server returned a duplicate Host client.', false)
+    }
+    return items
+  }
+
+  async renameDevice(deviceId: string, name: string, expectedNameVersion?: number, signal?: AbortSignal): Promise<AuthorizedPeerDevice> {
+    const result = await this.request<unknown>(`/api/v1/devices/${encodeURIComponent(deviceId)}/name`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, ...(expectedNameVersion === undefined ? {} : { expectedNameVersion }) }),
+      signal,
+    })
+    return parseAuthorizedPeer(result)
+  }
+
+  async renameSelf(name: string, expectedNameVersion?: number, signal?: AbortSignal): Promise<AuthorizedPeerDevice> {
+    const result = await this.request<unknown>('/api/v1/devices/self/name', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, ...(expectedNameVersion === undefined ? {} : { expectedNameVersion }) }),
+      signal,
+    })
+    return parseAuthorizedPeer(result)
+  }
+
+  async revokeMembership(membershipId: string, signal?: AbortSignal): Promise<void> {
+    await this.request<unknown>(`/api/v1/memberships/${encodeURIComponent(membershipId)}`, {
+      method: 'DELETE',
+      signal,
+    })
+  }
+
   async discoverHostGateway(identity: HostIdentity): Promise<string | undefined> {
     this.bindIdentity(identity)
     const cached = await this.store.cachedGateway(this.baseUrl, identity.deviceId)
@@ -1047,6 +1095,7 @@ function parseHostDevice(value: unknown): ServerHostDevice {
     ...(typeof item.lastSeenAt === 'number' && Number.isSafeInteger(item.lastSeenAt) ? { lastSeenAt: item.lastSeenAt } : {}),
     ...(typeof item.clientVersion === 'string' ? { clientVersion: item.clientVersion } : {}),
     ...(typeof item.harnessVersion === 'string' ? { harnessVersion: item.harnessVersion } : {}),
+    ...deviceMetadataFields(item),
   }
 }
 
@@ -1069,6 +1118,21 @@ function parseAuthorizedPeer(value: unknown): AuthorizedPeerDevice {
     membershipId: item.membershipId,
     ...(typeof item.online === 'boolean' ? { online: item.online } : {}),
     ...(typeof item.lastSeenAt === 'number' && Number.isSafeInteger(item.lastSeenAt) ? { lastSeenAt: item.lastSeenAt } : {}),
+    ...deviceMetadataFields(item),
+  }
+}
+
+function deviceMetadataFields(item: Record<string, unknown>): Pick<AuthorizedPeerDevice, 'nameVersion' | 'productId' | 'appId' | 'appVariant' | 'channel' | 'installationId' | 'deviceModel' | 'osVersion' | 'buildNumber'> {
+  return {
+    ...(typeof item.nameVersion === 'number' && Number.isSafeInteger(item.nameVersion) && item.nameVersion > 0 ? { nameVersion: item.nameVersion } : {}),
+    ...(typeof item.productId === 'string' ? { productId: item.productId } : {}),
+    ...(typeof item.appId === 'string' ? { appId: item.appId } : {}),
+    ...(item.appVariant === 'stable' || item.appVariant === 'beta' || item.appVariant === 'dev' ? { appVariant: item.appVariant } : {}),
+    ...(typeof item.channel === 'string' ? { channel: item.channel } : {}),
+    ...(typeof item.installationId === 'string' ? { installationId: item.installationId } : {}),
+    ...(typeof item.deviceModel === 'string' ? { deviceModel: item.deviceModel } : {}),
+    ...(typeof item.osVersion === 'string' ? { osVersion: item.osVersion } : {}),
+    ...(typeof item.buildNumber === 'string' ? { buildNumber: item.buildNumber } : {}),
   }
 }
 

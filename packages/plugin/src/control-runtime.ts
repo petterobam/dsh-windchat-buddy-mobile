@@ -273,6 +273,29 @@ export class PluginControlRuntime {
         await this.persistHostControlEnabled(true, { onlyIfChanged: true })
         return ok(authorization)
       }
+      if (endpoint === 'host.devices.list') {
+        if (this.host?.listManagedDevices === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device management.')
+        }
+        return ok(await this.host.listManagedDevices())
+      }
+      if (endpoint === 'host.device.rename') {
+        if (this.host?.renameManagedDevice === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device renaming.')
+        }
+        const value = record(payload)
+        const deviceId = value.deviceId
+        const name = value.name
+        const expectedNameVersion = value.expectedNameVersion
+        if (typeof deviceId !== 'string' || deviceId.trim() === '' || typeof name !== 'string' || name.trim() === '') {
+          throw new ClientModeError('INVALID_MESSAGE', 'A device ID and display name are required.')
+        }
+        if (expectedNameVersion !== undefined
+          && (typeof expectedNameVersion !== 'number' || !Number.isSafeInteger(expectedNameVersion) || expectedNameVersion < 1)) {
+          throw new ClientModeError('INVALID_MESSAGE', 'The expected device name version is invalid.')
+        }
+        return ok(await this.host.renameManagedDevice(deviceId, name.trim(), expectedNameVersion))
+      }
       if (endpoint === 'host.device.revoke') {
         if (this.host === undefined || this.host.revokePeer === undefined) {
           throw new ClientModeError('METHOD_NOT_ALLOWED', 'This host does not expose peer revocation.')
@@ -282,6 +305,44 @@ export class PluginControlRuntime {
           throw new ClientModeError('INVALID_MESSAGE', 'A device ID is required.')
         }
         return ok({ revoked: await this.host.revokePeer(deviceId) })
+      }
+      if (endpoint === 'host.device.disconnect') {
+        if (this.host?.disconnectManagedDevice === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device disconnection.')
+        }
+        const deviceId = record(payload).deviceId
+        if (typeof deviceId !== 'string' || deviceId.trim() === '') throw new ClientModeError('INVALID_MESSAGE', 'A device ID is required.')
+        return ok(await this.host.disconnectManagedDevice(deviceId))
+      }
+      if (endpoint === 'host.device.suspend') {
+        if (this.host?.suspendManagedDevice === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device suspension.')
+        }
+        const value = record(payload)
+        if (typeof value.deviceId !== 'string' || value.deviceId.trim() === '') throw new ClientModeError('INVALID_MESSAGE', 'A device ID is required.')
+        if (value.suspendedUntil !== undefined && (typeof value.suspendedUntil !== 'number' || !Number.isSafeInteger(value.suspendedUntil) || value.suspendedUntil < 0)) {
+          throw new ClientModeError('INVALID_MESSAGE', 'The suspension expiry is invalid.')
+        }
+        return ok(await this.host.suspendManagedDevice(value.deviceId, value.suspendedUntil))
+      }
+      if (endpoint === 'host.device.resume') {
+        if (this.host?.resumeManagedDevice === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device resumption.')
+        }
+        const deviceId = record(payload).deviceId
+        if (typeof deviceId !== 'string' || deviceId.trim() === '') throw new ClientModeError('INVALID_MESSAGE', 'A device ID is required.')
+        return ok(await this.host.resumeManagedDevice(deviceId))
+      }
+      if (endpoint === 'host.device.forget') {
+        if (this.host?.forgetManagedDevice === undefined) {
+          throw new ClientModeError('METHOD_NOT_ALLOWED', 'This Host does not expose device forgetting.')
+        }
+        const value = record(payload)
+        if (typeof value.deviceId !== 'string' || value.deviceId.trim() === ''
+          || typeof value.membershipId !== 'string' || value.membershipId.trim() === '') {
+          throw new ClientModeError('INVALID_MESSAGE', 'A device ID and membership ID are required.')
+        }
+        return ok(await this.host.forgetManagedDevice(value.deviceId, value.membershipId))
       }
       if (this.client !== undefined) return this.client.handleControl(endpoint, payload, signal)
 

@@ -145,6 +145,7 @@ export class HostServerConnection {
     private readonly hostCapabilities: () => readonly string[] = () => [],
     private readonly harnessVersion?: string,
     private readonly onOnline?: () => void,
+    private readonly onDeviceUpdated?: () => void,
   ) {}
 
   start(): void {
@@ -639,6 +640,17 @@ export class HostServerConnection {
       return
     }
     if (frame.type === 'pong') return
+  if (frame.type === 'device.updated') {
+    const payload = frame.payload as { deviceId?: unknown; name?: unknown; nameVersion?: unknown }
+    if (typeof payload.deviceId !== 'string' || payload.deviceId.length === 0 || payload.deviceId.length > 128
+      || typeof payload.name !== 'string' || payload.name.trim().length === 0 || payload.name.length > 80
+      || typeof payload.nameVersion !== 'number' || !Number.isSafeInteger(payload.nameVersion) || payload.nameVersion < 1) {
+      throw new ControlConnectionError('INVALID_MESSAGE', 'Server sent an invalid device update.')
+    }
+    await this.identities.renamePeer(payload.deviceId, payload.name.trim())
+    this.onDeviceUpdated?.()
+    return
+  }
     if (frame.type === 'connect.incoming') {
       await this.handleConnectIncoming(requireConnectIncoming(frame.payload))
       return
@@ -747,8 +759,15 @@ export class HostServerConnection {
     }
     const existing = this.identities.trustedPeer(descriptor.deviceId)
     if (this.identities.isPeerRevoked?.(descriptor.deviceId) === true) {
-      this.sendControl('connect.rejected', { connectionId: payload.connectionId })
+      this.sendControl('connect.rejected', { connectionId: payload.connectionId, code: 'DEVICE_REVOKED' })
       this.logger.warn('connection rejected by local device revocation', {
+        clientDeviceId: shortId(descriptor.deviceId),
+      })
+      return
+    }
+    if (this.identities.isPeerSuspended?.(descriptor.deviceId) === true) {
+      this.sendControl('connect.rejected', { connectionId: payload.connectionId, code: 'DEVICE_SUSPENDED' })
+      this.logger.warn('connection rejected by local device suspension', {
         clientDeviceId: shortId(descriptor.deviceId),
       })
       return

@@ -72,6 +72,66 @@ describe('PluginControlRuntime settings setup', () => {
     })
   })
 
+  it('lists managed devices and validates versioned device renames', async () => {
+    const directory = await temporaryDirectory()
+    const settings = settingsBinding({ serverUrl: 'https://dsh.r2049.cn' })
+    const listManagedDevices = vi.fn(async () => [{
+      deviceId: 'phone-device',
+      name: '有风 Buddy Beta · Pixel 9',
+      role: 'client' as const,
+      platform: 'android',
+      identityKey: 'peer-key',
+      membershipId: 'membership-phone',
+      nameVersion: 2,
+      appVariant: 'beta' as const,
+      locallyTrusted: true,
+    }])
+    const renameManagedDevice = vi.fn(async (deviceId: string, name: string, expectedNameVersion?: number) => ({
+      ...(await listManagedDevices())[0]!,
+      deviceId,
+      name,
+      nameVersion: (expectedNameVersion ?? 1) + 1,
+    }))
+    const host = {
+      hostStatus: () => ({ pairingHostOnly: true }),
+      listManagedDevices,
+      renameManagedDevice,
+    } as unknown as HostAuthorizationControl
+    const handler = register(new PluginControlRuntime(resolveConfig(settings.get()), directory, settings, undefined, host))
+
+    await expect(handler('host.devices.list', {}, signal())).resolves.toMatchObject({
+      ok: true,
+      value: [{ deviceId: 'phone-device', appVariant: 'beta', locallyTrusted: true }],
+    })
+    await expect(handler('host.device.rename', { deviceId: 'phone-device', name: '  张伟的 Pixel  ', expectedNameVersion: 2 }, signal()))
+      .resolves.toMatchObject({ ok: true, value: { name: '张伟的 Pixel', nameVersion: 3 } })
+    expect(renameManagedDevice).toHaveBeenCalledWith('phone-device', '张伟的 Pixel', 2)
+    await expect(handler('host.device.rename', { deviceId: 'phone-device', name: 'X', expectedNameVersion: 0 }, signal()))
+      .resolves.toMatchObject({ ok: false, error: { details: { remoteCode: 'INVALID_MESSAGE' } } })
+  })
+
+  it('keeps disconnect, suspend, resume and forget as separate device actions', async () => {
+    const directory = await temporaryDirectory()
+    const settings = settingsBinding({ serverUrl: 'https://dsh.r2049.cn' })
+    const disconnectManagedDevice = vi.fn(async () => ({ disconnected: 1 }))
+    const suspendManagedDevice = vi.fn(async () => ({ suspended: true as const }))
+    const resumeManagedDevice = vi.fn(async () => ({ resumed: true }))
+    const forgetManagedDevice = vi.fn(async () => ({ forgotten: true }))
+    const host = {
+      hostStatus: () => ({ pairingHostOnly: true }),
+      disconnectManagedDevice,
+      suspendManagedDevice,
+      resumeManagedDevice,
+      forgetManagedDevice,
+    } as unknown as HostAuthorizationControl
+    const handler = register(new PluginControlRuntime(resolveConfig(settings.get()), directory, settings, undefined, host))
+    await expect(handler('host.device.disconnect', { deviceId: 'phone' }, signal())).resolves.toMatchObject({ ok: true, value: { disconnected: 1 } })
+    await expect(handler('host.device.suspend', { deviceId: 'phone' }, signal())).resolves.toMatchObject({ ok: true, value: { suspended: true } })
+    await expect(handler('host.device.resume', { deviceId: 'phone' }, signal())).resolves.toMatchObject({ ok: true, value: { resumed: true } })
+    await expect(handler('host.device.forget', { deviceId: 'phone', membershipId: 'membership-phone' }, signal())).resolves.toMatchObject({ ok: true, value: { forgotten: true } })
+    expect(forgetManagedDevice).toHaveBeenCalledWith('phone', 'membership-phone')
+  })
+
   it('holds login discovery until Server replacement settles and rejects overlapping saves', async () => {
     await runScenarios([false, true].map(fails => ({ name: fails ? 'replacement fails' : 'replacement succeeds', run: async () => {
       const directory = await temporaryDirectory()

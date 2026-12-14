@@ -33,6 +33,19 @@ const trustedPeersSchema = z.object({
   peers: z.array(trustedPeerSchema),
 }).strict()
 
+const localDevicePolicySchema = z.object({
+  deviceId: z.string().min(1).max(128),
+  state: z.enum(['trusted', 'suspended', 'revoked']),
+  suspendedUntil: z.number().int().nonnegative().optional(),
+  reason: z.string().min(1).max(256).optional(),
+  updatedAt: z.number().int().nonnegative(),
+}).strict()
+
+const localDevicePoliciesSchema = z.object({
+  schemaVersion: z.literal(1),
+  policies: z.array(localDevicePolicySchema),
+}).strict()
+
 export interface HostIdentity {
   schemaVersion: 1
   deviceId: string
@@ -50,6 +63,14 @@ export interface TrustedPeer {
   fingerprint: string
   trustedAt: number
   membershipId?: string
+}
+
+export interface LocalDevicePolicy {
+  deviceId: string
+  state: 'trusted' | 'suspended' | 'revoked'
+  suspendedUntil?: number
+  reason?: string
+  updatedAt: number
 }
 
 export interface IdentityStoreOptions {
@@ -86,6 +107,7 @@ const LEGACY_IDENTITY_RECORD_NAMES: ReadonlySet<string> = new Set([
   'server-credentials.json.refresh-lock',
   'host-pairing.json',
   'pairing-host-only.json',
+  'device-policies.json',
 ])
 
 export class IdentityInvalidError extends Error {
@@ -103,7 +125,9 @@ export class IdentityStore {
   private identity?: HostIdentity
   private peers = new Map<string, TrustedPeer>()
   private revokedPeers = new Set<string>()
+  private devicePolicies = new Map<string, LocalDevicePolicy>()
   private peerSaveChain: Promise<void> = Promise.resolve()
+  private policySaveChain: Promise<void> = Promise.resolve()
   private readonly defaultOptions?: IdentityStoreOptions
   readonly role?: RemoteDeviceRole
 
@@ -226,6 +250,7 @@ export class IdentityStore {
       this.identity = { ...record, privateKey, fingerprint: fingerprint(record.publicKey) }
       await this.loadPeers()
       await this.loadRevokedPeers()
+      await this.loadDevicePolicies()
       return this.identity
     } catch (error: unknown) {
       if (error instanceof IdentityInvalidError) throw error
@@ -279,8 +304,22 @@ export class IdentityStore {
     return this.revokedPeers.has(deviceId)
   }
 
+  isPeerSuspended(deviceId: string, now = Date.now()): boolean {
+    const policy = this.devicePolicies.get(deviceId)
+    return policy?.state === 'suspended' && (policy.suspendedUntil === undefined || policy.suspendedUntil > now)
+  }
+
   isTrusted(deviceId: string, publicKey: string): boolean {
     return this.peers.get(deviceId)?.publicKey === publicKey
+  }
+
+  async renamePeer(deviceId: string, name: string): Promise<TrustedPeer | undefined> {
+    const current = this.peers.get(deviceId)
+    if (current === undefined) return undefined
+    const renamed = { ...current, name }
+    this.peers.set(deviceId, renamed)
+    await this.savePeers()
+    return { ...renamed }
   }
 
   async trustPeer(input: Omit<TrustedPeer, 'fingerprint' | 'trustedAt'>): Promise<TrustedPeer> {
@@ -301,13 +340,42 @@ export class IdentityStore {
   async revokePeer(deviceId: string): Promise<boolean> {
     const removed = this.peers.delete(deviceId)
     this.revokedPeers.add(deviceId)
-    await Promise.all([removed ? this.savePeers() : undefined, this.saveRevokedPeers()])
+    this.devicePolicies.set(deviceId, { deviceId, state: 'revoked', updatedAt: Date.now() })
+    await Promise.all([removed ? this.savePeers() : undefined, this.saveRevokedPeers(), this.saveDevicePolicies()])
     return removed
   }
 
   async clearPeerRevocation(deviceId: string): Promise<void> {
-    if (!this.revokedPeers.delete(deviceId)) return
-    await this.saveRevokedPeers()
+    const removedPolicy = this.devicePolicies.delete(deviceId)
+    if (!this.revokedPeers.delete(deviceId)) {
+      if (removedPolicy) await this.saveDevicePolicies()
+      return
+    }
+    await Promise.all([this.saveRevokedPeers(), removedPolicy ? this.saveDevicePolicies() : undefined])
+  }
+
+  async suspendPeer(deviceId: string, options: { suspendedUntil?: number; reason?: string } = {}): Promise<LocalDevicePolicy> {
+    const policy: LocalDevicePolicy = {
+      deviceId,
+      state: 'suspended',
+      ...(options.suspendedUntil === undefined ? {} : { suspendedUntil: options.suspendedUntil }),
+      ...(options.reason === undefined ? {} : { reason: options.reason }),
+      updatedAt: Date.now(),
+    }
+    this.devicePolicies.set(deviceId, policy)
+    await this.saveDevicePolicies()
+    return { ...policy }
+  }
+
+  async resumePeer(deviceId: string): Promise<boolean> {
+    const removed = this.devicePolicies.delete(deviceId)
+    if (removed) await this.saveDevicePolicies()
+    return removed
+  }
+
+  devicePolicy(deviceId: string): LocalDevicePolicy | undefined {
+    const policy = this.devicePolicies.get(deviceId)
+    return policy === undefined ? undefined : { ...policy }
   }
 
   private async loadPeers(): Promise<void> {
@@ -357,6 +425,27 @@ export class IdentityStore {
       schemaVersion: 1,
       deviceIds: [...this.revokedPeers].sort(),
     }, 0o600)
+  }
+
+  private async loadDevicePolicies(): Promise<void> {
+    const path = join(this.directory, 'device-policies.json')
+    if (!(await exists(path))) {
+      this.devicePolicies.clear()
+      return
+    }
+    const parsed = localDevicePoliciesSchema.parse(JSON.parse(await readFile(path, 'utf8')))
+    this.devicePolicies = new Map(parsed.policies.map(policy => [policy.deviceId, policy]))
+  }
+
+  private saveDevicePolicies(): Promise<void> {
+    const next = this.policySaveChain.catch(() => undefined).then(() =>
+      atomicJsonWrite(join(this.directory, 'device-policies.json'), {
+        schemaVersion: 1,
+        policies: [...this.devicePolicies.values()].sort((a, b) => a.deviceId.localeCompare(b.deviceId)),
+      }, 0o600),
+    )
+    this.policySaveChain = next
+    return next
   }
 }
 

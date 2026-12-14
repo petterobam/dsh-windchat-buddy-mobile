@@ -62,6 +62,7 @@ const validPayloads: Record<string, unknown> = {
       updatedAt: 1786000000000,
     },
   },
+  'device.updated': { deviceId: 'phone-1', name: 'My phone', nameVersion: 2, updatedAt: 1786000000000 },
   'ping': { nonce: 'nonce-1' },
   'pong': { nonce: 'nonce-1' },
   'error': { code: 'ERROR', message: 'Something failed' },
@@ -709,7 +710,7 @@ describe('golden vectors', () => {
       'hello', 'hello.ack', 'connect.request', 'connect.incoming',
       'connect.accepted', 'connect.rejected', 'secure.handshake',
       'relay', 'signal.offer', 'signal.answer', 'signal.ice',
-      'transport.selected', 'connection.lease.request', 'connection.lease.ack', 'connection.lease.close', 'host.attention.signal', 'ping', 'pong', 'error',
+      'transport.selected', 'connection.lease.request', 'connection.lease.ack', 'connection.lease.close', 'host.attention.signal', 'device.updated', 'ping', 'pong', 'error',
     ]
     expect([...expected].sort()).toEqual([...Array.from(controlFrameTypes)].sort())
   })

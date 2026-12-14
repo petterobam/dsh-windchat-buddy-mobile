@@ -1,6 +1,7 @@
 import { useAccountVerification } from './account-verification.js'
 import { ControlRouteUnavailableError, isNonRetryableControlError } from './control-result.js'
 import { createHostPairingPanel } from './pairing.js'
+import { createManagedDevicesPanel } from './devices.js'
 import { createServerNotice } from './server-notice.js'
 import QRCode from 'qrcode'
 import type { LocalizedMessage, Translate } from '../client-locale.js'
@@ -55,6 +56,7 @@ const BUILTIN_ACP_SCAN_ONLY = new Set(['cursor', 'antigravity', 'hermes', 'kimi'
 export function createRemotePluginOptions(React: ClientReact) {
   const ServerNotice = createServerNotice(React)
   const HostPairingPanel = createHostPairingPanel(React)
+  const ManagedDevicesPanel = createManagedDevicesPanel(React)
   function RemotePluginOptions(props: {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
     statusFeed: StatusFeed<RemoteStatus>
@@ -1288,6 +1290,12 @@ export function createRemotePluginOptions(React: ClientReact) {
                 offline: !hostStatus.online && hostStatus.reconnecting,
                 linked: (hostStatus.connectedClients?.length ?? 0) > 0,
                 expiresAt: hostStatus.recoveryExpiresAt, t,
+              }) : null,
+              hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(ManagedDevicesPanel, {
+                control: props.control,
+                disabled: busy || !writable,
+                deviceRevision: modeStatus?.host?.deviceRevision,
+                t,
               }) : null,
               hostStatus?.error === undefined || hostStatus.online || (hostStatus.reconnecting && hostStatus.error === 'CONNECTION_FAILED')
                 ? null

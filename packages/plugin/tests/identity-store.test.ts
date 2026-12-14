@@ -34,6 +34,25 @@ afterEach(async () => {
 })
 
 describe('IdentityStore', () => {
+  it('persists device suspension independently from trust and revocation', async () => {
+    const directory = await temporaryDirectory()
+    const store = new IdentityStore({ directory })
+    const identity = await store.loadOrCreate('Host')
+    const peer = { deviceId: identity.deviceId, name: 'Phone', platform: 'android', publicKey: identity.publicKey }
+    await store.trustPeer(peer)
+    const until = Date.now() + 60_000
+    await store.suspendPeer(peer.deviceId, { suspendedUntil: until, reason: 'owner paused' })
+    expect(store.isPeerSuspended(peer.deviceId)).toBe(true)
+    expect(store.trustedPeer(peer.deviceId)).toBeDefined()
+    const reopened = new IdentityStore({ directory })
+    await reopened.loadOrCreate('Host')
+    expect(reopened.isPeerSuspended(peer.deviceId)).toBe(true)
+    expect(reopened.devicePolicy(peer.deviceId)).toMatchObject({ state: 'suspended', suspendedUntil: until, reason: 'owner paused' })
+    await reopened.resumePeer(peer.deviceId)
+    expect(reopened.isPeerSuspended(peer.deviceId)).toBe(false)
+    expect(reopened.trustedPeer(peer.deviceId)).toBeDefined()
+  })
+
   it('persists a peer revocation across restarts until the peer pairs again', async () => {
     const directory = await temporaryDirectory()
     const store = new IdentityStore({ directory })

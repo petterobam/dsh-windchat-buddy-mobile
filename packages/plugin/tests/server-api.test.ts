@@ -1413,3 +1413,69 @@ it.each(['lookup', 'refresh'])('a delayed %s completion cannot replace a newer g
   await pending
   expect(await api.authenticate()).toMatchObject(fresh)
 })
+
+it('lists Host clients with app metadata and renames devices with name-version input', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-server-device-metadata-'))
+  directories.push(directory)
+  const identity = hostIdentity()
+  const store = new ServerCredentialStore(directory)
+  await store.save({ serverUrl: 'https://dsh.r2049.cn', deviceId: identity.deviceId, authorizationMethod: 'account', ...tokens() })
+  const calls: Array<{ url: string; init?: RequestInit }> = []
+  const fetcher = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input)
+    calls.push({ url, init })
+    if (url.includes('/clients?limit=500')) {
+      return json({
+        items: [{
+          deviceId: 'client-beta',
+          name: '有风 Buddy Beta · Pixel 9',
+          role: 'client',
+          platform: 'android',
+          identityKey: generateKeyPair(new Uint8Array(32).fill(7)).publicKey,
+          membershipId: 'membership-beta',
+          nameVersion: 2,
+          productId: 'windchat-buddy-beta',
+          appId: 'com.huace.windchatbuddy.mobile.beta',
+          appVariant: 'beta',
+          channel: 'beta',
+          installationId: 'installation-beta',
+          deviceModel: 'Pixel 9',
+          osVersion: 'Android 15',
+          buildNumber: '2030497596',
+          online: true,
+        }],
+      })
+    }
+    if (url.endsWith('/devices/client-beta/name') || url.endsWith('/devices/self/name')) {
+      return json({
+        deviceId: url.endsWith('/self/name') ? identity.deviceId : 'client-beta',
+        name: url.endsWith('/self/name') ? 'Host Renamed' : '张伟的 Pixel Beta',
+        role: url.endsWith('/self/name') ? 'host' : 'client',
+        platform: url.endsWith('/self/name') ? 'desktop' : 'android',
+        identityKey: url.endsWith('/self/name') ? identity.publicKey : generateKeyPair(new Uint8Array(32).fill(7)).publicKey,
+        membershipId: url.endsWith('/self/name') ? 'account:self' : 'membership-beta',
+        nameVersion: url.endsWith('/self/name') ? 2 : 3,
+        appVariant: url.endsWith('/self/name') ? undefined : 'beta',
+      })
+    }
+    throw new Error(`unexpected request: ${url}`)
+  }) as unknown as typeof fetch
+  const api = new HostServerApi('https://dsh.r2049.cn', store, fetcher)
+  api.bindIdentity(identity)
+
+  const clients = await api.listHostClients(identity.deviceId)
+  expect(clients[0]).toMatchObject({
+    deviceId: 'client-beta',
+    appVariant: 'beta',
+    productId: 'windchat-buddy-beta',
+    nameVersion: 2,
+    installationId: 'installation-beta',
+    deviceModel: 'Pixel 9',
+  })
+  const renamed = await api.renameDevice('client-beta', '张伟的 Pixel Beta', 2)
+  expect(renamed).toMatchObject({ deviceId: 'client-beta', name: '张伟的 Pixel Beta', nameVersion: 3 })
+  const selfRenamed = await api.renameSelf('Host Renamed', 1)
+  expect(selfRenamed).toMatchObject({ deviceId: identity.deviceId, name: 'Host Renamed', nameVersion: 2 })
+  expect(JSON.parse(String(calls[1]?.init?.body))).toEqual({ name: '张伟的 Pixel Beta', expectedNameVersion: 2 })
+  expect(JSON.parse(String(calls[2]?.init?.body))).toEqual({ name: 'Host Renamed', expectedNameVersion: 1 })
+})

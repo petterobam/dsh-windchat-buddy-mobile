@@ -1,4 +1,4 @@
-import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY } from '@dsh-remote/protocol'
+import { ACP_SESSION_TOOLS_CAPABILITY, MEMBER_RELAY_UPLOAD_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY, REMOTE_MULTI_CLIENT_CAPABILITY } from '@dsh-remote/protocol'
 import { DshWebLanPeer } from './dsh-web-lan.js'
 import { DshWebPeer, type DshWebRuntime } from './dsh-web-host.js'
 import { HostAttentionTracker } from './attention-tracker.js'
@@ -28,6 +28,7 @@ import {
   HostServerApi,
   ServerApiError,
   type AccountVerification,
+  type AuthorizedPeerDevice,
   type DeviceAuthorization,
   type OwnedRoleSource,
   type OAuthProvider,
@@ -79,6 +80,7 @@ export interface HostRemoteStatus {
   accountRequired: boolean
   pairingHostOnly?: boolean
   connectedClients: HostConnectedClient[]
+  deviceRevision: number
 }
 
 const CODEX_STARTUP_GRACE_MS = 1_500
@@ -91,6 +93,7 @@ export class HostPluginRuntime {
   private terminalEnabled: boolean
   private loopbackPorts: readonly number[]
   private identity?: HostIdentity
+  private deviceRevision = 0
   private readonly serverApi?: HostServerApi
   private serverConnection?: HostServerConnection
   private harnessVersion?: string
@@ -424,6 +427,7 @@ export class HostPluginRuntime {
       pairingHostOnly: this.serverApi?.pairingHostOnly() ?? false,
       accountRequired: error === 'ACCOUNT_AUTH_REQUIRED' || error === 'AUTH_REQUIRED' || error === 'AUTH_INVALID' || error === 'TOKEN_EXPIRED' || error === 'DEVICE_REVOKED' || error === 'DEVICE_OWNERSHIP_REQUIRED',
       connectedClients: this.listConnectedClients(),
+      deviceRevision: this.deviceRevision,
     }
   }
 
@@ -591,10 +595,51 @@ export class HostPluginRuntime {
     return result
   }
 
+  async listManagedDevices(): Promise<Array<AuthorizedPeerDevice & { locallyTrusted: boolean; localPolicy?: ReturnType<IdentityStore['devicePolicy']> }>> {
+    if (this.serverApi === undefined) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure the Server URL before listing devices.', false)
+    const identity = this.currentIdentity()
+    const devices = await this.serverApi.listHostClients(identity.deviceId)
+    const trusted = new Set(this.identities.listTrustedPeers().map(peer => peer.deviceId))
+    return devices.map(device => ({
+      ...device,
+      locallyTrusted: trusted.has(device.deviceId),
+      ...(this.identities.devicePolicy(device.deviceId) === undefined ? {} : { localPolicy: this.identities.devicePolicy(device.deviceId) }),
+    }))
+  }
+
+  async renameManagedDevice(deviceId: string, name: string, expectedNameVersion?: number): Promise<Awaited<ReturnType<HostServerApi['renameDevice']>>> {
+    if (this.serverApi === undefined) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure the Server URL before renaming devices.', false)
+    const updated = await this.serverApi.renameDevice(deviceId, name, expectedNameVersion)
+    await this.identities.renamePeer(deviceId, updated.name)
+    return updated
+  }
+
   async revokePeer(deviceId: string): Promise<boolean> {
     const revoked = await this.identities.revokePeer(deviceId)
     if (revoked) await this.connections.revoke(deviceId)
     return revoked
+  }
+
+  async disconnectManagedDevice(deviceId: string): Promise<{ disconnected: number }> {
+    return { disconnected: await this.connections.disconnectDevice(deviceId) }
+  }
+
+  async suspendManagedDevice(deviceId: string, suspendedUntil?: number): Promise<{ suspended: true }> {
+    await this.identities.suspendPeer(deviceId, { suspendedUntil })
+    await this.connections.disconnectDevice(deviceId, 'DEVICE_SUSPENDED')
+    return { suspended: true }
+  }
+
+  async resumeManagedDevice(deviceId: string): Promise<{ resumed: boolean }> {
+    return { resumed: await this.identities.resumePeer(deviceId) }
+  }
+
+  async forgetManagedDevice(deviceId: string, membershipId: string): Promise<{ forgotten: boolean }> {
+    if (this.serverApi === undefined) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure the Server URL before forgetting devices.', false)
+    await this.identities.revokePeer(deviceId)
+    await this.connections.revoke(deviceId)
+    await this.serverApi.revokeMembership(membershipId)
+    return { forgotten: true }
   }
 
   codexStatus(): ReturnType<CodexRemoteDomain['status']> {
@@ -706,6 +751,7 @@ export class HostPluginRuntime {
       () => this.hostCapabilities(),
       this.harnessVersion,
       () => this.attention.publishCurrentDigestIfActive(),
+      () => { this.deviceRevision++ },
     )
   }
 
@@ -721,7 +767,7 @@ export class HostPluginRuntime {
   }
 
   private hostCapabilities(): string[] {
-    const capabilities: string[] = ['workspace.upload.v1']
+    const capabilities: string[] = ['workspace.upload.v1', REMOTE_MULTI_CLIENT_CAPABILITY, REMOTE_DEVICE_METADATA_CAPABILITY]
     if (this.loopbackPorts.length > 0) capabilities.push('loopback.http-ws.v1')
     if (this.localGateway?.supportsCarrier === true) {
       capabilities.push(

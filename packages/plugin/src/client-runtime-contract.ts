@@ -134,6 +134,12 @@ export interface HostAuthorizationControl {
   setLoopbackPorts?(ports: readonly number[]): void
   pairingControl?(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string }): Promise<import('./pairing-contract.js').HostPairingView | undefined>
   revokePeer?(deviceId: string): Promise<boolean>
+  listManagedDevices?(): Promise<Array<AuthorizedPeerDevice & { locallyTrusted: boolean; localPolicy?: { state: 'trusted' | 'suspended' | 'revoked'; suspendedUntil?: number; reason?: string; updatedAt: number } }>>
+  renameManagedDevice?(deviceId: string, name: string, expectedNameVersion?: number): Promise<AuthorizedPeerDevice>
+  disconnectManagedDevice?(deviceId: string): Promise<{ disconnected: number }>
+  suspendManagedDevice?(deviceId: string, suspendedUntil?: number): Promise<{ suspended: true }>
+  resumeManagedDevice?(deviceId: string): Promise<{ resumed: boolean }>
+  forgetManagedDevice?(deviceId: string, membershipId: string): Promise<{ forgotten: boolean }>
   hostStatus(): {
     deviceId?: string
     configured: boolean

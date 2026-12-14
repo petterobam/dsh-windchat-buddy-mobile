@@ -547,6 +547,12 @@ Web 与电脑 Web 可同时连接。RPC pending 数、stream namespace、stream 
 `connectionId` 隔离。仅同一个 `clientDeviceId` 的新连接替换该设备的旧连接，不得关闭其他
 Client 的 connection 或原生流。
 
+Host 通过 `remote.multi-client.v1` 声明它实现了上述多客户端 fan-in。Gateway 只有在 Host 声明该能力时，才允许不同 `clientDeviceId` 的多个 link 同时存在；没有该能力时继续按旧版本兼容策略只保留一个 Host link。能力只描述“不同客户端设备”的并发，不允许同一个 `clientDeviceId` 建立多条并行业务连接。
+
+设备描述可在双方声明 `remote.device-metadata.v1` 后附加 `nameVersion`、`productId`、`appId`、`appVariant`、`channel`、`installationId`、`deviceModel`、`osVersion` 和 `buildNumber`。这些字段只用于设备识别、显示、重命名并发和排障，不改变设备公钥认证或 membership 授权。旧设备缺少元数据时按“旧版移动端”显示，不得拒绝连接。
+
+设备重命名成功并由服务端持久化后，Server 可发送 `device.updated` control frame，payload 仅包含 `deviceId`、`name`、`nameVersion` 与 `updatedAt`。Host 收到后只更新本地 trusted peer 的显示名称并触发本地状态 revision，不改变公钥、membership 或连接授权；旧 Client 可忽略该控制帧。Host 本地的“断开一次”“暂停”“移除”是三种不同语义：断开只关闭当前 link，暂停持久阻止后续重连，移除删除本地 pin 并撤销服务端 membership。共享 capability 协商不变，控制帧也不携带 Token、身份私钥或业务明文。
+
 Server 使用现有 `error` control frame 的可选 `payload.connectionId` 通知单条逻辑连接
 断开。字段存在时 Host 只关闭该 connection 的 Noise/RTC、RPC router 和 stream，不得把错误
 提升为整个 Control WebSocket 的终止状态；字段不存在时保持原有 Control/操作级错误语义。

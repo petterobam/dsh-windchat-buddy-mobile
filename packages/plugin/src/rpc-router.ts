@@ -18,6 +18,8 @@ import {
   parseRemoteWorkspaceTypes,
   sameLinkIpv6PairSchema,
   REMOTE_COMPACTION_CAPABILITY,
+  REMOTE_DEVICE_METADATA_CAPABILITY,
+  REMOTE_MULTI_CLIENT_CAPABILITY,
   sessionTransferMethods,
   type RemoteMessage,
   type RemoteWorkspaceTypeDescription,
@@ -110,6 +112,8 @@ const apiMethods = new Set([
 ])
 
 export const HOST_CAPABILITIES = [
+  REMOTE_MULTI_CLIENT_CAPABILITY,
+  REMOTE_DEVICE_METADATA_CAPABILITY,
   'harness.remote.v1',
   'harness.remote.transfer.v1',
   'workspace.upload.v1',
