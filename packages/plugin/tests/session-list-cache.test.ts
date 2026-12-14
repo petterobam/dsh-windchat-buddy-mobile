@@ -454,6 +454,29 @@ describe('HostSessionListCache', () => {
       vi.useRealTimers()
     }
   })
+
+  it('indexes cached sessions by Workspace and invalidates share-viewer access snapshots on changes', async () => {
+    const changed = vi.fn()
+    const dispatch = vi.fn(async (): Promise<TypertRpcResult> => ({
+      ok: true,
+      value: {
+        items: [
+          { sessionId: 's-one', workspaceId: 'workspace-one', cwd: '/one' },
+          { sessionId: 's-two', workspaceId: 'workspace-two', cwd: '/two' },
+          { sessionId: 's-nested', projections: { values: { workspaceId: 'workspace-one' } }, cwd: '/one' },
+        ],
+      },
+    }))
+    const cache = new HostSessionListCache(gateway({ dispatch }), { onChanged: changed })
+    await cache.get({ args: { _request: {} } }, new AbortController().signal)
+    expect([...cache.sessionIdsForWorkspace('workspace-one')].sort()).toEqual(['s-nested', 's-one'])
+    expect(cache.sessionIdsForWorkspace('workspace-two')).toEqual(['s-two'])
+    expect(changed).toHaveBeenCalledTimes(1)
+    cache.invalidate()
+    expect(changed).toHaveBeenCalledTimes(2)
+    expect(cache.sessionIdsForWorkspace('workspace-one')).toEqual([])
+    await cache.close()
+  })
 })
 
 function gateway(overrides: Partial<LocalTypertGateway> = {}): LocalTypertGateway {
