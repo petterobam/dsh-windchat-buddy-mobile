@@ -47,6 +47,9 @@ export const collaborationLeaseReleaseRequestSchema = z.object({
 }).strict()
 export type CollaborationLeaseReleaseRequest = z.infer<typeof collaborationLeaseReleaseRequestSchema>
 
+export const collaborationLeaseTakeoverRequestSchema = collaborationLeaseReleaseRequestSchema
+export type CollaborationLeaseTakeoverRequest = CollaborationLeaseReleaseRequest
+
 export const collaborationLeaseReleaseResultSchema = z.object({
   leaseId: z.string().min(1).max(128),
   generation: z.number().int().positive().safe(),
@@ -81,7 +84,7 @@ export const collaborationLeaseEventSchema = collaborationLeaseSchema.extend({
 
 export const collaborationEventSchema = z.object({
   revision: z.number().int().positive().safe(),
-  type: z.enum(['lease.acquired', 'lease.renewed', 'lease.released', 'lease.expired', 'lease.holder-disconnected']),
+  type: z.enum(['lease.acquired', 'lease.renewed', 'lease.released', 'lease.expired', 'lease.holder-disconnected', 'lease.takeover-pending', 'lease.takeover-cancelled']),
   lease: collaborationLeaseEventSchema,
 }).strict()
 export type CollaborationEvent = z.infer<typeof collaborationEventSchema>

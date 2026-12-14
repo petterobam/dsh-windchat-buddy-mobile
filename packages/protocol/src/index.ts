@@ -255,6 +255,7 @@ export const rpcMethods = [
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
+  'collaboration.lease.takeover',
   'collaboration.follow',
   'collaboration.unfollow',
   'harness.api.call',

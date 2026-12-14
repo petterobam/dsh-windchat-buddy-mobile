@@ -141,4 +141,33 @@ describe('CollaborationLeaseRegistry', () => {
       resource: 'session-turn', resourceId: 'session-1', holder: alice, expectedGeneration: -1,
     })).toThrowError(expect.objectContaining({ code: 'INVALID_LEASE' }))
   })
+
+  it('interrupts before transferring a turn lease to the takeover holder', async () => {
+    let now = 1_000
+    const events = vi.fn()
+    const leases = registry(() => now, events)
+    const current = leases.acquire({
+      resource: 'session-turn', resourceId: 'session-1', holder: alice, expectedGeneration: 0,
+    })
+    const interrupt = vi.fn(async () => undefined)
+    const taken = await leases.takeover(current.leaseId, current.generation, bob, interrupt)
+    expect(interrupt).toHaveBeenCalledOnce()
+    expect(taken).toMatchObject({ generation: 2, holder: bob, state: 'active' })
+    expect(leases.active('session-turn', 'session-1')).toHaveLength(1)
+    expect(events.mock.calls.map(([event]) => event.type)).toEqual([
+      'lease.acquired', 'lease.takeover-pending', 'lease.released', 'lease.acquired',
+    ])
+  })
+
+  it('restores the current lease when takeover interruption fails', async () => {
+    const leases = registry(() => 0)
+    const current = leases.acquire({
+      resource: 'session-turn', resourceId: 'session-1', holder: alice, expectedGeneration: 0,
+    })
+    await expect(leases.takeover(current.leaseId, current.generation, bob, async () => {
+      throw new Error('interrupt failed')
+    })).rejects.toThrow('interrupt failed')
+    expect(leases.active('session-turn', 'session-1')[0]).toMatchObject({ leaseId: current.leaseId, state: 'active' })
+    expect(leases.generation('session-turn', 'session-1')).toBe(1)
+  })
 })

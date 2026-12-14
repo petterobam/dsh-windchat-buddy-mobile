@@ -325,6 +325,13 @@ export class HostPluginRuntime {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
           publishEvent: event => send(createEvent('collaboration.event', event)),
+          takeoverTurn: async sessionId => {
+            if (harnessRemote === undefined) {
+              throw new RpcError('FEATURE_NOT_SUPPORTED', 'This Host cannot interrupt a Harness turn for takeover.')
+            }
+            const result = await harnessRemote.interruptSessionForTakeover(sessionId)
+            if (!result.ok) throw new RpcError(result.error.code, result.error.message)
+          },
           peers: () => this.connections.authenticatedPeers().map(peer => {
             const trusted = this.identities.trustedPeer(peer.deviceId)
             return {

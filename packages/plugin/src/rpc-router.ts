@@ -26,6 +26,7 @@ import {
   collaborationLeaseAcquireRequestSchema,
   collaborationLeaseReleaseRequestSchema,
   collaborationLeaseRenewRequestSchema,
+  collaborationLeaseTakeoverRequestSchema,
   type CollaborationDescribeResult,
   type CollaborationLeaseView,
   sessionTransferMethods,
@@ -78,6 +79,11 @@ const COLLABORATION_MUTATION_ENDPOINTS = new Set([
   'session/selectPermission',
   'session/initializeDefaultModel',
 ])
+const TERMINAL_COLLABORATION_MUTATIONS = new Set([
+  'terminal/write',
+  'terminal/resize',
+  'terminal/close',
+])
 const CODEX_COLLABORATION_MUTATIONS = new Set([
   'turn/start',
   'turn/steer',
@@ -104,6 +110,7 @@ const apiMethods = new Set([
   'collaboration.lease.acquire',
   'collaboration.lease.renew',
   'collaboration.lease.release',
+  'collaboration.lease.takeover',
   'collaboration.follow',
   'collaboration.unfollow',
   'harness.remote.call',
@@ -350,6 +357,19 @@ export class RpcRouter {
           return { leaseId: lease.leaseId, generation: lease.generation, released: true as const }
         })
       }
+      case 'collaboration.lease.takeover': {
+        const request = collaborationLeaseTakeoverRequestSchema.parse(params)
+        return this.collaborationCallAsync(async route => {
+          const current = route.leases.assertActive(request.leaseId, request.generation)
+          const lease = await route.leases.takeover(
+            request.leaseId,
+            request.generation,
+            route.holder,
+            current.resource === 'session-turn' ? () => route.takeoverTurn(current.resourceId) : async () => undefined,
+          )
+          return this.collaborationView(lease)
+        })
+      }
       case 'collaboration.follow': {
         emptyParamsSchema.parse(params)
         return this.collaborationCall(route => {
@@ -484,19 +504,34 @@ export class RpcRouter {
   }
 
   private authorizeHarnessRemote(request: HarnessRemoteAuthorizationRequest): void {
-    if (!COLLABORATION_MUTATION_ENDPOINTS.has(request.endpoint) || (this.collaboration?.peerCount() ?? 0) <= 1) {
-      return
-    }
-    const sessionId = harnessSessionId(request.payload)
+    if ((this.collaboration?.peerCount() ?? 0) <= 1) return
+    const target = COLLABORATION_MUTATION_ENDPOINTS.has(request.endpoint)
+      ? (() => {
+          const sessionId = harnessSessionId(request.payload)
+          return sessionId === undefined ? undefined : { resource: 'session-turn' as const, resourceId: sessionId }
+        })()
+      : TERMINAL_COLLABORATION_MUTATIONS.has(request.endpoint)
+        ? (() => {
+            const terminalId = harnessTerminalId(request.payload)
+            return terminalId === undefined ? undefined : { resource: 'terminal-input' as const, resourceId: terminalId }
+          })()
+        : undefined
+    if (target === undefined) return
     const reference = request.collaborationLease
-    if (sessionId === undefined || reference === undefined) {
-      throw new RpcError('SESSION_LEASE_REQUIRED', 'A collaboration lease is required while multiple clients are connected.')
+    if (reference === undefined) {
+      throw new RpcError(
+        target.resource === 'terminal-input' ? 'TERMINAL_LEASE_REQUIRED' : 'SESSION_LEASE_REQUIRED',
+        'A collaboration lease is required while multiple clients are connected.',
+      )
     }
     try {
       const route = this.requireCollaboration()
       const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder)
-      if (lease.resource !== 'session-turn' || lease.resourceId !== sessionId) {
-        throw new RpcError('SESSION_LEASE_REQUIRED', 'The collaboration lease does not cover this session.')
+      if (lease.resource !== target.resource || lease.resourceId !== target.resourceId) {
+        throw new RpcError(
+          target.resource === 'terminal-input' ? 'TERMINAL_LEASE_REQUIRED' : 'SESSION_LEASE_REQUIRED',
+          'The collaboration lease does not cover this resource.',
+        )
       }
     } catch (error) {
       if (error instanceof CollaborationLeaseError) throw new RpcError(error.code, error.message)
@@ -538,6 +573,15 @@ export class RpcRouter {
       if (error instanceof CollaborationLeaseError) {
         throw new RpcError(error.code, error.message)
       }
+      throw error
+    }
+  }
+
+  private async collaborationCallAsync<T>(operation: (route: CollaborationPeerRoute) => Promise<T>): Promise<T> {
+    try {
+      return await operation(this.requireCollaboration())
+    } catch (error) {
+      if (error instanceof CollaborationLeaseError) throw new RpcError(error.code, error.message)
       throw error
     }
   }
@@ -644,6 +688,20 @@ function harnessSessionId(payload: unknown): string | undefined {
   return address?.kind === 'session' && typeof address.sessionId === 'string' && address.sessionId.length > 0
     ? address.sessionId
     : undefined
+}
+
+function harnessTerminalId(payload: unknown): string | undefined {
+  const root = isRecord(payload) ? payload : {}
+  const args = isRecord(root.args) ? root.args : root
+  const request = isRecord(args.request) ? args.request : isRecord(args._request) ? args._request : args
+  const id = typeof request.id === 'string'
+    ? request.id
+    : typeof request.terminalId === 'string'
+      ? request.terminalId
+      : undefined
+  if (id === undefined || id.length === 0) return undefined
+  const agentId = typeof request.agentId === 'string' && request.agentId.length > 0 ? request.agentId : 'session'
+  return `${agentId}:${id}`
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

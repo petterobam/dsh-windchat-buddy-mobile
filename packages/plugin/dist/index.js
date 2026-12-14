@@ -64898,6 +64898,7 @@ var collaborationLeaseReleaseRequestSchema = external_exports.object({
   leaseId: external_exports.string().min(1).max(128),
   generation: external_exports.number().int().positive().safe()
 }).strict();
+var collaborationLeaseTakeoverRequestSchema = collaborationLeaseReleaseRequestSchema;
 var collaborationLeaseReleaseResultSchema = external_exports.object({
   leaseId: external_exports.string().min(1).max(128),
   generation: external_exports.number().int().positive().safe(),
@@ -64925,7 +64926,7 @@ var collaborationLeaseEventSchema = collaborationLeaseSchema.extend({
 }).strict();
 var collaborationEventSchema = external_exports.object({
   revision: external_exports.number().int().positive().safe(),
-  type: external_exports.enum(["lease.acquired", "lease.renewed", "lease.released", "lease.expired", "lease.holder-disconnected"]),
+  type: external_exports.enum(["lease.acquired", "lease.renewed", "lease.released", "lease.expired", "lease.holder-disconnected", "lease.takeover-pending", "lease.takeover-cancelled"]),
   lease: collaborationLeaseEventSchema
 }).strict();
 var collaborationFollowResultSchema = collaborationDescribeResultSchema.extend({
@@ -65275,6 +65276,7 @@ var rpcMethods = [
   "collaboration.lease.acquire",
   "collaboration.lease.renew",
   "collaboration.lease.release",
+  "collaboration.lease.takeover",
   "collaboration.follow",
   "collaboration.unfollow",
   "harness.api.call",
@@ -115982,6 +115984,33 @@ var CollaborationLeaseRegistry = class {
     this.finish(lease, "released");
     return cloneLease(lease);
   }
+  async takeover(leaseId, generation, holder, interrupt) {
+    this.sweep(this.now());
+    const lease = this.requireLease(leaseId);
+    if (lease.generation !== generation || lease.state !== "active") {
+      throw new CollaborationLeaseError(this.errorCode(lease.resource, "EXPIRED"), "Lease is no longer active.");
+    }
+    if (sameHolder(lease.holder, holder)) {
+      throw new CollaborationLeaseError("INVALID_LEASE", "The current holder already owns this lease.");
+    }
+    lease.state = "interrupting";
+    this.emit({ type: "lease.takeover-pending", lease });
+    try {
+      await interrupt();
+    } catch (error62) {
+      lease.state = "active";
+      this.emit({ type: "lease.takeover-cancelled", lease });
+      throw error62;
+    }
+    this.finish(lease, "released");
+    return this.acquire({
+      resource: lease.resource,
+      resourceId: lease.resourceId,
+      holder,
+      expectedGeneration: generation,
+      ttlMs: lease.resource === "session-turn" ? this.defaultTurnTtlMs : this.defaultTerminalTtlMs
+    });
+  }
   /**
    * Called when an authenticated connection disappears. Active turn leases get
    * a short grace window so a reconnect does not hand a running turn to another
@@ -116114,6 +116143,11 @@ var COLLABORATION_MUTATION_ENDPOINTS = /* @__PURE__ */ new Set([
   "session/selectPermission",
   "session/initializeDefaultModel"
 ]);
+var TERMINAL_COLLABORATION_MUTATIONS = /* @__PURE__ */ new Set([
+  "terminal/write",
+  "terminal/resize",
+  "terminal/close"
+]);
 var CODEX_COLLABORATION_MUTATIONS = /* @__PURE__ */ new Set([
   "turn/start",
   "turn/steer",
@@ -116140,6 +116174,7 @@ var apiMethods = /* @__PURE__ */ new Set([
   "collaboration.lease.acquire",
   "collaboration.lease.renew",
   "collaboration.lease.release",
+  "collaboration.lease.takeover",
   "collaboration.follow",
   "collaboration.unfollow",
   "harness.remote.call",
@@ -116371,6 +116406,19 @@ var RpcRouter = class {
           return { leaseId: lease.leaseId, generation: lease.generation, released: true };
         });
       }
+      case "collaboration.lease.takeover": {
+        const request2 = collaborationLeaseTakeoverRequestSchema.parse(params);
+        return this.collaborationCallAsync(async (route) => {
+          const current = route.leases.assertActive(request2.leaseId, request2.generation);
+          const lease = await route.leases.takeover(
+            request2.leaseId,
+            request2.generation,
+            route.holder,
+            current.resource === "session-turn" ? () => route.takeoverTurn(current.resourceId) : async () => void 0
+          );
+          return this.collaborationView(lease);
+        });
+      }
       case "collaboration.follow": {
         emptyParamsSchema.parse(params);
         return this.collaborationCall((route) => {
@@ -116534,19 +116582,30 @@ var RpcRouter = class {
     return this.collaboration;
   }
   authorizeHarnessRemote(request2) {
-    if (!COLLABORATION_MUTATION_ENDPOINTS.has(request2.endpoint) || (this.collaboration?.peerCount() ?? 0) <= 1) {
-      return;
-    }
-    const sessionId = harnessSessionId(request2.payload);
+    if ((this.collaboration?.peerCount() ?? 0) <= 1) return;
+    const target3 = COLLABORATION_MUTATION_ENDPOINTS.has(request2.endpoint) ? (() => {
+      const sessionId = harnessSessionId(request2.payload);
+      return sessionId === void 0 ? void 0 : { resource: "session-turn", resourceId: sessionId };
+    })() : TERMINAL_COLLABORATION_MUTATIONS.has(request2.endpoint) ? (() => {
+      const terminalId = harnessTerminalId(request2.payload);
+      return terminalId === void 0 ? void 0 : { resource: "terminal-input", resourceId: terminalId };
+    })() : void 0;
+    if (target3 === void 0) return;
     const reference = request2.collaborationLease;
-    if (sessionId === void 0 || reference === void 0) {
-      throw new RpcError("SESSION_LEASE_REQUIRED", "A collaboration lease is required while multiple clients are connected.");
+    if (reference === void 0) {
+      throw new RpcError(
+        target3.resource === "terminal-input" ? "TERMINAL_LEASE_REQUIRED" : "SESSION_LEASE_REQUIRED",
+        "A collaboration lease is required while multiple clients are connected."
+      );
     }
     try {
       const route = this.requireCollaboration();
       const lease = route.leases.assertActive(reference.leaseId, reference.generation, route.holder);
-      if (lease.resource !== "session-turn" || lease.resourceId !== sessionId) {
-        throw new RpcError("SESSION_LEASE_REQUIRED", "The collaboration lease does not cover this session.");
+      if (lease.resource !== target3.resource || lease.resourceId !== target3.resourceId) {
+        throw new RpcError(
+          target3.resource === "terminal-input" ? "TERMINAL_LEASE_REQUIRED" : "SESSION_LEASE_REQUIRED",
+          "The collaboration lease does not cover this resource."
+        );
       }
     } catch (error62) {
       if (error62 instanceof CollaborationLeaseError) throw new RpcError(error62.code, error62.message);
@@ -116581,6 +116640,14 @@ var RpcRouter = class {
       if (error62 instanceof CollaborationLeaseError) {
         throw new RpcError(error62.code, error62.message);
       }
+      throw error62;
+    }
+  }
+  async collaborationCallAsync(operation) {
+    try {
+      return await operation(this.requireCollaboration());
+    } catch (error62) {
+      if (error62 instanceof CollaborationLeaseError) throw new RpcError(error62.code, error62.message);
       throw error62;
     }
   }
@@ -116670,6 +116737,15 @@ function harnessSessionId(payload) {
   if (typeof request2.sessionId === "string" && request2.sessionId.length > 0) return request2.sessionId;
   const address2 = isRecord28(request2.address) ? request2.address : void 0;
   return address2?.kind === "session" && typeof address2.sessionId === "string" && address2.sessionId.length > 0 ? address2.sessionId : void 0;
+}
+function harnessTerminalId(payload) {
+  const root2 = isRecord28(payload) ? payload : {};
+  const args = isRecord28(root2.args) ? root2.args : root2;
+  const request2 = isRecord28(args.request) ? args.request : isRecord28(args._request) ? args._request : args;
+  const id7 = typeof request2.id === "string" ? request2.id : typeof request2.terminalId === "string" ? request2.terminalId : void 0;
+  if (id7 === void 0 || id7.length === 0) return void 0;
+  const agentId = typeof request2.agentId === "string" && request2.agentId.length > 0 ? request2.agentId : "session";
+  return `${agentId}:${id7}`;
 }
 function isRecord28(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -119692,8 +119768,18 @@ var HarnessRemoteBridge = class {
     this.callAuthorizer = authorizer;
   }
   async call(input4) {
+    return this.handleCall(input4, true);
+  }
+  /** Host-owned cancellation used only after a collaboration takeover was validated. */
+  async interruptSessionForTakeover(sessionId) {
+    return this.handleCall({
+      endpoint: "session/cancel",
+      payload: { args: { sessionId } }
+    }, false);
+  }
+  async handleCall(input4, authorize) {
     const parsed = callSchema2.parse(input4);
-    this.callAuthorizer?.(parsed);
+    if (authorize) this.callAuthorizer?.(parsed);
     const { collaborationLease: _lease, ...forwarded } = parsed;
     let params = forwarded;
     if ((params.endpoint === "remoteUploads/upload" || params.endpoint === "remoteImages/upload") && this.uploadAttachment !== void 0) {
@@ -121462,6 +121548,13 @@ var HostPluginRuntime = class {
           leases: this.collaborationLeases,
           peerCount: () => this.connections.connectionCount(),
           publishEvent: (event2) => send(createEvent("collaboration.event", event2)),
+          takeoverTurn: async (sessionId) => {
+            if (harnessRemote === void 0) {
+              throw new RpcError("FEATURE_NOT_SUPPORTED", "This Host cannot interrupt a Harness turn for takeover.");
+            }
+            const result = await harnessRemote.interruptSessionForTakeover(sessionId);
+            if (!result.ok) throw new RpcError(result.error.code, result.error.message);
+          },
           peers: () => this.connections.authenticatedPeers().map((peer) => {
             const trusted = this.identities.trustedPeer(peer.deviceId);
             return {

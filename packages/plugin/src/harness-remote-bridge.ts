@@ -401,8 +401,20 @@ export class HarnessRemoteBridge {
   }
 
   async call(input: unknown): Promise<TypertRpcResult> {
+    return this.handleCall(input, true)
+  }
+
+  /** Host-owned cancellation used only after a collaboration takeover was validated. */
+  async interruptSessionForTakeover(sessionId: string): Promise<TypertRpcResult> {
+    return this.handleCall({
+      endpoint: 'session/cancel',
+      payload: { args: { sessionId } },
+    }, false)
+  }
+
+  private async handleCall(input: unknown, authorize: boolean): Promise<TypertRpcResult> {
     const parsed = callSchema.parse(input)
-    this.callAuthorizer?.(parsed)
+    if (authorize) this.callAuthorizer?.(parsed)
     const { collaborationLease: _lease, ...forwarded } = parsed
     let params = forwarded as HarnessRemoteCallParams
     if ((params.endpoint === 'remoteUploads/upload' || params.endpoint === 'remoteImages/upload') && this.uploadAttachment !== undefined) {

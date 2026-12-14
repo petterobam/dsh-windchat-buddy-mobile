@@ -33,6 +33,8 @@ type CollaborationLeaseEventData =
   | { type: 'lease.released'; lease: CollaborationLease }
   | { type: 'lease.expired'; lease: CollaborationLease }
   | { type: 'lease.holder-disconnected'; lease: CollaborationLease }
+  | { type: 'lease.takeover-pending'; lease: CollaborationLease }
+  | { type: 'lease.takeover-cancelled'; lease: CollaborationLease }
 export type CollaborationLeaseEvent = CollaborationLeaseEventData & { revision: number }
 
 export type CollaborationLeaseErrorCode =
@@ -56,6 +58,7 @@ export interface CollaborationPeerRoute {
   peerCount: () => number
   publishEvent: (event: unknown) => Promise<void>
   peers: () => CollaborationLeaseHolder[]
+  takeoverTurn: (sessionId: string) => Promise<void>
 }
 
 export interface CollaborationMutationAuthorizationRequest {
@@ -210,6 +213,39 @@ export class CollaborationLeaseRegistry {
     if (lease.state === 'released' || lease.state === 'expired') return cloneLease(lease)
     this.finish(lease, 'released')
     return cloneLease(lease)
+  }
+
+  async takeover(
+    leaseId: string,
+    generation: number,
+    holder: CollaborationLeaseHolder,
+    interrupt: () => Promise<void>,
+  ): Promise<CollaborationLease> {
+    this.sweep(this.now())
+    const lease = this.requireLease(leaseId)
+    if (lease.generation !== generation || lease.state !== 'active') {
+      throw new CollaborationLeaseError(this.errorCode(lease.resource, 'EXPIRED'), 'Lease is no longer active.')
+    }
+    if (sameHolder(lease.holder, holder)) {
+      throw new CollaborationLeaseError('INVALID_LEASE', 'The current holder already owns this lease.')
+    }
+    lease.state = 'interrupting'
+    this.emit({ type: 'lease.takeover-pending', lease })
+    try {
+      await interrupt()
+    } catch (error) {
+      lease.state = 'active'
+      this.emit({ type: 'lease.takeover-cancelled', lease })
+      throw error
+    }
+    this.finish(lease, 'released')
+    return this.acquire({
+      resource: lease.resource,
+      resourceId: lease.resourceId,
+      holder,
+      expectedGeneration: generation,
+      ttlMs: lease.resource === 'session-turn' ? this.defaultTurnTtlMs : this.defaultTerminalTtlMs,
+    })
   }
 
   /**
