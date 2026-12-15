@@ -655,21 +655,36 @@ window.__ModuleLoader__.load({
           portal,
         }),
       }, RemoteWorkspaceAction))
-      ctx.slots.inject('settings.section', () => ctx.slots.register({
-        name: 'settings.section',
-        id: 'windchat-buddy-mobile',
-        order: 45,
-        label: () => t('pluginTitle'),
-        locale: localeNamespace,
-        inject: () => ({
-          control,
-          statusFeed,
-          onSignIn: openRemote,
-          preferredQrProvider: ctx.locale.getLocale().active === 'zh' ? 'zhihu' : 'github',
-          sidebarEntry,
-          view: 'page',
-        }),
-      }, RemotePluginOptions))
+      const collaborationView = {
+        control,
+        statusFeed,
+        onSignIn: openRemote,
+        preferredQrProvider: ctx.locale.getLocale().active === 'zh' ? 'zhihu' : 'github',
+        sidebarEntry,
+        view: 'page',
+      }
+      ctx.slots.inject('desktop.remote-collaboration.view', () => {
+        try {
+          return ctx.slots.register({
+            name: 'desktop.remote-collaboration.view',
+            id: 'windchat-buddy-mobile',
+            locale: localeNamespace,
+            inject: () => collaborationView,
+          }, RemotePluginOptions)
+        } catch {
+          // Keep older Desktop builds usable until they ship the permanent
+          // More → Remote Collaboration panel. New builds never add the old
+          // settings section because the primary registration succeeds.
+          return ctx.slots.register({
+            name: 'settings.section',
+            id: 'windchat-buddy-mobile',
+            order: 45,
+            label: () => t('pluginTitle'),
+            locale: localeNamespace,
+            inject: () => collaborationView,
+          }, RemotePluginOptions)
+        }
+      })
       // rc.1 Plugins-page configuration surfaces. `plugins.item` is reserved
       // for the official settings companion packages (the Plugins page renders
       // its registrants inside the Official group, so a third-party card there

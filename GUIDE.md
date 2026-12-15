@@ -1,4 +1,4 @@
-# 有风 Buddy 移动端
+# 有风 Buddy 远程协作
 
 这是有风 Buddy Mobile 客户端的配套远程连接插件。
 
@@ -19,11 +19,11 @@ Android 与桌面端使用同一条 OSS 分发链路；iOS 首版只走 TestFlig
 
 | 欢迎与登录 | 账号与连接电脑 | 设置入口 |
 | :---: | :---: | :---: |
-| <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/welcome-zh.png" alt="有风 Buddy Mobile 欢迎页" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/connection-zh.png" alt="有风 Buddy 账号与连接电脑页面" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/settings-zh.png" alt="有风 Buddy 移动端设置入口" width="240"> |
+| <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/welcome-zh.png" alt="有风 Buddy Mobile 欢迎页" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/connection-zh.png" alt="有风 Buddy 账号与连接电脑页面" width="240"> | <img src="https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-windchat-buddy-mobile/guide/0.1.9/settings-zh.png" alt="有风 Buddy 远程协作设置入口" width="240"> |
 
 ## 连接手机
 
-1. 在电脑端打开 **设置 → 移动端**。
+1. 在电脑端打开 **更多 → 远程协作**。
 2. 选择 **设备配对**，生成一次性二维码。
 3. 在手机上打开 **有风 Buddy Mobile**，使用相同的有效账号登录。
 4. 扫描二维码，并在电脑端确认手机名称和设备指纹。

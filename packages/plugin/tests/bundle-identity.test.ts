@@ -23,11 +23,23 @@ describe('Desktop bundle identity', () => {
     expect(client).not.toContain("key: 'ds-harness-remote#ds-harness-remote'")
   })
 
-  it('moves the visible entry into Settings and keeps the footer mount entryless', () => {
+  it('renders management content in the permanent Remote Collaboration panel and keeps the footer mount entryless', () => {
     const client = readFileSync(join(repositoryRoot, 'packages/plugin/src/client.ts'), 'utf8')
 
-    expect(client).toContain("ctx.slots.inject('settings.section'")
+    expect(client).toContain("ctx.slots.inject('desktop.remote-collaboration.view'")
     expect(client).toContain("id: 'windchat-buddy-mobile'")
+    expect(client).toContain("name: 'settings.section'")
     expect(client).toContain('entryless: true')
+  })
+
+  it('uses a full-page header and a dedicated Host Share form layout', () => {
+    const settings = readFileSync(join(repositoryRoot, 'packages/plugin/src/client/settings.ts'), 'utf8')
+    const hostShares = readFileSync(join(repositoryRoot, 'packages/plugin/src/client/host-shares.ts'), 'utf8')
+    const shell = readFileSync(join(repositoryRoot, 'packages/plugin/src/client/shell.ts'), 'utf8')
+
+    expect(settings).toContain("className: 'dshRemotePageHeader'")
+    expect(hostShares).toContain("className: 'dshRemoteHostSharesForm'")
+    expect(hostShares).not.toContain("className: 'dshRemotePairingCodeForm'")
+    expect(shell).toContain('.dshRemoteHostSharesForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))')
   })
 })

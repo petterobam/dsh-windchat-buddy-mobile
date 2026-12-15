@@ -232,9 +232,9 @@ assert.doesNotMatch(
   'browser client must not target the settings.plugin.item slot retired in DSH 0.1.7-rc.1',
 )
 assert.ok(
-  clientBundle.includes('有风 Buddy 移动端')
-    || clientBundle.includes('\\u6709\\u98CE Buddy \\u79FB\\u52A8\\u7AEF'),
-  'browser client must expose the Chinese mobile plugin name',
+  clientBundle.includes('有风 Buddy 远程协作')
+    || clientBundle.includes('\\u6709\\u98CE Buddy \\u8FDC\\u7A0B\\u534F\\u4F5C'),
+  'browser client must expose the Chinese remote collaboration plugin name',
 )
 assert.doesNotMatch(clientBundle, /settings\.plugins\.tab/, 'browser client must not create a separate plugin settings tab')
 assert.doesNotMatch(clientBundle, /require\(["']qrcode["']\)/, 'browser client must inline its QR encoder')

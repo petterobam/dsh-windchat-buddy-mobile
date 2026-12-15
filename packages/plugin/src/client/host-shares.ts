@@ -108,11 +108,11 @@ export function createHostSharePanel(React: ClientReact) {
       ? share.guestUserId === undefined ? t('pairingHint') : t('pairingPending')
       : t('pairingClosed')
 
-    return React.createElement('section', { className: 'dshRemoteAuthorizationSetting', 'aria-label': t('hostSharesTitle') },
-      React.createElement('div', null,
+    return React.createElement('section', { className: 'dshRemoteHostShares', 'aria-label': t('hostSharesTitle') },
+      React.createElement('div', { className: 'dshRemoteHostSharesHeader' },
         React.createElement('strong', null, t('hostSharesTitle')),
         React.createElement('p', null, t('hostSharesHint'))),
-      React.createElement('div', { className: 'dshRemotePairingCodeForm' },
+      React.createElement('div', { className: 'dshRemoteHostSharesForm' },
         React.createElement('label', null, t('hostSharesWorkspace'), React.createElement('select', {
           value: workspaceId, disabled: busy || props.disabled,
           onChange: (event: Event) => {
@@ -145,7 +145,7 @@ export function createHostSharePanel(React: ClientReact) {
       mode === 'collaborator' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesCollaboratorHint')) : null,
       mode === 'editor' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesEditorHint')) : null,
       shares.length === 0 ? React.createElement('p', { className: 'dshRemoteSettingsState' }, t('hostSharesEmpty')) : null,
-      ...shares.map(share => React.createElement('div', { key: share.id, className: 'dshRemoteManagedDeviceRow' },
+      ...shares.map(share => React.createElement('div', { key: share.id, className: 'dshRemoteHostShareRow' },
         React.createElement('div', null,
           React.createElement('strong', null, share.workspaceName ?? share.workspaceId ?? share.id),
           React.createElement('p', null, status(share)),

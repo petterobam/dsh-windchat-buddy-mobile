@@ -1,6 +1,6 @@
 {
   "name": "dsh-windchat-buddy-mobile",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "有风 Buddy Mobile 客户端配套的远程连接插件。",
   "keywords": [
     "deepseek",
@@ -78,7 +78,7 @@
     "wind": {
       "pluginId": "windchat-buddy-mobile",
       "pluginType": "tool",
-      "pluginLabel": "有风 Buddy 移动端"
+      "pluginLabel": "有风 Buddy 远程协作"
     }
   },
   "scripts": {
