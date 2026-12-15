@@ -7,7 +7,7 @@ import { messageOf } from './presentation.js'
 export function createHostPairingPanel(React: ClientReact) {
   return function HostPairingPanel(props: {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
-    serverUrl: string; disabled: boolean; t: Translate; shareId?: string; onComplete(): void | Promise<void>
+    serverUrl: string; disabled: boolean; t: Translate; shareId?: string; autoStart?: boolean; onComplete(): void | Promise<void>
   }): unknown {
     const { t } = props
     const [view, setView] = React.useState<HostPairingView | undefined>(undefined)
@@ -17,6 +17,7 @@ export function createHostPairingPanel(React: ClientReact) {
     const [busy, setBusy] = React.useState(false)
     const [locked, setLocked] = React.useState(false)
     const [error, setError] = React.useState<string | undefined>(undefined)
+    const [hydrated, setHydrated] = React.useState(false)
     const mounted = React.useRef(false)
     const flight = React.useRef(false)
     const epoch = React.useRef(0)
@@ -26,6 +27,7 @@ export function createHostPairingPanel(React: ClientReact) {
     const completed = React.useRef<string | undefined>(undefined)
     const completing = React.useRef<Promise<void> | undefined>(undefined)
     const completion = React.useRef(props.onComplete)
+    const autoStarted = React.useRef(false)
     completion.current = props.onComplete
     const runComplete = async (): Promise<void> => {
       const pending = completing.current ?? (async () => completion.current())()
@@ -62,6 +64,7 @@ export function createHostPairingPanel(React: ClientReact) {
       if (prevServerUrl.current === props.serverUrl) return
       prevServerUrl.current = props.serverUrl
       hydratedServer.current = undefined
+      setHydrated(false)
       epoch.current += 1
       completed.current = undefined
       completing.current = undefined
@@ -83,6 +86,9 @@ export function createHostPairingPanel(React: ClientReact) {
           hydratedServer.current = props.serverUrl
           apply(next)
         } catch { /* foreground actions own errors */ }
+        finally {
+          if (!cancelled && mounted.current && currentEpoch === epoch.current) setHydrated(true)
+        }
       }
       void hydrate()
       return () => { cancelled = true }
@@ -139,6 +145,11 @@ export function createHostPairingPanel(React: ClientReact) {
           setError(t(e.code === 'PAIRING_UNSUPPORTED' || e.details?.remoteCode === 'PAIRING_UNSUPPORTED' ? 'pairingUnsupported' : 'pairingError')) }
       } finally { flight.current = false; if (mounted.current) setBusy(false) }
     }
+    React.useEffect(() => {
+      if (!props.autoStart || !hydrated || autoStarted.current || props.disabled || busy || flight.current) return
+      autoStarted.current = true
+      if (view === undefined || view.state === 'expired' || view.state === 'cancelled' || view.state === 'failed') void run('start')
+    }, [props.autoStart, hydrated, props.disabled, busy, view?.state])
     const finish = async (): Promise<void> => {
       if (flight.current) return
       flight.current = true
@@ -164,6 +175,13 @@ export function createHostPairingPanel(React: ClientReact) {
       const timer = setInterval(() => setNow(Date.now()), 1000)
       return () => clearInterval(timer)
     }, [active, view?.expiresAt])
+    React.useEffect(() => {
+      if (view?.state !== 'claimed' || typeof document === 'undefined') return
+      const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(view.sessionId) : view.sessionId
+      const section = document.querySelector<HTMLElement>(`[data-dsh-pairing-session="${escaped}"]`)
+      section?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      section?.querySelector<HTMLInputElement>('input[inputmode="numeric"]')?.focus()
+    }, [view?.state, view?.sessionId])
     const remaining = view === undefined ? 0 : Math.max(0, Math.ceil((new Date(view.expiresAt).getTime() - now) / 1000))
     const remainingText = `${Math.floor(remaining / 60).toString().padStart(2, '0')}:${(remaining % 60).toString().padStart(2, '0')}`
     const retry = locked || view?.canRetry || view?.state === 'approved'
@@ -172,7 +190,7 @@ export function createHostPairingPanel(React: ClientReact) {
         : view.state === 'approved' ? 'pairingPending' : 'pairingClosed'
     const instructionLines = t(status).split('\n')
     const countdown = !active ? null : React.createElement('span', { className: 'dshRemotePairingCountdown', role: 'timer' }, remaining > 0 ? t('pairingExpires', { time: remainingText }) : t('pairingExpired'))
-    return React.createElement('section', { className: 'dshRemotePairing', 'aria-label': t('pairingTitle') },
+    return React.createElement('section', { className: 'dshRemotePairing', 'aria-label': t('pairingTitle'), ...(view === undefined ? {} : { 'data-dsh-pairing-session': view.sessionId }) },
       React.createElement('div', { className: 'dshRemotePairingHeading' },
       React.createElement('p', { role: 'status', 'aria-live': 'polite', className: 'dshRemotePairingInstructions' }, ...instructionLines.flatMap((line, lineIndex) => [React.createElement('span', { key: lineIndex, className: lineIndex === 0 ? 'dshRemotePairingInstructionPrimary' : 'dshRemotePairingInstructionSecondary' }, ...line.split('DSH Go').flatMap((part, index) => index === 0 ? [part] : [React.createElement('a', { key: index, href: 'https://github.com/ccch1mneyyy/dsh-go', target: '_blank', rel: 'noopener noreferrer' }, 'DSH Go'), part])), lineIndex < instructionLines.length - 1 ? React.createElement('br', { key: `break-${lineIndex}` }) : null])),
         active && view?.state !== 'created' ? countdown : null),

@@ -4246,7 +4246,7 @@ If a code was sent, recover the original submission without changing it.`,
   var import_qrcode = __toESM(require_browser(), 1);
   function createHostPairingPanel(React) {
     return function(props) {
-      let { t } = props, [view, setView] = React.useState(void 0), [image, setImage] = React.useState(void 0), [now, setNow] = React.useState(Date.now()), [code, setCode] = React.useState(""), [busy, setBusy] = React.useState(!1), [locked, setLocked] = React.useState(!1), [error, setError] = React.useState(void 0), mounted = React.useRef(!1), flight = React.useRef(!1), epoch = React.useRef(0), hydratedServer = React.useRef(void 0), prevServerUrl = React.useRef(props.serverUrl), attempts = React.useRef(/* @__PURE__ */ new Set()), completed = React.useRef(void 0), completing = React.useRef(void 0), completion = React.useRef(props.onComplete);
+      let { t } = props, [view, setView] = React.useState(void 0), [image, setImage] = React.useState(void 0), [now, setNow] = React.useState(Date.now()), [code, setCode] = React.useState(""), [busy, setBusy] = React.useState(!1), [locked, setLocked] = React.useState(!1), [error, setError] = React.useState(void 0), [hydrated, setHydrated] = React.useState(!1), mounted = React.useRef(!1), flight = React.useRef(!1), epoch = React.useRef(0), hydratedServer = React.useRef(void 0), prevServerUrl = React.useRef(props.serverUrl), attempts = React.useRef(/* @__PURE__ */ new Set()), completed = React.useRef(void 0), completing = React.useRef(void 0), completion = React.useRef(props.onComplete), autoStarted = React.useRef(!1);
       completion.current = props.onComplete;
       let runComplete = async () => {
         let pending = completing.current ?? (async () => completion.current())();
@@ -4271,7 +4271,7 @@ If a code was sent, recover the original submission without changing it.`,
       React.useEffect(() => (mounted.current = !0, () => {
         mounted.current = !1;
       }), []), React.useEffect(() => {
-        prevServerUrl.current !== props.serverUrl && (prevServerUrl.current = props.serverUrl, hydratedServer.current = void 0, epoch.current += 1, completed.current = void 0, completing.current = void 0, attempts.current.clear(), setView(void 0), setLocked(!1), setCode(""), setError(void 0));
+        prevServerUrl.current !== props.serverUrl && (prevServerUrl.current = props.serverUrl, hydratedServer.current = void 0, setHydrated(!1), epoch.current += 1, completed.current = void 0, completing.current = void 0, attempts.current.clear(), setView(void 0), setLocked(!1), setCode(""), setError(void 0));
       }, [props.serverUrl]), React.useEffect(() => {
         if (props.disabled || !props.serverUrl || hydratedServer.current === props.serverUrl) return;
         let cancelled = !1, currentEpoch = epoch.current;
@@ -4282,6 +4282,8 @@ If a code was sent, recover the original submission without changing it.`,
               if (cancelled || !mounted.current || currentEpoch !== epoch.current) return;
               hydratedServer.current = props.serverUrl, apply(next);
             } catch {
+            } finally {
+              !cancelled && mounted.current && currentEpoch === epoch.current && setHydrated(!0);
             }
         })(), () => {
           cancelled = !0;
@@ -4342,7 +4344,11 @@ If a code was sent, recover the original submission without changing it.`,
         } finally {
           flight.current = !1, mounted.current && setBusy(!1);
         }
-      }, finish = async () => {
+      };
+      React.useEffect(() => {
+        !props.autoStart || !hydrated || autoStarted.current || props.disabled || busy || flight.current || (autoStarted.current = !0, (view === void 0 || view.state === "expired" || view.state === "cancelled" || view.state === "failed") && run("start"));
+      }, [props.autoStart, hydrated, props.disabled, busy, view?.state]);
+      let finish = async () => {
         if (flight.current) return;
         flight.current = !0;
         let currentEpoch = ++epoch.current;
@@ -4361,12 +4367,16 @@ If a code was sent, recover the original submission without changing it.`,
         setNow(Date.now());
         let timer = setInterval(() => setNow(Date.now()), 1e3);
         return () => clearInterval(timer);
-      }, [active, view?.expiresAt]);
+      }, [active, view?.expiresAt]), React.useEffect(() => {
+        if (view?.state !== "claimed" || typeof pageDocument > "u") return;
+        let escaped = typeof CSS < "u" && typeof CSS.escape == "function" ? CSS.escape(view.sessionId) : view.sessionId, section = pageDocument.querySelector(`[data-dsh-pairing-session="${escaped}"]`);
+        section?.scrollIntoView?.({ behavior: "smooth", block: "center" }), section?.querySelector('input[inputmode="numeric"]')?.focus();
+      }, [view?.state, view?.sessionId]);
       let remaining = view === void 0 ? 0 : Math.max(0, Math.ceil((new Date(view.expiresAt).getTime() - now) / 1e3)), remainingText = `${Math.floor(remaining / 60).toString().padStart(2, "0")}:${(remaining % 60).toString().padStart(2, "0")}`, retry = locked || view?.canRetry || view?.state === "approved", status = view === void 0 ? "pairingHint" : view.state === "created" ? "pairingScan" : view.state === "claimed" ? "pairingEnter" : view.state === "completed" ? "pairingComplete" : view.state === "approved" ? "pairingPending" : "pairingClosed", instructionLines = t(status).split(`
 `), countdown = active ? React.createElement("span", { className: "dshRemotePairingCountdown", role: "timer" }, remaining > 0 ? t("pairingExpires", { time: remainingText }) : t("pairingExpired")) : null;
       return React.createElement(
         "section",
-        { className: "dshRemotePairing", "aria-label": t("pairingTitle") },
+        { className: "dshRemotePairing", "aria-label": t("pairingTitle"), ...view === void 0 ? {} : { "data-dsh-pairing-session": view.sessionId } },
         React.createElement(
           "div",
           { className: "dshRemotePairingHeading" },
@@ -4560,6 +4570,22 @@ If a code was sent, recover the original submission without changing it.`,
             onClick: () => void run("create")
           }, t("hostSharesCreate"))
         ),
+        invite === void 0 ? null : React.createElement(
+          "section",
+          { className: "dshRemoteHostShareInvite" },
+          React.createElement(HostPairingPanel, {
+            key: invite.id,
+            control: props.control,
+            serverUrl: props.serverUrl,
+            disabled: props.disabled,
+            t,
+            shareId: invite.id,
+            autoStart: !0,
+            onComplete: async () => {
+              setInvite(void 0), await refresh();
+            }
+          })
+        ),
         mode === "collaborator" ? React.createElement("p", { className: "dshRemoteSettingsState", role: "status" }, t("hostSharesCollaboratorHint")) : null,
         mode === "editor" ? React.createElement("p", { className: "dshRemoteSettingsState", role: "status" }, t("hostSharesEditorHint")) : null,
         shares.length === 0 ? React.createElement("p", { className: "dshRemoteSettingsState" }, t("hostSharesEmpty")) : null,
@@ -4575,26 +4601,25 @@ If a code was sent, recover the original submission without changing it.`,
               time: new Date(share.expiresAt).toLocaleString()
             }))
           ),
-          share.status === "active" ? React.createElement("button", {
-            type: "button",
-            className: "dshRemoteDiscard",
-            disabled: busy || props.disabled,
-            onClick: () => void run("revoke", share.id)
-          }, t("hostSharesRevoke")) : null
+          share.status === "active" ? React.createElement(
+            "div",
+            { className: "dshRemoteHostShareActions" },
+            React.createElement("button", {
+              type: "button",
+              className: "dshRemoteManagedSecondary",
+              disabled: busy || props.disabled,
+              onClick: () => setInvite(share)
+            }, t("pairingStart")),
+            React.createElement("button", {
+              type: "button",
+              className: "dshRemoteDiscard",
+              disabled: busy || props.disabled,
+              onClick: () => void run("revoke", share.id)
+            }, t("hostSharesRevoke"))
+          ) : null
         )),
         notice === void 0 ? null : React.createElement("p", { className: "dshRemoteNotice", role: "status" }, notice),
-        error === void 0 ? null : React.createElement("p", { className: "dshRemoteError", role: "alert" }, error),
-        invite === void 0 ? null : React.createElement(HostPairingPanel, {
-          key: invite.id,
-          control: props.control,
-          serverUrl: props.serverUrl,
-          disabled: props.disabled,
-          t,
-          shareId: invite.id,
-          onComplete: async () => {
-            setInvite(void 0), await refresh();
-          }
-        })
+        error === void 0 ? null : React.createElement("p", { className: "dshRemoteError", role: "alert" }, error)
       );
     };
   }
@@ -6121,10 +6146,10 @@ If a code was sent, recover the original submission without changing it.`,
       '.dshRemoteLogToggleBtn,.dshRemoteLogActionBtn,.dshRemoteLogFilterBtn{appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);min-height:28px;padding:0 10px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;transition:color .14s,border-color .14s,background .14s}.dshRemoteLogToggleBtn{border-color:transparent;background:transparent;padding:0 8px}.dshRemoteLogToggleChevron{flex:0 0 auto;transition:transform .18s ease-out}.dshRemoteLogToggleBtn[aria-expanded="true"] .dshRemoteLogToggleChevron{transform:rotate(180deg)}.dshRemoteLogToggleBtn:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:transparent;background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteLogActionBtn:hover:not(:disabled),.dshRemoteLogFilterBtn:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed);background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteLogToggleBtn:disabled,.dshRemoteLogActionBtn:disabled,.dshRemoteLogFilterBtn:disabled{opacity:.45;cursor:default}.dshRemoteLogFilterBtn.isActive{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-3);border-color:var(--dsw-alias-label-secondary);font-weight:500}.dshRemoteLogDrawer{margin-top:12px;padding:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-layer-1));display:flex;flex-direction:column;gap:8px}.dshRemoteLogToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.dshRemoteLogFilterGroup,.dshRemoteLogActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dshRemoteLogMeta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-tertiary);line-height:1.4}.dshRemoteLogMeta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}.dshRemoteLogFallback{color:var(--dsw-alias-state-warn-primary)}.dshRemoteLogViewport{box-sizing:border-box;width:100%;max-height:260px;min-height:120px;overflow:auto;padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-3);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}.dshRemoteLogLine{display:block;color:var(--dsw-alias-label-primary);margin-bottom:3px}.dshRemoteLogLine:last-child{margin-bottom:0}.dshRemoteLogLine.isDebug{color:var(--dsw-alias-label-tertiary)}.dshRemoteLogLine.isWarn{color:var(--dsw-alias-state-warn-primary)}.dshRemoteLogLine.isError{color:var(--dsw-alias-state-error-primary)}.dshRemoteLogEmpty{color:var(--dsw-alias-label-tertiary);font-size:12px;margin:0;padding:16px 0;text-align:center}',
       ".dshRemoteManagedDevices{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px;padding:14px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}.dshRemoteManagedDevicesHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dshRemoteManagedDevicesHeader>div{min-width:0}.dshRemoteManagedDevicesHeader strong{display:block;color:var(--dsw-alias-label-primary);font-size:13px;font-weight:600}.dshRemoteManagedDevicesHeader p{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.5}.dshRemoteManagedRefresh,.dshRemoteManagedSecondary,.dshRemoteManagedPrimary,.dshRemoteManagedDanger{appearance:none;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:1.2;min-height:28px;padding:0 9px;cursor:pointer;white-space:nowrap}.dshRemoteManagedRefresh:hover:not(:disabled),.dshRemoteManagedSecondary:hover:not(:disabled){color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed);background:var(--dsw-alias-interactive-bg-hover)}.dshRemoteManagedPrimary{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}.dshRemoteManagedDanger{color:var(--dsw-alias-state-error-primary)}.dshRemoteManagedRefresh:disabled,.dshRemoteManagedSecondary:disabled,.dshRemoteManagedPrimary:disabled,.dshRemoteManagedDanger:disabled{opacity:.45;cursor:default}.dshRemoteManagedDeviceList{display:flex;flex-direction:column;gap:8px}.dshRemoteManagedDevice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--dsw-alias-border-l2)}.dshRemoteManagedDevice:first-child{border-top:0;padding-top:0}.dshRemoteManagedDeviceMain{min-width:0;display:flex;flex-direction:column;gap:3px}.dshRemoteManagedDeviceTitle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}.dshRemoteManagedDeviceTitle strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.dshRemoteManagedDeviceTitle input{box-sizing:border-box;min-width:180px;max-width:100%;height:30px;border:1px solid var(--dsw-alias-brand-primary);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:0 8px;font:inherit;font-size:13px}.dshRemoteManagedDeviceDot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary);flex:0 0 auto}.dshRemoteManagedDeviceDot.isOnline{background:var(--dsw-alias-state-success-primary)}.dshRemoteManagedVariant,.dshRemoteManagedState{display:inline-flex;align-items:center;min-height:19px;border-radius:999px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-tertiary);padding:0 7px;font-size:10px;line-height:1.2;white-space:nowrap}.dshRemoteManagedState.isOnline{color:var(--dsw-alias-state-success-primary)}.dshRemoteManagedDeviceMain p,.dshRemoteManagedDeviceMain small{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.dshRemoteManagedDeviceMain small{opacity:.86}.dshRemoteManagedDeviceActions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.dshRemoteManagedEmpty{margin:0;padding:14px 0 4px;color:var(--dsw-alias-label-tertiary);font-size:12px;text-align:center}",
       ".dshRemotePageHeader{box-sizing:border-box;display:flex;width:100%;align-items:flex-start;justify-content:flex-start;gap:16px;margin:0 0 26px;padding:0 0 22px;border-bottom:1px solid var(--dsw-alias-border-l2);text-align:left}.dshRemotePageHeader>div:last-child{min-width:0;flex:1 1 auto;text-align:left}.dshRemotePageMark{display:grid;flex:0 0 auto;width:48px;height:48px;place-items:center;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary)}.dshRemotePageHeader h1{margin:0;color:var(--dsw-alias-label-primary);font:600 24px/1.25 var(--dsw-font-display,inherit);letter-spacing:-.025em;text-align:left}.dshRemotePageHeader p{max-width:680px;margin:6px 0 0;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:1.65;text-align:left}",
-      ".dshRemoteHostShares{display:flex;flex-direction:column;gap:16px;margin-top:18px;padding:18px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-2)}.dshRemoteHostSharesHeader>strong{display:block;color:var(--dsw-alias-label-primary);font-size:14px;font-weight:600}.dshRemoteHostSharesHeader>p{max-width:64ch;margin:4px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.55}.dshRemoteHostSharesForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:16px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}.dshRemoteHostSharesForm>label{display:flex;min-width:0;flex-direction:column;gap:7px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.45}.dshRemoteHostSharesForm input,.dshRemoteHostSharesForm select{box-sizing:border-box;width:100%;height:38px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);padding:0 10px;font:inherit;font-size:13px}.dshRemoteHostSharesForm>button{grid-column:1/-1;min-height:38px}.dshRemoteHostShareRow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--dsw-alias-border-l2)}.dshRemoteHostShareRow>div{min-width:0}.dshRemoteHostShareRow strong{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:500;overflow-wrap:anywhere}.dshRemoteHostShareRow p{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.45}",
+      ".dshRemoteHostShares{display:flex;flex-direction:column;gap:16px;margin-top:18px;padding:18px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-2)}.dshRemoteHostSharesHeader>strong{display:block;color:var(--dsw-alias-label-primary);font-size:14px;font-weight:600}.dshRemoteHostSharesHeader>p{max-width:64ch;margin:4px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.55}.dshRemoteHostSharesForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:16px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}.dshRemoteHostSharesForm>label{display:flex;min-width:0;flex-direction:column;gap:7px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.45}.dshRemoteHostSharesForm input,.dshRemoteHostSharesForm select{box-sizing:border-box;width:100%;height:38px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);padding:0 10px;font:inherit;font-size:13px}.dshRemoteHostSharesForm>button{grid-column:1/-1;min-height:38px}.dshRemoteHostShareRow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--dsw-alias-border-l2)}.dshRemoteHostShareRow>div{min-width:0}.dshRemoteHostShareRow strong{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:500;overflow-wrap:anywhere}.dshRemoteHostShareRow p{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.45}.dshRemoteHostShareActions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.dshRemoteHostShareInvite{padding:16px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}.dshRemoteHostShareInvite>.dshRemotePairing{border-top:0;padding-top:0}",
       "@media(max-width:620px){.dshRemoteManagedDevicesHeader,.dshRemoteManagedDevice{flex-direction:column}.dshRemoteManagedDeviceActions{width:100%;justify-content:flex-end}.dshRemoteManagedDeviceActions button{min-height:34px}.dshRemoteManagedDevices{padding:12px}}",
       "@media(max-width:900px){.dshRemotePluginModern{padding:16px clamp(18px,4vw,32px) 40px!important}}",
-      "@media(max-width:620px){.dshRemotePluginModern{padding:14px 16px 36px!important}.dshRemotePageHeader{gap:12px}.dshRemotePageMark{width:42px;height:42px;border-radius:14px}.dshRemotePageHeader h1{font-size:21px}.dshRemoteHostShares{padding:14px}.dshRemoteHostSharesForm{grid-template-columns:1fr;padding:13px}.dshRemoteHostShareRow{flex-direction:column}.dshRemoteHostShareRow>button{width:100%}}",
+      "@media(max-width:620px){.dshRemotePluginModern{padding:14px 16px 36px!important}.dshRemotePageHeader{gap:12px}.dshRemotePageMark{width:42px;height:42px;border-radius:14px}.dshRemotePageHeader h1{font-size:21px}.dshRemoteHostShares{padding:14px}.dshRemoteHostSharesForm{grid-template-columns:1fr;padding:13px}.dshRemoteHostShareRow{flex-direction:column}.dshRemoteHostShareActions{width:100%;justify-content:flex-end}.dshRemoteHostShareActions>button{flex:1 1 0;min-height:36px}}",
       "@media(max-width:620px){.dshRemotePluginCardStatus{display:none}.dshRemoteSettingsTop{gap:10px}.dshRemoteAssociation{grid-template-columns:1fr}.dshRemoteAssociation p{grid-column:1;grid-row:3}.dshRemoteHostIdentity{grid-template-columns:1fr}.dshRemoteConnection{align-items:flex-start}.dshRemoteReconnect{min-height:36px}.dshRemotePortsRow{flex-direction:column}.dshRemoteAcpList{padding-left:8px}.dshRemoteAcpRowMain{column-gap:10px}.dshRemoteAcpAddInputs{grid-template-columns:1fr}.dshRemoteAcpAddInputs button{min-height:36px}}"
     ].join(""), pageDocument.head.append(style), () => style.remove();
   }

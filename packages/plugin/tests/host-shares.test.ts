@@ -76,6 +76,11 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
       return shares
     }
     if (endpoint === 'host.pairing.status') return undefined
+    if (endpoint === 'host.pairing.start') return {
+      sessionId: 'pairing-share-01', state: 'created', expiresAt: Date.now() + 180_000,
+      serverUrl: 'https://dsh.test', hostFingerprint: 'host-fingerprint', mode: 'host_share',
+      shareId: 'share-01', accessVersion: 1, canRetry: false, localSaved: false,
+    }
     return undefined
   })
   const Panel = createHostSharePanel(React) as any
@@ -85,6 +90,8 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
   }
   try {
     let tree = render()
+    await vi.advanceTimersByTimeAsync(0)
+    tree = render()
     await vi.advanceTimersByTimeAsync(0)
     tree = render()
     const textInputs = [] as any[]
@@ -103,6 +110,10 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
       workspaceId: 'workspace-1', workspaceName: 'Workspace One', maxDevices: 1,
       access: { observe: true, prompt: false, editFiles: false },
     })
+    tree = render()
+    await vi.advanceTimersByTimeAsync(0)
+    tree = render()
+    await vi.advanceTimersByTimeAsync(0)
     tree = render()
 
     const shareRows: any[] = []

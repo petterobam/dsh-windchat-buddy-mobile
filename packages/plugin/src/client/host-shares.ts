@@ -162,6 +162,17 @@ export function createHostSharePanel(React: ClientReact) {
           type: 'button', className: 'dshRemoteSave', disabled: busy || props.disabled || workspaceId.trim() === '',
           onClick: () => void run('create'),
         }, t('hostSharesCreate'))),
+      invite === undefined ? null : React.createElement('section', { className: 'dshRemoteHostShareInvite' },
+        React.createElement(HostPairingPanel, {
+          key: invite.id,
+          control: props.control,
+          serverUrl: props.serverUrl,
+          disabled: props.disabled,
+          t,
+          shareId: invite.id,
+          autoStart: true,
+          onComplete: async () => { setInvite(undefined); await refresh() },
+        })),
       mode === 'collaborator' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesCollaboratorHint')) : null,
       mode === 'editor' ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('hostSharesEditorHint')) : null,
       shares.length === 0 ? React.createElement('p', { className: 'dshRemoteSettingsState' }, t('hostSharesEmpty')) : null,
@@ -172,20 +183,16 @@ export function createHostSharePanel(React: ClientReact) {
           share.expiresAt === undefined ? null : React.createElement('p', null, t('pairingExpires', {
             time: new Date(share.expiresAt).toLocaleString(),
           }))),
-        share.status === 'active' ? React.createElement('button', {
-          type: 'button', className: 'dshRemoteDiscard', disabled: busy || props.disabled,
-          onClick: () => void run('revoke', share.id),
-        }, t('hostSharesRevoke')) : null)),
+        share.status === 'active' ? React.createElement('div', { className: 'dshRemoteHostShareActions' },
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteManagedSecondary', disabled: busy || props.disabled,
+            onClick: () => setInvite(share),
+          }, t('pairingStart')),
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteDiscard', disabled: busy || props.disabled,
+            onClick: () => void run('revoke', share.id),
+          }, t('hostSharesRevoke'))) : null)),
       notice === undefined ? null : React.createElement('p', { className: 'dshRemoteNotice', role: 'status' }, notice),
-      error === undefined ? null : React.createElement('p', { className: 'dshRemoteError', role: 'alert' }, error),
-      invite === undefined ? null : React.createElement(HostPairingPanel, {
-        key: invite.id,
-        control: props.control,
-        serverUrl: props.serverUrl,
-        disabled: props.disabled,
-        t,
-        shareId: invite.id,
-        onComplete: async () => { setInvite(undefined); await refresh() },
-      }))
+      error === undefined ? null : React.createElement('p', { className: 'dshRemoteError', role: 'alert' }, error))
   }
 }
