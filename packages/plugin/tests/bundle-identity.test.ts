@@ -41,5 +41,7 @@ describe('Desktop bundle identity', () => {
     expect(hostShares).toContain("className: 'dshRemoteHostSharesForm'")
     expect(hostShares).not.toContain("className: 'dshRemotePairingCodeForm'")
     expect(shell).toContain('.dshRemoteHostSharesForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))')
+    expect(shell).toContain('overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable')
+    expect(shell).toContain('height:100%;min-width:0;min-height:0;max-width:none;max-height:100%')
   })
 })
