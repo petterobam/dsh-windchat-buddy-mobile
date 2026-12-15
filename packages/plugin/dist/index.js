@@ -75481,7 +75481,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.6";
+var PLUGIN_VERSION = "0.2.7";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -76077,6 +76077,13 @@ var HostServerApi = class {
       method: "DELETE",
       signal
     });
+  }
+  async revokeHostClient(clientDeviceId, signal) {
+    const hostDeviceId = this.requireIdentity().deviceId;
+    await this.request(
+      `/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients/${encodeURIComponent(clientDeviceId)}`,
+      { method: "DELETE", signal }
+    );
   }
   async discoverHostGateway(identity3) {
     this.bindIdentity(identity3);
@@ -122472,9 +122479,9 @@ var HostPluginRuntime = class {
   }
   async forgetManagedDevice(deviceId, membershipId) {
     if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before forgetting devices.", false);
+    await this.serverApi.revokeHostClient(deviceId);
     await this.identities.revokePeer(deviceId);
     await this.connections.revoke(deviceId);
-    await this.serverApi.revokeMembership(membershipId);
     return { forgotten: true };
   }
   codexStatus() {

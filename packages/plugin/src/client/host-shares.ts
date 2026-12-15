@@ -4,6 +4,20 @@ import type { HostShareView } from '../host-share-contract.js'
 import { messageOf } from './presentation.js'
 import { createHostPairingPanel } from './pairing.js'
 
+function uniqueShares(shares: readonly HostShareView[]): HostShareView[] {
+  const seen = new Set<string>()
+  return shares.filter(share => {
+    if (seen.has(share.id)) return false
+    seen.add(share.id)
+    return true
+  })
+}
+
+function newShareRequestId(): string {
+  const randomUUID = globalThis.crypto?.randomUUID
+  return typeof randomUUID === 'function' ? randomUUID.call(globalThis.crypto) : `share-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
 export function createHostSharePanel(React: ClientReact) {
   const HostPairingPanel = createHostPairingPanel(React)
   return function HostSharePanel(props: {
@@ -31,12 +45,16 @@ export function createHostSharePanel(React: ClientReact) {
       return () => { mounted.current = false }
     }, [])
 
+    const readShares = async (): Promise<void> => {
+      const next = await props.control<HostShareView[]>('host.shares.list')
+      if (mounted.current) setShares(uniqueShares(next))
+    }
+
     const refresh = async (): Promise<void> => {
       if (flight.current) return
       flight.current = true
       try {
-        const next = await props.control<HostShareView[]>('host.shares.list')
-        if (mounted.current) setShares(next)
+        await readShares()
       } catch (reason) {
         if (mounted.current) setError(messageOf(reason, t))
       } finally {
@@ -74,6 +92,7 @@ export function createHostSharePanel(React: ClientReact) {
         if (action === 'create') {
           const expiresAt = Date.now() + Math.max(1, Math.min(30, days)) * 86_400_000
           const result = await props.control<HostShareView[]>('host.shares.create', {
+            requestId: newShareRequestId(),
             workspaceId: workspaceId.trim(),
             ...(workspaceName.trim() === '' ? {} : { workspaceName: workspaceName.trim() }),
             access: { observe: true, prompt: mode !== 'viewer', editFiles: mode === 'editor' },
@@ -81,11 +100,12 @@ export function createHostSharePanel(React: ClientReact) {
             maxDevices: 1,
           })
           if (mounted.current) {
-            setShares(previous => [...result.filter(item => !previous.some(existing => existing.id === item.id)), ...previous])
+            setShares(previous => uniqueShares([...result, ...previous]))
             setInvite(result[0])
             setNotice(t('hostSharesCreated'))
             setWorkspaceId('')
             setWorkspaceName('')
+            await readShares()
           }
         } else if (shareId !== undefined) {
           const result = await props.control<HostShareView[]>('host.shares.revoke', { shareId })
@@ -93,9 +113,9 @@ export function createHostSharePanel(React: ClientReact) {
             setShares(previous => previous.map(item => result.find(changed => changed.id === item.id) ?? item))
             if (invite?.id === shareId) setInvite(undefined)
             setNotice(t('hostSharesRevoked'))
+            await readShares()
           }
         }
-        await refresh()
       } catch (reason) {
         if (mounted.current) setError(messageOf(reason, t))
       } finally {

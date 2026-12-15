@@ -4437,6 +4437,14 @@ If a code was sent, recover the original submission without changing it.`,
 
   // packages/plugin/src/client/host-shares.ts
   init_page_globals();
+  function uniqueShares(shares) {
+    let seen = /* @__PURE__ */ new Set();
+    return shares.filter((share) => seen.has(share.id) ? !1 : (seen.add(share.id), !0));
+  }
+  function newShareRequestId() {
+    let randomUUID = globalThis.crypto?.randomUUID;
+    return typeof randomUUID == "function" ? randomUUID.call(globalThis.crypto) : `share-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  }
   function createHostSharePanel(React) {
     let HostPairingPanel = createHostPairingPanel(React);
     return function(props) {
@@ -4444,12 +4452,14 @@ If a code was sent, recover the original submission without changing it.`,
       React.useEffect(() => (mounted.current = !0, () => {
         mounted.current = !1;
       }), []);
-      let refresh = async () => {
+      let readShares = async () => {
+        let next = await props.control("host.shares.list");
+        mounted.current && setShares(uniqueShares(next));
+      }, refresh = async () => {
         if (!flight.current) {
           flight.current = !0;
           try {
-            let next = await props.control("host.shares.list");
-            mounted.current && setShares(next);
+            await readShares();
           } catch (reason) {
             mounted.current && setError(messageOf(reason, t));
           } finally {
@@ -4474,18 +4484,18 @@ If a code was sent, recover the original submission without changing it.`,
           try {
             if (action === "create") {
               let expiresAt = Date.now() + Math.max(1, Math.min(30, days)) * 864e5, result = await props.control("host.shares.create", {
+                requestId: newShareRequestId(),
                 workspaceId: workspaceId.trim(),
                 ...workspaceName.trim() === "" ? {} : { workspaceName: workspaceName.trim() },
                 access: { observe: !0, prompt: mode !== "viewer", editFiles: mode === "editor" },
                 expiresAt,
                 maxDevices: 1
               });
-              mounted.current && (setShares((previous) => [...result.filter((item) => !previous.some((existing) => existing.id === item.id)), ...previous]), setInvite(result[0]), setNotice(t("hostSharesCreated")), setWorkspaceId(""), setWorkspaceName(""));
+              mounted.current && (setShares((previous) => uniqueShares([...result, ...previous])), setInvite(result[0]), setNotice(t("hostSharesCreated")), setWorkspaceId(""), setWorkspaceName(""), await readShares());
             } else if (shareId !== void 0) {
               let result = await props.control("host.shares.revoke", { shareId });
-              mounted.current && (setShares((previous) => previous.map((item) => result.find((changed) => changed.id === item.id) ?? item)), invite?.id === shareId && setInvite(void 0), setNotice(t("hostSharesRevoked")));
+              mounted.current && (setShares((previous) => previous.map((item) => result.find((changed) => changed.id === item.id) ?? item)), invite?.id === shareId && setInvite(void 0), setNotice(t("hostSharesRevoked")), await readShares());
             }
-            await refresh();
           } catch (reason) {
             mounted.current && setError(messageOf(reason, t));
           } finally {

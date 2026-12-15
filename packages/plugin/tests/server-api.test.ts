@@ -16,6 +16,27 @@ const cleanupContract1 = async () => {
 afterEach(cleanupContract1)
 
 describe('HostServerApi', () => {
+  it('revokes a managed client membership through the Host-owned endpoint', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'dsh-host-client-revoke-'))
+    directories.push(directory)
+    const identity = hostIdentity()
+    const store = new ServerCredentialStore(directory)
+    await store.save({ serverUrl: 'https://dsh.r2049.cn', deviceId: identity.deviceId, authorizationMethod: 'account', ...tokens() })
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json({ status: 'revoked' }))
+    const api = new HostServerApi('https://dsh.r2049.cn', store, fetcher)
+    api.bindIdentity(identity)
+    try {
+      await api.revokeHostClient('client/device')
+      expect(String(fetcher.mock.calls[0]?.[0])).toBe(
+        `https://dsh.r2049.cn/api/v1/hosts/${encodeURIComponent(identity.deviceId)}/clients/client%2Fdevice`,
+      )
+      expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ method: 'DELETE' })
+      expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe('Bearer access-token-value')
+    } finally {
+      api.close()
+    }
+  })
+
   it('discovers on the issuing server, scopes TURN to Pro and falls back only for a missing route', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'dsh-host-discovery-'))
     directories.push(directory)

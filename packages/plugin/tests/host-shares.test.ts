@@ -65,7 +65,7 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
   const calls: Array<{ endpoint: string; payload: unknown }> = []
   const control = vi.fn(async (endpoint: string, payload?: unknown) => {
     calls.push({ endpoint, payload })
-    if (endpoint === 'host.shares.list') return shares
+    if (endpoint === 'host.shares.list') return shares.length === 0 ? shares : [...shares, ...shares]
     if (endpoint === 'host.workspaces.list') return [{ workspaceId: 'workspace-1', path: '/tmp/workspace-1', title: 'Workspace One' }]
     if (endpoint === 'host.shares.create') {
       shares = [base]
@@ -99,9 +99,20 @@ it('creates, lists and revokes a Host Share from the desktop panel', async () =>
     find(tree, node => node.type === 'button' && node.children?.includes('hostSharesCreate')).props.onClick()
     await vi.advanceTimersByTimeAsync(0)
     expect(calls.find(call => call.endpoint === 'host.shares.create')?.payload).toMatchObject({
+      requestId: expect.any(String),
       workspaceId: 'workspace-1', workspaceName: 'Workspace One', maxDevices: 1,
       access: { observe: true, prompt: false, editFiles: false },
     })
+    tree = render()
+
+    const shareRows: any[] = []
+    const countRows = (node: any): void => {
+      if (!node || typeof node !== 'object') return
+      if (node.props?.className === 'dshRemoteHostShareRow') shareRows.push(node)
+      for (const child of node.children || []) countRows(child)
+    }
+    countRows(tree)
+    expect(shareRows).toHaveLength(1)
 
     tree = render()
     find(tree, node => node.type === 'button' && node.children?.includes('hostSharesRevoke')).props.onClick()

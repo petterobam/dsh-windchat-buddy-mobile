@@ -807,6 +807,14 @@ export class HostServerApi {
     })
   }
 
+  async revokeHostClient(clientDeviceId: string, signal?: AbortSignal): Promise<void> {
+    const hostDeviceId = this.requireIdentity().deviceId
+    await this.request<unknown>(
+      `/api/v1/hosts/${encodeURIComponent(hostDeviceId)}/clients/${encodeURIComponent(clientDeviceId)}`,
+      { method: 'DELETE', signal },
+    )
+  }
+
   async discoverHostGateway(identity: HostIdentity): Promise<string | undefined> {
     this.bindIdentity(identity)
     const cached = await this.store.cachedGateway(this.baseUrl, identity.deviceId)

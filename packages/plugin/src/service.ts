@@ -759,9 +759,9 @@ export class HostPluginRuntime {
 
   async forgetManagedDevice(deviceId: string, membershipId: string): Promise<{ forgotten: boolean }> {
     if (this.serverApi === undefined) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure the Server URL before forgetting devices.', false)
+    await this.serverApi.revokeHostClient(deviceId)
     await this.identities.revokePeer(deviceId)
     await this.connections.revoke(deviceId)
-    await this.serverApi.revokeMembership(membershipId)
     return { forgotten: true }
   }
 
