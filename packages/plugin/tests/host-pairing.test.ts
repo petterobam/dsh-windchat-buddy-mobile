@@ -242,6 +242,20 @@ it('keeps pending pairing files readable by the strict v1 reader', async () => {
     p.close();
 });
 
+it('polls a claimed session in the background when the settings UI stops polling', async () => {
+    const f = await setup();
+    const p = f.create();
+    await p.start();
+    const file = join(f.directory, 'host-pairing.json');
+
+    await vi.waitFor(async () => {
+        const saved = JSON.parse(await readFile(file, 'utf8'));
+        expect(saved).toMatchObject({ state: 'claimed' });
+        expect(saved.mobile).toMatchObject({ deviceId: 'phone', role: 'client' });
+    }, { timeout: 4000, interval: 100 });
+    p.close();
+});
+
 it('never adopts an unversioned pending v1 pairing after a logout and restart', async () => {
     const f = await setup();
     const url = 'http://127.0.0.1:8081';

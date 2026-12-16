@@ -75481,7 +75481,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.8";
+var PLUGIN_VERSION = "0.2.9";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -113273,7 +113273,10 @@ var HostPairing = class {
   serverUrl;
   lifetime = new AbortController();
   queue = Promise.resolve();
+  pollTimer;
+  polling = false;
   close() {
+    this.stopBackgroundPolling();
     this.lifetime.abort();
   }
   async discard() {
@@ -113313,13 +113316,19 @@ var HostPairing = class {
         throw new ServerApiError("INVALID_MESSAGE", "Invalid pairing expiry.", false);
       const saved = { serverUrl: this.serverUrl, deviceId: this.identity.deviceId, session: session2, generation, state: "created", localSaved: false, ...compactQr ? { qrFormat: "fragment-ticket-v1" } : {} };
       await this.save(saved, previousId);
+      this.startBackgroundPolling();
       return this.view(saved);
     });
   }
   status() {
     return this.serial(async () => {
       const saved = await this.load();
-      return saved ? this.poll(saved) : void 0;
+      const view = saved ? await this.poll(saved) : void 0;
+      if (view !== void 0 && active.has(view.state))
+        this.startBackgroundPolling();
+      else
+        this.stopBackgroundPolling();
+      return view;
     });
   }
   confirm(id7, code) {
@@ -113456,6 +113465,24 @@ var HostPairing = class {
   send(s, action, raw) {
     const path = `${root}/${s.session.sessionId}/${action}`;
     return this.request(path, raw, pairingProof(this.identity.privateKey, s.session.serverPublicKey, s.session.sessionId, path, raw));
+  }
+  startBackgroundPolling() {
+    if (this.pollTimer !== void 0 || this.lifetime.signal.aborted) return;
+    this.pollTimer = setInterval(() => {
+      if (this.polling || this.lifetime.signal.aborted) return;
+      this.polling = true;
+      void this.status().then((view) => {
+        if (view === void 0 || !active.has(view.state)) this.stopBackgroundPolling();
+      }).catch(() => void 0).finally(() => {
+        this.polling = false;
+      });
+    }, 2e3);
+    this.pollTimer.unref?.();
+  }
+  stopBackgroundPolling() {
+    if (this.pollTimer === void 0) return;
+    clearInterval(this.pollTimer);
+    this.pollTimer = void 0;
   }
   authorizedCreate(body) {
     if (this.authorizedRequest === void 0)

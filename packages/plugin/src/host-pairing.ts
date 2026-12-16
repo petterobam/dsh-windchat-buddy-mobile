@@ -39,12 +39,14 @@ export class HostPairing {
     private readonly serverUrl: string;
     private readonly lifetime = new AbortController();
     private queue: Promise<unknown> = Promise.resolve();
+    private pollTimer?: ReturnType<typeof setInterval>;
+    private polling = false;
     constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = [], private readonly authorizedRequest?: AuthorizedPairingRequest) {
         this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
         this.store = new ServerCredentialStore(directory);
         this.path = join(directory, 'host-pairing.json');
     }
-    close(): void { this.lifetime.abort(); }
+    close(): void { this.stopBackgroundPolling(); this.lifetime.abort(); }
     async discard(): Promise<void> { this.close(); await this.queue.catch(() => undefined); await rm(this.path, { force: true }); }
     private serial<T>(fn: () => Promise<T>): Promise<T> { const task = this.queue.catch(() => undefined).then(fn); this.queue = task; return task; }
     start(options: { shareId?: string } = {}): Promise<HostPairingView> {
@@ -76,10 +78,19 @@ export class HostPairing {
                 throw new ServerApiError('INVALID_MESSAGE', 'Invalid pairing expiry.', false);
             const saved: Saved = { serverUrl: this.serverUrl, deviceId: this.identity.deviceId, session, generation, state: 'created', localSaved: false, ...(compactQr ? { qrFormat: 'fragment-ticket-v1' as const } : {}) };
             await this.save(saved, previousId);
+            this.startBackgroundPolling();
             return this.view(saved);
         });
     }
-    status(): Promise<HostPairingView | undefined> { return this.serial(async () => { const saved = await this.load(); return saved ? this.poll(saved) : undefined; }); }
+    status(): Promise<HostPairingView | undefined> { return this.serial(async () => {
+        const saved = await this.load();
+        const view = saved ? await this.poll(saved) : undefined;
+        if (view !== undefined && active.has(view.state))
+            this.startBackgroundPolling();
+        else
+            this.stopBackgroundPolling();
+        return view;
+    }); }
     confirm(id: string, code?: string): Promise<HostPairingView> {
         return this.serial(async () => {
             const saved = await this.requireSession(id);
@@ -206,6 +217,25 @@ export class HostPairing {
     private send(s: Saved, action: string, raw: string): Promise<unknown> {
         const path = `${root}/${s.session.sessionId}/${action}`;
         return this.request(path, raw, pairingProof(this.identity.privateKey, s.session.serverPublicKey, s.session.sessionId, path, raw));
+    }
+    private startBackgroundPolling(): void {
+        if (this.pollTimer !== undefined || this.lifetime.signal.aborted) return;
+        this.pollTimer = setInterval(() => {
+            if (this.polling || this.lifetime.signal.aborted) return;
+            this.polling = true;
+            void this.status()
+                .then(view => {
+                    if (view === undefined || !active.has(view.state)) this.stopBackgroundPolling();
+                })
+                .catch(() => undefined)
+                .finally(() => { this.polling = false; });
+        }, 2000);
+        this.pollTimer.unref?.();
+    }
+    private stopBackgroundPolling(): void {
+        if (this.pollTimer === undefined) return;
+        clearInterval(this.pollTimer);
+        this.pollTimer = undefined;
     }
     private authorizedCreate(body: string): Promise<unknown> {
         if (this.authorizedRequest === undefined)
