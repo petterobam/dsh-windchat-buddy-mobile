@@ -23,6 +23,21 @@ async function setup(compactQr = false, responseServerUrl?: string) {
     const submissions: string[] = [];
     const credentials = { account: 'device:test', accountKind: 'device_only' as const, device: host, inboundOnly: true, pairingRestricted: true, tokens: { accessToken: 'access-token-0123456789', accessTokenExpiresAt: Date.now() + 600000, refreshToken: 'refresh-token-0123456789', refreshTokenExpiresAt: Date.now() + 86400000 } };
     const adopt = vi.fn(async () => { });
+    const mobile = {
+        ...host,
+        deviceId: 'phone',
+        role: 'client' as const,
+        identityKey: vectors.devicePublicKey,
+        clientVersion: '0.1.15',
+        productId: 'windchat-buddy-mobile',
+        appId: 'com.huace.windchatbuddy.mobile',
+        appVariant: 'stable' as const,
+        channel: 'stable',
+        installationId: 'install-12345678',
+        deviceModel: 'iPhone16,1',
+        osVersion: '27.2.1',
+        buildNumber: '2030502551',
+    };
     const fetcher = vi.fn<typeof fetch>(async (url, init) => {
         const path = new URL(String(url)).pathname;
         if (path.endsWith('/oauth/providers')) return Response.json({ capabilities: compactQr ? { devicePairingQr: 'fragment-ticket-v1' } : {} });
@@ -37,9 +52,9 @@ async function setup(compactQr = false, responseServerUrl?: string) {
             }
             state = 'completed';
         }
-        return Response.json({ v: 1, sessionId: session.sessionId, state, expiresAt: session.expiresAt, recoverUntil: session.expiresAt + 300000, failureReason: state === 'failed' ? 'verification_failed' : null, attemptConsumed: submissions.length > 0, submissionId: submissions.length ? JSON.parse(submissions[0]!).submissionId : null, host, mobile: { ...host, deviceId: 'phone', role: 'client', identityKey: vectors.devicePublicKey }, credentials: state === 'completed' ? credentials : null });
+        return Response.json({ v: 1, sessionId: session.sessionId, state, expiresAt: session.expiresAt, recoverUntil: session.expiresAt + 300000, failureReason: state === 'failed' ? 'verification_failed' : null, attemptConsumed: submissions.length > 0, submissionId: submissions.length ? JSON.parse(submissions[0]!).submissionId : null, host, mobile, credentials: state === 'completed' ? credentials : null });
     });
-    return { directory, identity, host, session, adopt, fetcher, credentials, submissions, create: () => new HostPairing('http://127.0.0.1:8081', directory, identity, host, adopt, fetcher), lose: () => { lose = true; }, fail: () => { state = 'failed'; } };
+    return { directory, identity, host, session, mobile, adopt, fetcher, credentials, submissions, create: () => new HostPairing('http://127.0.0.1:8081', directory, identity, host, adopt, fetcher), lose: () => { lose = true; }, fail: () => { state = 'failed'; } };
 }
 it('matches independent C#/Python X25519/HKDF/HMAC fixtures', () => { for (const v of vectors.vectors)
     expect(pairingProof(vectors.devicePrivateKey, vectors.serverPublicKey, vectors.sessionId, v.path, v.body, v.side as 'host' | 'mobile')).toBe(v.proof); });

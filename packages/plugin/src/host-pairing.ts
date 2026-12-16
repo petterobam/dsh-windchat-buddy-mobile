@@ -148,12 +148,21 @@ export class HostPairing {
             return await this.accept(s, await this.send(s, 'host/status', '{}'));
         }
         catch (e) {
-            if (!(e instanceof ServerApiError) || e.status !== 404)
+            if (!(e instanceof ServerApiError))
                 throw e;
-            s.state = 'expired';
-            delete s.submission;
-            await this.save(s, s.session.sessionId);
-            return this.view(s);
+            if (e.status === 404 || e.code === 'PAIRING_NOT_FOUND' || e.code === 'PAIRING_EXPIRED') {
+                s.state = 'expired';
+                delete s.submission;
+                await this.save(s, s.session.sessionId);
+                return this.view(s);
+            }
+            if (e.code === 'PAIRING_CLOSED') {
+                s.state = 'cancelled';
+                delete s.submission;
+                await this.save(s, s.session.sessionId);
+                return this.view(s);
+            }
+            throw e;
         }
     }
     private assertHost(d: {

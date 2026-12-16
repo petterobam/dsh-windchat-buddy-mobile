@@ -75481,7 +75481,7 @@ function parseIpv6(value) {
 }
 
 // packages/plugin/src/version.ts
-var PLUGIN_VERSION = "0.2.9";
+var PLUGIN_VERSION = "0.2.10";
 
 // packages/plugin/src/server-api.ts
 var TERMINAL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/u;
@@ -95122,10 +95122,19 @@ var pairingDeviceSchema = external_exports.object({
   deviceId: external_exports.string().min(1).max(128),
   name: external_exports.string().max(128),
   role: external_exports.enum(["host", "client"]),
-  platform: external_exports.string().max(32),
+  platform: external_exports.string().max(64),
   identityKey: external_exports.string().regex(/^[A-Za-z0-9_-]{43}$/),
-  clientVersion: external_exports.string().nullable().optional(),
-  harnessVersion: external_exports.string().nullable().optional()
+  clientVersion: external_exports.string().max(64).nullable().optional(),
+  harnessVersion: external_exports.string().max(64).nullable().optional(),
+  nameVersion: external_exports.number().int().positive().safe().optional(),
+  productId: external_exports.string().min(1).max(128).optional(),
+  appId: external_exports.string().min(1).max(256).optional(),
+  appVariant: external_exports.enum(["stable", "beta", "dev"]).optional(),
+  channel: external_exports.string().min(1).max(64).optional(),
+  installationId: external_exports.string().min(8).max(128).optional(),
+  deviceModel: external_exports.string().min(1).max(160).optional(),
+  osVersion: external_exports.string().min(1).max(160).optional(),
+  buildNumber: external_exports.string().min(1).max(64).optional()
 }).strict();
 var pairingCreatedSchema = external_exports.object({
   v: external_exports.literal(1),
@@ -113393,12 +113402,21 @@ var HostPairing = class {
     try {
       return await this.accept(s, await this.send(s, "host/status", "{}"));
     } catch (e) {
-      if (!(e instanceof ServerApiError) || e.status !== 404)
+      if (!(e instanceof ServerApiError))
         throw e;
-      s.state = "expired";
-      delete s.submission;
-      await this.save(s, s.session.sessionId);
-      return this.view(s);
+      if (e.status === 404 || e.code === "PAIRING_NOT_FOUND" || e.code === "PAIRING_EXPIRED") {
+        s.state = "expired";
+        delete s.submission;
+        await this.save(s, s.session.sessionId);
+        return this.view(s);
+      }
+      if (e.code === "PAIRING_CLOSED") {
+        s.state = "cancelled";
+        delete s.submission;
+        await this.save(s, s.session.sessionId);
+        return this.view(s);
+      }
+      throw e;
     }
   }
   assertHost(d) {

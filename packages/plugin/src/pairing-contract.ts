@@ -3,8 +3,13 @@ import { deviceTokenPairSchema } from '@dsh-remote/protocol';
 export const pairingModeSchema = z.enum(['owner_bind', 'host_share']);
 export const pairingDeviceSchema = z.object({
     deviceId: z.string().min(1).max(128), name: z.string().max(128), role: z.enum(['host', 'client']),
-    platform: z.string().max(32), identityKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-    clientVersion: z.string().nullable().optional(), harnessVersion: z.string().nullable().optional(),
+    platform: z.string().max(64), identityKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    clientVersion: z.string().max(64).nullable().optional(), harnessVersion: z.string().max(64).nullable().optional(),
+    nameVersion: z.number().int().positive().safe().optional(),
+    productId: z.string().min(1).max(128).optional(), appId: z.string().min(1).max(256).optional(),
+    appVariant: z.enum(['stable', 'beta', 'dev']).optional(), channel: z.string().min(1).max(64).optional(),
+    installationId: z.string().min(8).max(128).optional(), deviceModel: z.string().min(1).max(160).optional(),
+    osVersion: z.string().min(1).max(160).optional(), buildNumber: z.string().min(1).max(64).optional(),
 }).strict();
 export const pairingCreatedSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(), expiresAt: z.number().int().positive(),
     serverPublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), scanSecret: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
