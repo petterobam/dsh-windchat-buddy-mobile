@@ -11,6 +11,7 @@ export const pairingDeviceSchema = z.object({
     installationId: z.string().min(8).max(128).optional(), deviceModel: z.string().min(1).max(160).optional(),
     osVersion: z.string().min(1).max(160).optional(), buildNumber: z.string().min(1).max(64).optional(),
 }).strict();
+export type PairingDevice = z.infer<typeof pairingDeviceSchema>;
 export const pairingCreatedSchema = z.object({ v: z.literal(1), sessionId: z.string().uuid(), expiresAt: z.number().int().positive(),
     serverPublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), scanSecret: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
     serverUrl: z.string().url().optional(), host: pairingDeviceSchema, mode: pairingModeSchema.optional(),

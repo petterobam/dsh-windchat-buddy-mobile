@@ -210,9 +210,12 @@ export class HostServerApi {
         if (result.pairingRestricted) await this.store.restrictPairingHostOnly()
       }
       this.assertCredentialsEpoch(epoch)
-      if (existing && (alreadyAdopted || existing.refreshTokenExpiresAt > Date.now() + 30_000)) {
+      if (alreadyAdopted) {
         this.credentials = existing
       } else {
+        // A successful re-pair rotates the Host tokens on the Server. Persist the
+        // replacement even while the previous credentials are still unexpired;
+        // keeping the old pair would strand the Host on its next reconnect.
         await this.saveEnrollmentWhileLocked(epoch, { serverUrl: this.baseUrl, deviceId: identity.deviceId,
           authorizationMethod: 'device_pairing', account: result.account, accountKind: result.accountKind,
           pairingRestricted: result.pairingRestricted, inboundOnly: result.inboundOnly, ...validateTokens(result.tokens) }, true)

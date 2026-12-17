@@ -1069,6 +1069,7 @@ export class HostServerConnection {
       peerDeviceId: shortId(tunnel.peer.deviceId),
       transport: mode,
     })
+    this.onDeviceUpdated?.()
   }
 
   private async resumePendingHandshake(tunnel: PendingTunnel): Promise<void> {
@@ -1616,6 +1617,7 @@ export class HostServerConnection {
       else tunnel.noise.destroy()
     }))
     await this.connections.close()
+    this.onDeviceUpdated?.()
   }
 
   private async dropTunnel(
@@ -1627,6 +1629,7 @@ export class HostServerConnection {
     if (tunnel === undefined) return
     this.notifyTunnelClosed(tunnel)
     this.tunnels.delete(connectionId)
+    this.onDeviceUpdated?.()
     tunnel.lease?.stop()
     tunnel.abortDataSocketOpen?.()
     try {

@@ -7,6 +7,7 @@ import { createServerNotice } from './server-notice.js'
 import QRCode from 'qrcode'
 import type { LocalizedMessage, Translate } from '../client-locale.js'
 import type { OAuthProviderInfo } from '../server-api.js'
+import type { HostPairingView } from '../pairing-contract.js'
 import type { StatusFeed } from '../status-stream.js'
 import {
   connectionErrorMessage,
@@ -122,6 +123,11 @@ export function createRemotePluginOptions(React: ClientReact) {
     const [hostStatus, setHostStatus] = React.useState<RemoteStatus['host'] | undefined>(undefined)
     const [hostName, setHostName] = React.useState('')
     const [hostDeviceId, setHostDeviceId] = React.useState('')
+    const [pairingOpen, setPairingOpen] = React.useState(false)
+    const [pairingGeneration, setPairingGeneration] = React.useState(0)
+    const [pairingCompleted, setPairingCompleted] = React.useState(false)
+    const [deviceRefreshRevision, setDeviceRefreshRevision] = React.useState(0)
+    const [highlightedDeviceId, setHighlightedDeviceId] = React.useState<string | undefined>(undefined)
     const [notice, setNotice] = React.useState<LocalizedMessage | undefined>(undefined)
     const [failure, setError] = React.useState<string | ControlRouteUnavailableError | undefined>(undefined)
     const error = failure instanceof ControlRouteUnavailableError ? t('remoteControlUnavailable') : failure
@@ -1129,6 +1135,57 @@ export function createRemotePluginOptions(React: ClientReact) {
 
     if (props.view === 'summary') return React.createElement('span', null, t('pluginDescription'))
 
+    const refreshHostSnapshot = async (): Promise<void> => {
+      const status = await props.control<RemoteStatus>('status').catch(() => undefined)
+      if (status === undefined) return
+      setHostStatus(status.host)
+      setHostName(status.deviceName ?? '')
+      setHostDeviceId(status.host?.deviceId ?? '')
+    }
+
+    const openDevicePairing = (): void => {
+      setError(undefined)
+      if (association === undefined) {
+        if (pairingCompleted) {
+          void onPairingDismissed()
+          return
+        }
+        setSignInOpen(current => !current)
+        setPairingCompleted(false)
+        return
+      }
+      setPairingCompleted(false)
+      setPairingGeneration(value => value + 1)
+      setPairingOpen(true)
+    }
+
+    const onPairingCompleted = async (completed?: HostPairingView): Promise<void> => {
+      setPairingCompleted(true)
+      if (completed?.mobile?.deviceId !== undefined) setHighlightedDeviceId(completed.mobile.deviceId)
+      await refreshHostSnapshot()
+      if (association !== undefined) {
+        const view = await props.control<PluginSettingsView>('settings.get')
+        applyView(view)
+        setDeviceRefreshRevision(value => value + 1)
+        return
+      }
+      // Keep the completed card mounted until the person dismisses it. Applying
+      // the new association here would replace the pairing panel mid-success.
+      const view = await props.control<PluginSettingsView>('settings.get').catch(() => undefined)
+      if (view !== undefined) applyView(view, false)
+    }
+
+    const onPairingDismissed = async (): Promise<void> => {
+      if (association === undefined) {
+        const view = await props.control<PluginSettingsView>('settings.get')
+        applyView(view)
+        await refreshHostSnapshot()
+        setSignInOpen(false)
+      }
+      setPairingCompleted(false)
+      setPairingOpen(false)
+    }
+
     const orderedQrProviders = [...oauthProviders].sort((a, b) =>
       Number(b.id === props.preferredQrProvider) - Number(a.id === props.preferredQrProvider))
     const selectedProvider = oauthProviders.find(item => `oauth:${item.id}` === loginMethod)
@@ -1163,7 +1220,16 @@ export function createRemotePluginOptions(React: ClientReact) {
               onClick: () => setProviderReload(value => value + 1),
             }, t('retryLoginProviders')))
             : pairingAvailable ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-settings-device-pairing-panel', 'aria-labelledby': 'dsh-remote-settings-device-pairing-tab' },
-              React.createElement(HostPairingPanel, { key: settingsView?.config.serverUrl ?? '', control: props.control, serverUrl: settingsView?.config.serverUrl ?? '', disabled: busy || !writable || serverDirty, t, onComplete: async () => { const view = await props.control<PluginSettingsView>('settings.get'); applyView(view); setSignInOpen(false); props.onSignIn?.() } }))
+              React.createElement(HostPairingPanel, {
+                key: `${settingsView?.config.serverUrl ?? ''}:${pairingGeneration}`,
+                control: props.control,
+                serverUrl: settingsView?.config.serverUrl ?? '',
+                disabled: busy || !writable || serverDirty,
+                t,
+                autoStart: true,
+                onComplete: onPairingCompleted,
+                onDismiss: onPairingDismissed,
+              }))
             : React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('pairingUnsupported'))),
               React.createElement('div', { className: 'dshRemoteServiceAddress' },
                 React.createElement('span', null, t('currentServiceAddress')),
@@ -1212,6 +1278,126 @@ export function createRemotePluginOptions(React: ClientReact) {
                     }, React.createElement('path', { d: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z' }))))),
     )
 
+    const authorized = association !== undefined
+    const connectedClients = hostStatus?.connectedClients?.length ?? 0
+    const actionableHostIssue = hostStatus?.error !== undefined && !hostStatus.online
+      && hostStatus.accountRequired !== true
+      && !(hostStatus.reconnecting && hostStatus.error === 'CONNECTION_FAILED')
+    const hostOverview = React.createElement('section', { className: 'dshRemoteCollaborationHero', 'aria-label': t('host') },
+      React.createElement('div', { className: 'dshRemoteCollaborationHeroGrid' },
+        React.createElement('div', { className: 'dshRemoteHostIdentity' },
+          React.createElement('div', null,
+            React.createElement('span', null, t('hostName')),
+            React.createElement('strong', null, hostName || '—')),
+          React.createElement('div', null,
+            React.createElement('span', null, t('deviceId')),
+            React.createElement('code', null, hostDeviceId || '—'))),
+        React.createElement('div', { className: 'dshRemoteHeroConnection', 'aria-live': 'polite' },
+          React.createElement('span', { className: 'dshRemoteHeroConnectionLine' },
+            React.createElement('span', {
+              className: `dshRemoteConnectionDot${connectionStatusClass(hostStatus)}`,
+              'aria-hidden': true,
+            }),
+            React.createElement('strong', null, connectionStatusLabel(hostStatus, t))),
+          React.createElement('span', { className: 'dshRemoteHeroClientCount' }, t('connectedClientCount', { count: connectedClients })))),
+      authorized ? React.createElement('div', { className: 'dshRemoteAssociation' },
+        React.createElement('span', null, t(association.account === undefined ? 'authorization' : 'account')),
+        React.createElement('strong', null, association.account === undefined ? t('authorizationComplete') : displayRemoteAccount(association.account)),
+        React.createElement('p', null, association.account === undefined
+          ? serverUrl
+          : t('authorizedOn', { role: 'Remote', serverUrl }))) : null,
+      actionableHostIssue
+        ? React.createElement('div', { className: 'dshRemoteConnectionIssue', role: 'status' },
+          React.createElement('p', null, connectionErrorMessage(hostStatus!.error!, t)), reconnectButton)
+        : React.createElement('div', { className: 'dshRemoteHeroActions' }, reconnectButton),
+      authorized && !hostStatus?.accountRequired ? React.createElement(ServerNotice, {
+        offline: hostStatus?.online === false && hostStatus?.reconnecting === true,
+        linked: connectedClients > 0,
+        expiresAt: hostStatus?.recoveryExpiresAt, t,
+      }) : null)
+
+    const deviceAccess = authorized
+      ? React.createElement(React.Fragment, null,
+        React.createElement('div', { className: 'dshRemoteAuthorizationSetting dshRemoteDeviceAccessPolicy' },
+          React.createElement('div', null,
+            React.createElement('strong', null, t('allowControlCurrentDevice')),
+            React.createElement('p', null, t('pairingHostOnlyDetail'))),
+          React.createElement('input', {
+            type: 'checkbox', role: 'switch', disabled: busy,
+            'aria-label': t('allowControlCurrentDevice'),
+            checked: hostStatus?.authorized === true,
+            onChange: (event: Event) => void setCurrentDeviceControl((event.target as HTMLInputElement).checked),
+          })),
+        pairingOpen ? React.createElement('div', { className: 'dshRemotePairingWorkspace' },
+          React.createElement(HostPairingPanel, {
+            key: `${savedServerUrl ?? ''}:${pairingGeneration}`,
+            control: props.control,
+            serverUrl: savedServerUrl ?? '',
+            disabled: busy || !writable || serverDirty,
+            t,
+            autoStart: true,
+            onComplete: onPairingCompleted,
+            onDismiss: onPairingDismissed,
+          })) : null,
+        React.createElement(ManagedDevicesPanel, {
+          control: props.control,
+          disabled: busy || !writable,
+          deviceRevision: modeStatus?.host?.deviceRevision,
+          refreshRevision: deviceRefreshRevision,
+          highlightDeviceId: highlightedDeviceId,
+          onAddDevice: openDevicePairing,
+          t,
+        }))
+      : React.createElement('section', { className: 'dshRemoteManagedDevices', 'aria-labelledby': 'dsh-remote-managed-devices-title' },
+        React.createElement('div', { className: 'dshRemoteManagedDevicesHeader' },
+          React.createElement('div', null,
+            React.createElement('strong', { id: 'dsh-remote-managed-devices-title' }, t('deviceAccessTitle')),
+            React.createElement('p', null, t('pairingWorkspaceHint'))),
+          React.createElement('div', { className: 'dshRemoteManagedDevicesHeaderActions' },
+            React.createElement('button', {
+              type: 'button',
+              className: 'dshRemoteManagedPrimary dshRemoteManagedAdd',
+              disabled: busy || !writable || savingServer,
+              'aria-expanded': signInOpen,
+              'aria-controls': 'dsh-remote-inline-signin',
+              onClick: openDevicePairing,
+            }, t(pairingCompleted ? 'pairingDone' : signInOpen ? 'close' : 'addMobileDevice')))),
+        hostStatus?.pairingHostOnly === true ? React.createElement('p', { className: 'dshRemoteSettingsState', role: 'status' }, t('pairingHostOnlyDetail')) : null,
+        inlineSignIn)
+
+    const collaborationAccess = authorized
+      ? React.createElement(HostSharePanel, {
+        control: props.control,
+        serverUrl: savedServerUrl ?? '',
+        disabled: busy || !writable || serverDirty,
+        t,
+      })
+      : React.createElement('section', { className: 'dshRemoteHostShares', 'aria-label': t('hostSharesTitle') },
+        React.createElement('div', { className: 'dshRemoteHostSharesHeader' },
+          React.createElement('strong', null, t('hostSharesTitle')),
+          React.createElement('p', null, t('collaborationAccessNeedsHost'))))
+
+    const advancedSettings = React.createElement('details', { className: 'dshRemoteAdvancedSettings' },
+      React.createElement('summary', null, React.createElement('strong', null, t('advancedSettings'))),
+      React.createElement('div', { className: 'dshRemoteAdvancedSettingsBody' },
+        developmentSetting,
+        resetIdentitySetting,
+        acpSetting))
+
+    const settingsFooter = authorized || error !== undefined || notice !== undefined
+      ? React.createElement('div', { className: 'dshRemoteSettingsFooter' },
+        React.createElement('p', {
+          className: error !== undefined ? 'dshRemoteError' : 'dshRemoteNotice',
+          role: error !== undefined ? 'alert' : 'status',
+        }, error ?? (notice === undefined ? '' : t(notice.key, notice.params))),
+        authorized ? React.createElement('button', {
+          type: 'button',
+          className: 'dshRemoteDiscard',
+          disabled: busy || !writable,
+          onClick: () => void logout(),
+        }, t(busy ? 'signingOut' : 'signOut')) : null)
+      : null
+
     return React.createElement(props.view === 'page' ? 'div' : 'li', {
       className: `dshRemotePluginCard${open ? ' isOpen' : ''}${props.view === 'page' ? ' dshRemotePluginModern' : ''}`,
       ...(props.view === 'page' ? { 'data-dsh-remote-settings': '' } : {}),
@@ -1251,121 +1437,14 @@ export function createRemotePluginOptions(React: ClientReact) {
       !open ? null : React.createElement('div', { className: 'dshRemotePluginCardBody' },
         !loaded
           ? React.createElement('p', { className: 'dshRemoteSettingsState' }, error ?? t('loadingSettings'))
-          : association !== undefined
-            ? React.createElement('div', { className: 'dshRemoteSettings' },
-              React.createElement('div', { className: 'dshRemoteSettingsTop' },
-                React.createElement('div', { className: 'dshRemoteAssociation' },
-                  React.createElement('span', null, t(association.account === undefined ? 'authorization' : 'account')),
-                  React.createElement('strong', null, association.account === undefined ? t('authorizationComplete') : displayRemoteAccount(association.account)),
-                  React.createElement('p', null, association.account === undefined
-                    ? serverUrl
-                    : t('authorizedOn', { role: 'Remote', serverUrl })))),
-              React.createElement('div', { className: 'dshRemoteHostIdentity' },
-                React.createElement('div', null,
-                  React.createElement('span', null, t('hostName')),
-                  React.createElement('strong', null, hostName || '—')),
-                React.createElement('div', null,
-                  React.createElement('span', null, t('deviceId')),
-                  React.createElement('code', null, hostDeviceId || '—'))),
-              startupErrorBanner,
-              developmentSetting,
-              resetIdentitySetting,
-              acpSetting,
-              React.createElement('div', { className: 'dshRemoteAuthorizationSetting' },
-                React.createElement('div', null,
-                  React.createElement('strong', null, t('allowControlCurrentDevice')),
-                  React.createElement('p', null, t('thisMachineHost'))),
-                React.createElement('input', {
-                  type: 'checkbox', role: 'switch', disabled: busy,
-                  'aria-label': t('allowControlCurrentDevice'),
-                  checked: hostStatus?.authorized === true,
-                  onChange: (event: Event) => void setCurrentDeviceControl((event.target as HTMLInputElement).checked),
-                })),
-              React.createElement('div', { className: 'dshRemoteConnection', 'aria-live': 'polite' },
-                React.createElement('div', { className: 'dshRemoteConnectionSummary' },
-                  React.createElement('span', null, t('connection')),
-                  React.createElement('strong', null,
-                    React.createElement('span', {
-                      className: `dshRemoteConnectionDot${connectionStatusClass(hostStatus)}`,
-                      'aria-hidden': true,
-                    }),
-                    connectionStatusLabel(hostStatus, t)),
-                  React.createElement('p', null, hostStatus === undefined
-                    ? t('checkingConnection')
-                    : hostStatus.lastActiveAt === undefined
-                      ? t('neverConnected')
-                      : t('lastActive', { time: formatLocalTime(hostStatus.lastActiveAt) }))),
-                reconnectButton),
-              hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(ServerNotice, {
-                offline: !hostStatus.online && hostStatus.reconnecting,
-                linked: (hostStatus.connectedClients?.length ?? 0) > 0,
-                expiresAt: hostStatus.recoveryExpiresAt, t,
-              }) : null,
-              hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(ManagedDevicesPanel, {
-                control: props.control,
-                disabled: busy || !writable,
-                deviceRevision: modeStatus?.host?.deviceRevision,
-                t,
-              }) : null,
-              hostStatus?.authorized && !hostStatus.accountRequired ? React.createElement(HostSharePanel, {
-                control: props.control,
-                serverUrl: settingsView?.config.serverUrl ?? '',
-                disabled: busy || !writable || serverDirty,
-                t,
-              }) : null,
-              hostStatus?.error === undefined || hostStatus.online || (hostStatus.reconnecting && hostStatus.error === 'CONNECTION_FAILED')
-                ? null
-                : React.createElement('p', { className: 'dshRemoteConnectionIssue', role: 'status' }, connectionErrorMessage(hostStatus.error, t)),
-              !writable ? React.createElement('p', { className: 'dshRemoteError' }, t('readOnly')) : null,
-              React.createElement('div', { className: 'dshRemoteSettingsFooter' },
-                React.createElement('p', {
-                  className: error !== undefined ? 'dshRemoteError' : 'dshRemoteNotice',
-                  role: error !== undefined ? 'alert' : 'status',
-                }, error ?? (notice === undefined ? '' : t(notice.key, notice.params))),
-                React.createElement('button', {
-                  type: 'button',
-                  className: 'dshRemoteDiscard',
-                  disabled: busy || !writable,
-                  onClick: () => void logout(),
-                }, t(busy ? 'signingOut' : 'signOut'))),
-              inlineSignIn)
-            : React.createElement('div', { className: 'dshRemoteSettings' },
-              startupErrorBanner,
-              hostStatus?.error !== undefined && !hostStatus.online && !hostStatus.accountRequired
-                && !(hostStatus.reconnecting && hostStatus.error === 'CONNECTION_FAILED')
-                ? React.createElement('div', { className: 'dshRemoteConnectionIssue', role: 'status' },
-                  React.createElement('p', null, connectionErrorMessage(hostStatus.error, t)), reconnectButton)
-                : null,
-              React.createElement('div', { className: 'dshRemoteHostIdentity' },
-                React.createElement('div', null,
-                  React.createElement('span', null, t('hostName')),
-                  React.createElement('strong', null, hostName || '—')),
-                React.createElement('div', null,
-                  React.createElement('span', null, t('deviceId')),
-                  React.createElement('code', null, hostDeviceId || '—'))),
-              developmentSetting,
-              resetIdentitySetting,
-              acpSetting,
-              React.createElement('div', { className: 'dshRemoteSettingsSignIn' },
-                React.createElement('p', { className: 'dshRemoteSettingsState' }, t('authorizeFromRemote')),
-                React.createElement('button', {
-                  type: 'button',
-                  className: signInOpen ? 'dshRemoteDiscard' : 'dshRemoteSave',
-                  disabled: busy || resetBusy || retryStartupBusy || !loaded || settingsView?.startupError !== undefined,
-                  'aria-expanded': signInOpen,
-                  'aria-controls': 'dsh-remote-inline-signin',
-                  onClick: () => {
-                    setError(undefined)
-                    setSignInOpen(current => !current)
-                  },
-                }, t(signInOpen ? 'close' : 'signInAccount'))),
-              inlineSignIn,
-              !writable ? React.createElement('p', { className: 'dshRemoteError' }, t('readOnly')) : null,
-              error !== undefined || notice !== undefined ? React.createElement('div', { className: 'dshRemoteSettingsFooter' },
-                React.createElement('p', {
-                  className: error !== undefined ? 'dshRemoteError' : 'dshRemoteNotice',
-                  role: error !== undefined ? 'alert' : 'status',
-                }, error ?? t(notice!.key, notice!.params))) : null)))
+          : React.createElement('div', { className: 'dshRemoteSettings' },
+            startupErrorBanner,
+            hostOverview,
+            !writable ? React.createElement('p', { className: 'dshRemoteError' }, t('readOnly')) : null,
+            deviceAccess,
+            collaborationAccess,
+            advancedSettings,
+            settingsFooter)))
   }
 
   return RemotePluginOptions

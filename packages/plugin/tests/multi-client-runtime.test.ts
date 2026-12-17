@@ -23,6 +23,25 @@ import type { AuthenticatedPeerChannel } from '../src/types.js'
 import type { LocalTypertGateway, TypertRpcResult } from '../src/typert-gateway-contract.js'
 
 describe('HostPluginRuntime multi-Client routing', () => {
+  it('bumps the device revision for local revoke, suspend and resume changes', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'remote-device-revision-'))
+    const store = new IdentityStore({ directory })
+    const runtime = new HostPluginRuntime(config(), store, logger())
+    try {
+      await runtime.start()
+      expect(runtime.hostStatus().deviceRevision).toBe(0)
+      await runtime.revokePeer('phone-local')
+      expect(runtime.hostStatus().deviceRevision).toBe(1)
+      await runtime.suspendManagedDevice('phone-local')
+      expect(runtime.hostStatus().deviceRevision).toBe(2)
+      await runtime.resumeManagedDevice('phone-local')
+      expect(runtime.hostStatus().deviceRevision).toBe(3)
+    } finally {
+      await runtime.close()
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('preserves the Host identity when owned registration rejects the authorizing Client', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'remote-owned-role-revoked-'))
     const store = new IdentityStore({ directory })

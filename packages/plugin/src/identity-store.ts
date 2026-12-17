@@ -346,12 +346,17 @@ export class IdentityStore {
   }
 
   async clearPeerRevocation(deviceId: string): Promise<void> {
+    // A completed pairing is a fresh authorization and may carry a new key.
+    // Drop the old pin too; the next authenticated connection trusts the key
+    // confirmed by the Server descriptor.
+    const removedPeer = this.peers.delete(deviceId)
     const removedPolicy = this.devicePolicies.delete(deviceId)
-    if (!this.revokedPeers.delete(deviceId)) {
-      if (removedPolicy) await this.saveDevicePolicies()
-      return
-    }
-    await Promise.all([this.saveRevokedPeers(), removedPolicy ? this.saveDevicePolicies() : undefined])
+    const removedRevocation = this.revokedPeers.delete(deviceId)
+    await Promise.all([
+      removedPeer ? this.savePeers() : undefined,
+      removedRevocation ? this.saveRevokedPeers() : undefined,
+      removedPolicy ? this.saveDevicePolicies() : undefined,
+    ])
   }
 
   async suspendPeer(deviceId: string, options: { suspendedUntil?: number; reason?: string } = {}): Promise<LocalDevicePolicy> {

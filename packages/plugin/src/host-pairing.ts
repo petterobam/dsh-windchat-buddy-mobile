@@ -6,7 +6,7 @@ import { normalizeServerUrl } from './config.js';
 import { AuthorizationChangedError, ServerCredentialStore, atomicWritePrivate, readPrivateJson } from './server-credentials.js';
 import { ServerApiError, type FetchImplementation } from './server-api.js';
 import type { HostIdentity } from './identity-store.js';
-import { pairingCreatedSchema, pairingStatusSchema, savedPairingSchema, type PairingCredentials, type PairingAuthorization, type HostPairingView } from './pairing-contract.js';
+import { pairingCreatedSchema, pairingStatusSchema, savedPairingSchema, type PairingAuthorization, type PairingCredentials, type PairingDevice, type HostPairingView } from './pairing-contract.js';
 import { uuidV7 } from './ids.js';
 const root = '/api/v1/device-pairing/sessions';
 type Saved = z.infer<typeof savedPairingSchema> & { generation?: string };
@@ -41,7 +41,8 @@ export class HostPairing {
     private queue: Promise<unknown> = Promise.resolve();
     private pollTimer?: ReturnType<typeof setInterval>;
     private polling = false;
-    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = [], private readonly authorizedRequest?: AuthorizedPairingRequest) {
+    private readonly completedSessions = new Set<string>();
+    constructor(serverUrl: string, directory: string, private readonly identity: HostIdentity, private readonly descriptor: Record<string, unknown>, private readonly adopt: (value: PairingCredentials, authorization: PairingAuthorization) => Promise<void>, private readonly fetcher: FetchImplementation = fetch, private readonly httpServerAllowlist: readonly string[] = [], private readonly authorizedRequest?: AuthorizedPairingRequest, private readonly onCompleted?: (mobile: PairingDevice) => Promise<void> | void) {
         this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
         this.store = new ServerCredentialStore(directory);
         this.path = join(directory, 'host-pairing.json');
@@ -185,6 +186,7 @@ export class HostPairing {
                 throw new ServerApiError('PAIRING_DEVICE_CONFLICT', 'Phone identity changed.', false);
             s.mobile = r.mobile;
         }
+        let completedOwnerBinding = false;
         if (r.state === 'completed') {
             if (s.session.mode === 'host_share') {
                 if (r.credentials !== null)
@@ -199,6 +201,7 @@ export class HostPairing {
                 if (!s.localSaved) {
                     await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
                     s.localSaved = true;
+                    completedOwnerBinding = true;
                 }
             }
         }
@@ -206,6 +209,10 @@ export class HostPairing {
         if (!active.has(s.state))
             delete s.submission;
         if (s.state === 'completed' && s.localSaved) {
+            if (completedOwnerBinding && s.mobile && !this.completedSessions.has(s.session.sessionId)) {
+                await this.onCompleted?.(s.mobile);
+                this.completedSessions.add(s.session.sessionId);
+            }
             await this.store.withRefreshLock(async () => {
                 if (await this.store.pendingPairingId() === s.session.sessionId) await rm(this.path, { force: true });
             });

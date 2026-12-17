@@ -1,5 +1,5 @@
 import type { Translate } from '../client-locale.js'
-import { messageOf } from './presentation.js'
+import { formatLocalTime, messageOf } from './presentation.js'
 import type { ClientReact, ManagedDevice } from './types.js'
 
 export function createManagedDevicesPanel(React: ClientReact) {
@@ -7,6 +7,9 @@ export function createManagedDevicesPanel(React: ClientReact) {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
     disabled: boolean
     deviceRevision?: number
+    refreshRevision?: number
+    highlightDeviceId?: string
+    onAddDevice?: () => void
     t: Translate
   }): unknown {
     const { t } = props
@@ -20,6 +23,7 @@ export function createManagedDevicesPanel(React: ClientReact) {
     const [actionId, setActionId] = React.useState<string | undefined>(undefined)
     const mounted = React.useRef(true)
     const requestRun = React.useRef(0)
+    const revokedIds = React.useRef(new Set<string>())
 
     React.useEffect(() => () => { mounted.current = false }, [])
 
@@ -42,8 +46,8 @@ export function createManagedDevicesPanel(React: ClientReact) {
 
     React.useEffect(() => { void load() }, [load])
     React.useEffect(() => {
-      if (props.deviceRevision !== undefined && props.deviceRevision > 0) void load()
-    }, [props.deviceRevision])
+      if ((props.deviceRevision ?? 0) > 0 || (props.refreshRevision ?? 0) > 0) void load()
+    }, [props.deviceRevision, props.refreshRevision])
     const beginRename = (device: ManagedDevice): void => {
       setEditingId(device.deviceId)
       setDraftName(device.name)
@@ -139,6 +143,7 @@ export function createManagedDevicesPanel(React: ClientReact) {
       async () => {
         await props.control('host.device.forget', { deviceId: device.deviceId, membershipId: device.membershipId })
         if (!mounted.current) return
+        revokedIds.current.add(device.deviceId)
         setDevices(current => current.filter(item => item.deviceId !== device.deviceId))
         setNotice(t('deviceRevoked'))
       },
@@ -161,9 +166,97 @@ export function createManagedDevicesPanel(React: ClientReact) {
       device.productId,
       device.installationId === undefined ? undefined : `installation ${device.installationId}`,
       device.buildNumber === undefined ? undefined : `build ${device.buildNumber}`,
+      device.lastSeenAt === undefined ? undefined : t('lastActive', { time: formatLocalTime(device.lastSeenAt) }),
       device.locallyTrusted ? t('managedDeviceLocalTrusted') : undefined,
       device.localPolicy?.state === 'suspended' ? t('managedDeviceSuspendedState') : undefined,
+      device.localPolicy?.state === 'revoked' ? t('managedDeviceRevokedState') : undefined,
     ].filter(Boolean).join(' · ')
+
+    const deviceRows = devices.map(device => {
+      const highlighted = props.highlightDeviceId === device.deviceId
+      const wasRevoked = revokedIds.current.has(device.deviceId)
+      const editing = editingId === device.deviceId
+      const stateLabel = device.localPolicy?.state === 'suspended'
+        ? t('managedDeviceSuspendedState')
+        : device.localPolicy?.state === 'revoked'
+          ? t('managedDeviceRevokedState')
+          : device.online === true ? t('managedDeviceOnline') : t('managedDeviceOffline')
+      const actions = editing
+        ? React.createElement(React.Fragment, null,
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteManagedPrimary',
+            disabled: savingId === device.deviceId || draftName.trim() === '',
+            onClick: () => void saveRename(device),
+          }, savingId === device.deviceId ? t('saving') : t('managedDeviceSave')),
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteManagedSecondary',
+            disabled: savingId === device.deviceId,
+            onClick: cancelRename,
+          }, t('cancelServiceAddressEdit')))
+        : React.createElement(React.Fragment, null,
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteManagedSecondary',
+            disabled: props.disabled || actionId !== undefined,
+            onClick: () => beginRename(device),
+          }, t('managedDeviceRename')),
+          device.localPolicy?.state === 'suspended'
+            ? React.createElement('button', {
+              type: 'button', className: 'dshRemoteManagedSecondary',
+              disabled: props.disabled || actionId !== undefined,
+              onClick: () => void resume(device),
+            }, actionId === `${device.deviceId}:resume` ? t('saving') : t('managedDeviceResume'))
+            : React.createElement(React.Fragment, null,
+              React.createElement('button', {
+                type: 'button', className: 'dshRemoteManagedSecondary',
+                disabled: props.disabled || actionId !== undefined || device.online !== true,
+                onClick: () => void disconnect(device),
+              }, actionId === `${device.deviceId}:disconnect` ? t('saving') : t('managedDeviceDisconnect')),
+              React.createElement('button', {
+                type: 'button', className: 'dshRemoteManagedSecondary',
+                disabled: props.disabled || actionId !== undefined,
+                onClick: () => void suspend(device),
+              }, actionId === `${device.deviceId}:suspend` ? t('saving') : t('managedDeviceSuspend'))),
+          React.createElement('button', {
+            type: 'button', className: 'dshRemoteManagedDanger',
+            disabled: props.disabled || actionId !== undefined,
+            onClick: () => void forget(device),
+          }, actionId === `${device.deviceId}:forget` ? t('revokingDevice') : t('revokeDevice')))
+
+      return React.createElement('article', {
+        key: device.deviceId,
+        className: `dshRemoteManagedDevice${highlighted ? ' isHighlighted' : ''}`,
+      },
+        React.createElement('div', { className: 'dshRemoteManagedDeviceMain' },
+          React.createElement('div', { className: 'dshRemoteManagedDeviceTitle' },
+            React.createElement('span', {
+              className: `dshRemoteManagedDeviceDot${device.online === true ? ' isOnline' : ''}`,
+              'aria-hidden': true,
+            }),
+            editing
+              ? React.createElement('input', {
+                type: 'text',
+                maxLength: 80,
+                value: draftName,
+                disabled: savingId === device.deviceId,
+                'aria-label': t('managedDeviceRename'),
+                autoFocus: true,
+                onChange: (event: Event) => setDraftName((event.target as HTMLInputElement).value),
+                onKeyDown: (event: KeyboardEvent) => {
+                  if (event.key === 'Enter') { event.preventDefault(); void saveRename(device) }
+                  else if (event.key === 'Escape') { event.preventDefault(); cancelRename() }
+                },
+              })
+              : React.createElement('strong', null, device.name),
+            React.createElement('span', { className: 'dshRemoteManagedVariant' }, variantLabel(device)),
+            React.createElement('span', {
+              className: `dshRemoteManagedState${device.online === true && device.localPolicy?.state === undefined ? ' isOnline' : ''}`,
+            }, stateLabel),
+            highlighted ? React.createElement('span', { className: 'dshRemoteManagedBadge' },
+              t(wasRevoked ? 'managedDeviceReauthorized' : 'managedDeviceNewlyAdded')) : null),
+          React.createElement('p', null, meta(device)),
+          React.createElement('small', { title: device.appId ?? device.productId ?? '' }, detail(device))),
+        React.createElement('div', { className: 'dshRemoteManagedDeviceActions' }, actions))
+    })
 
     return React.createElement('section', {
       className: 'dshRemoteManagedDevices',
@@ -171,92 +264,26 @@ export function createManagedDevicesPanel(React: ClientReact) {
     },
       React.createElement('div', { className: 'dshRemoteManagedDevicesHeader' },
         React.createElement('div', null,
-          React.createElement('strong', { id: 'dsh-remote-managed-devices-title' }, t('managedDevicesTitle')),
+          React.createElement('strong', { id: 'dsh-remote-managed-devices-title' }, t('deviceAccessTitle')),
           React.createElement('p', null, t('managedDevicesHint'))),
-        React.createElement('button', {
-          type: 'button',
-          className: 'dshRemoteManagedRefresh',
-          disabled: props.disabled || loading,
-          'aria-label': t('managedDevicesRefresh'),
-          onClick: () => void load(),
-        }, loading ? t('loadingSettings') : t('managedDevicesRefresh'))),
+        React.createElement('div', { className: 'dshRemoteManagedDevicesHeaderActions' },
+          props.onAddDevice === undefined ? null : React.createElement('button', {
+            type: 'button',
+            className: 'dshRemoteManagedPrimary dshRemoteManagedAdd',
+            disabled: props.disabled,
+            onClick: props.onAddDevice,
+          }, t('addMobileDevice')),
+          React.createElement('button', {
+            type: 'button',
+            className: 'dshRemoteManagedRefresh',
+            disabled: props.disabled || loading,
+            'aria-label': t('managedDevicesRefresh'),
+            onClick: () => void load(),
+          }, loading ? t('loadingSettings') : t('managedDevicesRefresh')))),
       error === undefined ? null : React.createElement('p', { className: 'dshRemoteError', role: 'alert' }, error),
       notice === undefined ? null : React.createElement('p', { className: 'dshRemoteNotice', role: 'status' }, notice),
       devices.length === 0 && !loading
         ? React.createElement('p', { className: 'dshRemoteManagedEmpty' }, t('managedDevicesEmpty'))
-        : React.createElement('div', { className: 'dshRemoteManagedDeviceList' },
-          ...devices.map(device => React.createElement('article', {
-            key: device.deviceId,
-            className: 'dshRemoteManagedDevice',
-          },
-            React.createElement('div', { className: 'dshRemoteManagedDeviceMain' },
-              React.createElement('div', { className: 'dshRemoteManagedDeviceTitle' },
-                React.createElement('span', {
-                  className: `dshRemoteManagedDeviceDot${device.online === true ? ' isOnline' : ''}`,
-                  'aria-hidden': true,
-                }),
-                editingId === device.deviceId
-                  ? React.createElement('input', {
-                    type: 'text',
-                    maxLength: 80,
-                    value: draftName,
-                    disabled: savingId === device.deviceId,
-                    'aria-label': t('managedDeviceRename'),
-                    autoFocus: true,
-                    onChange: (event: Event) => setDraftName((event.target as HTMLInputElement).value),
-                    onKeyDown: (event: KeyboardEvent) => {
-                      if (event.key === 'Enter') { event.preventDefault(); void saveRename(device) }
-                      else if (event.key === 'Escape') { event.preventDefault(); cancelRename() }
-                    },
-                  })
-                  : React.createElement('strong', null, device.name),
-                React.createElement('span', { className: 'dshRemoteManagedVariant' }, variantLabel(device)),
-                React.createElement('span', { className: `dshRemoteManagedState${device.online === true ? ' isOnline' : ''}` },
-                  device.localPolicy?.state === 'suspended'
-                    ? t('managedDeviceSuspendedState')
-                    : device.online === true ? t('managedDeviceOnline') : t('managedDeviceOffline'))),
-              React.createElement('p', null, meta(device)),
-              React.createElement('small', { title: device.appId ?? device.productId ?? '' }, detail(device))),
-            React.createElement('div', { className: 'dshRemoteManagedDeviceActions' },
-              editingId === device.deviceId
-                ? React.createElement(React.Fragment, null,
-                  React.createElement('button', {
-                    type: 'button', className: 'dshRemoteManagedPrimary',
-                    disabled: savingId === device.deviceId || draftName.trim() === '',
-                    onClick: () => void saveRename(device),
-                  }, savingId === device.deviceId ? t('saving') : t('managedDeviceSave')),
-                  React.createElement('button', {
-                    type: 'button', className: 'dshRemoteManagedSecondary',
-                    disabled: savingId === device.deviceId,
-                    onClick: cancelRename,
-                  }, t('cancelServiceAddressEdit')))
-                : React.createElement(React.Fragment, null,
-                  React.createElement('button', {
-                    type: 'button', className: 'dshRemoteManagedSecondary',
-                    disabled: props.disabled || actionId !== undefined,
-                    onClick: () => beginRename(device),
-                  }, t('managedDeviceRename')),
-                  device.localPolicy?.state === 'suspended'
-                    ? React.createElement('button', {
-                      type: 'button', className: 'dshRemoteManagedSecondary',
-                      disabled: props.disabled || actionId !== undefined,
-                      onClick: () => void resume(device),
-                    }, actionId === `${device.deviceId}:resume` ? t('saving') : t('managedDeviceResume'))
-                    : React.createElement(React.Fragment, null,
-                      React.createElement('button', {
-                        type: 'button', className: 'dshRemoteManagedSecondary',
-                        disabled: props.disabled || actionId !== undefined || device.online !== true,
-                        onClick: () => void disconnect(device),
-                      }, actionId === `${device.deviceId}:disconnect` ? t('saving') : t('managedDeviceDisconnect')),
-                      React.createElement('button', {
-                        type: 'button', className: 'dshRemoteManagedSecondary',
-                        disabled: props.disabled || actionId !== undefined,
-                        onClick: () => void suspend(device),
-                      }, actionId === `${device.deviceId}:suspend` ? t('saving') : t('managedDeviceSuspend'))),
-                  React.createElement('button', {
-                    type: 'button', className: 'dshRemoteManagedDanger',
-                    disabled: props.disabled || actionId !== undefined,
-                    onClick: () => void forget(device),
-                  }, actionId === `${device.deviceId}:forget` ? t('revokingDevice') : t('revokeDevice'))))))))
+        : React.createElement('div', { className: 'dshRemoteManagedDeviceList' }, ...deviceRows))
   }
 }

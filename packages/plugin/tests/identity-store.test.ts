@@ -76,6 +76,26 @@ describe('IdentityStore', () => {
     await expect(reopened.trustPeer(peer)).resolves.toMatchObject({ deviceId: peer.deviceId })
   })
 
+  it('drops an old trusted pin when a suspended device is newly paired', async () => {
+    const directory = await temporaryDirectory()
+    const store = new IdentityStore({ directory })
+    const identity = await store.loadOrCreate('Host')
+    const peer = {
+      deviceId: identity.deviceId,
+      name: 'Phone',
+      platform: 'android',
+      publicKey: identity.publicKey,
+    }
+    await store.trustPeer(peer)
+    await store.suspendPeer(peer.deviceId, { reason: 'owner paused' })
+
+    await store.clearPeerRevocation(peer.deviceId)
+
+    expect(store.isPeerSuspended(peer.deviceId)).toBe(false)
+    expect(store.devicePolicy(peer.deviceId)).toBeUndefined()
+    expect(store.trustedPeer(peer.deviceId)).toBeUndefined()
+  })
+
   it('moves all Server roles without changing identities, trust or credential bytes, and serializes repeated migration', async () => {
     const home = await temporaryDirectory()
     const env = { DSH_HOME: home }

@@ -361,6 +361,14 @@ window.__ModuleLoader__.load({
         remoteOpenListeners.add(listener)
         return () => { remoteOpenListeners.delete(listener) }
       }
+      const openRemoteCollaborationPanel = (): void => {
+        const layout = ctx.get('layout') as { selectPanel?(panelId: string | null): void } | undefined
+        if (typeof layout?.selectPanel === 'function') {
+          layout.selectPanel('remote-collaboration')
+          return
+        }
+        openHarnessSettings?.('remote-collaboration')
+      }
       // Entry style shared by the settings page and the sidebar entry, so the
       // toggle moves the entry without a reload.
       let sidebarEntryStyle: SidebarEntryStyle = 'standard'
@@ -648,7 +656,7 @@ window.__ModuleLoader__.load({
           control,
           statusFeed,
           subscribeOpen,
-          openSettings: undefined,
+          openSettings: openRemoteCollaborationPanel,
           preferredQrProvider: ctx.locale.getLocale().active === 'zh' ? 'zhihu' : 'github',
           sidebarEntry,
           entryless: true,

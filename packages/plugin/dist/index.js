@@ -75559,7 +75559,7 @@ var HostServerApi = class {
         if (result.pairingRestricted) await this.store.restrictPairingHostOnly();
       }
       this.assertCredentialsEpoch(epoch);
-      if (existing && (alreadyAdopted || existing.refreshTokenExpiresAt > Date.now() + 3e4)) {
+      if (alreadyAdopted) {
         this.credentials = existing;
       } else {
         await this.saveEnrollmentWhileLocked(epoch, {
@@ -95435,12 +95435,14 @@ var IdentityStore = class {
     return removed;
   }
   async clearPeerRevocation(deviceId) {
+    const removedPeer = this.peers.delete(deviceId);
     const removedPolicy = this.devicePolicies.delete(deviceId);
-    if (!this.revokedPeers.delete(deviceId)) {
-      if (removedPolicy) await this.saveDevicePolicies();
-      return;
-    }
-    await Promise.all([this.saveRevokedPeers(), removedPolicy ? this.saveDevicePolicies() : void 0]);
+    const removedRevocation = this.revokedPeers.delete(deviceId);
+    await Promise.all([
+      removedPeer ? this.savePeers() : void 0,
+      removedRevocation ? this.saveRevokedPeers() : void 0,
+      removedPolicy ? this.saveDevicePolicies() : void 0
+    ]);
   }
   async suspendPeer(deviceId, options = {}) {
     const policy = {
@@ -113266,13 +113268,14 @@ ${createHash8("sha256").update(raw).digest("hex")}`).digest("base64url");
 }
 var fullFingerprint = (key2) => createHash8("sha256").update(rawKey(key2)).digest("hex");
 var HostPairing = class {
-  constructor(serverUrl, directory, identity3, descriptor, adopt, fetcher = fetch, httpServerAllowlist = [], authorizedRequest) {
+  constructor(serverUrl, directory, identity3, descriptor, adopt, fetcher = fetch, httpServerAllowlist = [], authorizedRequest, onCompleted) {
     this.identity = identity3;
     this.descriptor = descriptor;
     this.adopt = adopt;
     this.fetcher = fetcher;
     this.httpServerAllowlist = httpServerAllowlist;
     this.authorizedRequest = authorizedRequest;
+    this.onCompleted = onCompleted;
     this.serverUrl = normalizeServerUrl(serverUrl, httpServerAllowlist);
     this.store = new ServerCredentialStore(directory);
     this.path = join17(directory, "host-pairing.json");
@@ -113284,6 +113287,7 @@ var HostPairing = class {
   queue = Promise.resolve();
   pollTimer;
   polling = false;
+  completedSessions = /* @__PURE__ */ new Set();
   close() {
     this.stopBackgroundPolling();
     this.lifetime.abort();
@@ -113434,6 +113438,7 @@ var HostPairing = class {
         throw new ServerApiError("PAIRING_DEVICE_CONFLICT", "Phone identity changed.", false);
       s.mobile = r.mobile;
     }
+    let completedOwnerBinding = false;
     if (r.state === "completed") {
       if (s.session.mode === "host_share") {
         if (r.credentials !== null)
@@ -113448,6 +113453,7 @@ var HostPairing = class {
         if (!s.localSaved) {
           await this.adopt(r.credentials, { generation: s.generation, sessionId: s.session.sessionId });
           s.localSaved = true;
+          completedOwnerBinding = true;
         }
       }
     }
@@ -113455,6 +113461,10 @@ var HostPairing = class {
     if (!active.has(s.state))
       delete s.submission;
     if (s.state === "completed" && s.localSaved) {
+      if (completedOwnerBinding && s.mobile && !this.completedSessions.has(s.session.sessionId)) {
+        await this.onCompleted?.(s.mobile);
+        this.completedSessions.add(s.session.sessionId);
+      }
       await this.store.withRefreshLock(async () => {
         if (await this.store.pendingPairingId() === s.session.sessionId) await rm5(this.path, { force: true });
       });
@@ -118025,6 +118035,7 @@ var HostServerConnection = class {
       peerDeviceId: shortId3(tunnel.peer.deviceId),
       transport: mode2
     });
+    this.onDeviceUpdated?.();
   }
   async resumePendingHandshake(tunnel) {
     if (this.tunnels.get(tunnel.connectionId) !== tunnel) return;
@@ -118519,12 +118530,14 @@ var HostServerConnection = class {
       else tunnel.noise.destroy();
     }));
     await this.connections.close();
+    this.onDeviceUpdated?.();
   }
   async dropTunnel(connectionId, code, detail) {
     const tunnel = this.tunnels.get(connectionId);
     if (tunnel === void 0) return;
     this.notifyTunnelClosed(tunnel);
     this.tunnels.delete(connectionId);
+    this.onDeviceUpdated?.();
     tunnel.lease?.stop();
     tunnel.abortDataSocketOpen?.();
     try {
@@ -122996,6 +123009,10 @@ var HostPluginRuntime = class {
       this.pairing = void 0;
       return;
     }
+    const completeOwnerBinding = async (mobile) => {
+      await this.identities.clearPeerRevocation(mobile.deviceId);
+      this.bumpDeviceRevision();
+    };
     this.pairing = new HostPairing(
       this.config.serverUrl,
       this.identities.directory,
@@ -123009,12 +123026,14 @@ var HostPluginRuntime = class {
         ...this.harnessVersion === void 0 ? {} : { harnessVersion: this.harnessVersion }
       },
       async (result, authorization) => {
+        const wasOnline = this.serverConnection?.isOnline() === true;
         await this.serverApi.adoptPairing(result, authorization);
-        if (!this.closed) this.serverConnection?.reconnect();
+        if (!this.closed && !wasOnline) this.serverConnection?.reconnect();
       },
       fetch,
       this.config.httpServerAllowlist,
-      (path, body) => this.serverApi.authorizedJsonRequest(path, { method: "POST", body })
+      (path, body) => this.serverApi.authorizedJsonRequest(path, { method: "POST", body }),
+      completeOwnerBinding
     );
   }
   async pairingControl(action, input4) {
@@ -123023,12 +123042,7 @@ var HostPluginRuntime = class {
     if (action === "status") return this.pairing.status();
     if (typeof input4.sessionId !== "string") throw new ServerApiError("INVALID_MESSAGE", "A specific pairing session is required.", false);
     if (action !== "confirm") return this.pairing.cancel(input4.sessionId);
-    const confirmed = await this.pairing.confirm(input4.sessionId, input4.verificationCode);
-    if (confirmed.state === "completed" && confirmed.mobile !== void 0) {
-      await this.identities.clearPeerRevocation(confirmed.mobile.deviceId);
-      if (!this.closed) this.serverConnection?.reconnect();
-    }
-    return confirmed;
+    return this.pairing.confirm(input4.sessionId, input4.verificationCode);
   }
   async hostSharesControl(action, input4) {
     const api = this.serverApi;
@@ -123225,11 +123239,13 @@ var HostPluginRuntime = class {
     if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before renaming devices.", false);
     const updated = await this.serverApi.renameDevice(deviceId, name2, expectedNameVersion);
     await this.identities.renamePeer(deviceId, updated.name);
+    this.bumpDeviceRevision();
     return updated;
   }
   async revokePeer(deviceId) {
     const revoked = await this.identities.revokePeer(deviceId);
     if (revoked) await this.connections.revoke(deviceId);
+    this.bumpDeviceRevision();
     return revoked;
   }
   async disconnectManagedDevice(deviceId) {
@@ -123238,16 +123254,20 @@ var HostPluginRuntime = class {
   async suspendManagedDevice(deviceId, suspendedUntil) {
     await this.identities.suspendPeer(deviceId, { suspendedUntil });
     await this.connections.disconnectDevice(deviceId, "DEVICE_SUSPENDED");
+    this.bumpDeviceRevision();
     return { suspended: true };
   }
   async resumeManagedDevice(deviceId) {
-    return { resumed: await this.identities.resumePeer(deviceId) };
+    const resumed = await this.identities.resumePeer(deviceId);
+    this.bumpDeviceRevision();
+    return { resumed };
   }
   async forgetManagedDevice(deviceId, membershipId) {
     if (this.serverApi === void 0) throw new ServerApiError("SERVER_NOT_CONFIGURED", "Configure the Server URL before forgetting devices.", false);
     await this.serverApi.revokeHostClient(deviceId);
     await this.identities.revokePeer(deviceId);
     await this.connections.revoke(deviceId);
+    this.bumpDeviceRevision();
     return { forgotten: true };
   }
   codexStatus() {
@@ -123346,9 +123366,12 @@ var HostPluginRuntime = class {
       this.harnessVersion,
       () => this.attention.publishCurrentDigestIfActive(),
       () => {
-        this.deviceRevision++;
+        this.bumpDeviceRevision();
       }
     );
+  }
+  bumpDeviceRevision() {
+    this.deviceRevision++;
   }
   async readHarnessVersion() {
     const version2 = await readHarnessDistributionVersion();

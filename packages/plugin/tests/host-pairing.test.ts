@@ -7,6 +7,7 @@ import { HostPairing, pairingProof } from '../src/host-pairing.js';
 import { IdentityStore, assertOwnedRemoteStorage } from '../src/identity-store.js';
 import { HostServerApi } from '../src/server-api.js';
 import { ServerCredentialStore } from '../src/server-credentials.js';
+import type { PairingDevice } from '../src/pairing-contract.js';
 import vectors from '../../../fixtures/pairing/v1/proof.json' with { type: 'json' };
 const directories: string[] = [];
 afterEach(async () => { await Promise.all(directories.splice(0).map(path => rm(path, { recursive: true, force: true }))); });
@@ -54,7 +55,7 @@ async function setup(compactQr = false, responseServerUrl?: string) {
         }
         return Response.json({ v: 1, sessionId: session.sessionId, state, expiresAt: session.expiresAt, recoverUntil: session.expiresAt + 300000, failureReason: state === 'failed' ? 'verification_failed' : null, attemptConsumed: submissions.length > 0, submissionId: submissions.length ? JSON.parse(submissions[0]!).submissionId : null, host, mobile, credentials: state === 'completed' ? credentials : null });
     });
-    return { directory, identity, host, session, mobile, adopt, fetcher, credentials, submissions, create: () => new HostPairing('http://127.0.0.1:8081', directory, identity, host, adopt, fetcher), lose: () => { lose = true; }, fail: () => { state = 'failed'; } };
+    return { directory, identity, host, session, mobile, adopt, fetcher, credentials, submissions, create: (onCompleted?: (mobile: PairingDevice) => Promise<void> | void) => new HostPairing('http://127.0.0.1:8081', directory, identity, host, adopt, fetcher, [], undefined, onCompleted), lose: () => { lose = true; }, fail: () => { state = 'failed'; } };
 }
 it('matches independent C#/Python X25519/HKDF/HMAC fixtures', () => { for (const v of vectors.vectors)
     expect(pairingProof(vectors.devicePrivateKey, vectors.serverPublicKey, vectors.sessionId, v.path, v.body, v.side as 'host' | 'mobile')).toBe(v.proof); });
@@ -86,6 +87,49 @@ it('freezes one encrypted submission across response loss/restart and adopts cre
     expect(f.adopt).toHaveBeenCalledTimes(1);
     await next.discard();
     await expect(readFile(file)).rejects.toMatchObject({ code: 'ENOENT' });
+});
+
+it('runs the owner-binding completion callback from status recovery after a lost confirm response', async () => {
+    const f = await setup();
+    let state = 'claimed';
+    let dropConfirmResponse = true;
+    const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+        const path = new URL(String(url)).pathname;
+        if (path.endsWith('/oauth/providers')) return Response.json({ capabilities: {} });
+        if (path.endsWith('/sessions')) return Response.json(f.session);
+        if (path.endsWith('/confirm')) {
+            state = 'completed';
+            if (dropConfirmResponse) {
+                dropConfirmResponse = false;
+                throw new Error('response lost after commit');
+            }
+        }
+        return Response.json({
+            v: 1,
+            sessionId: f.session.sessionId,
+            state,
+            expiresAt: f.session.expiresAt,
+            recoverUntil: f.session.expiresAt + 300000,
+            failureReason: null,
+            attemptConsumed: state !== 'claimed',
+            submissionId: state === 'completed' ? 'submission-recovered-0001' : null,
+            host: f.host,
+            mobile: f.mobile,
+            credentials: state === 'completed' ? f.credentials : null,
+        });
+    });
+    const completed = vi.fn(async (_mobile: PairingDevice) => {});
+    const pairing = new HostPairing('http://127.0.0.1:8081', f.directory, f.identity, f.host, f.adopt, fetcher, [], undefined, completed);
+    await pairing.start();
+    await pairing.status();
+    await expect(pairing.confirm(f.session.sessionId, '00123456')).rejects.toMatchObject({ code: 'PAIRING_CONNECTION_FAILED' });
+    expect(completed).not.toHaveBeenCalled();
+    expect(await pairing.status()).toMatchObject({ state: 'completed', localSaved: true });
+    expect(completed).toHaveBeenCalledTimes(1);
+    expect(completed).toHaveBeenCalledWith(expect.objectContaining({ deviceId: 'phone', identityKey: f.mobile.identityKey }));
+    await expect(pairing.status()).resolves.toBeUndefined();
+    expect(completed).toHaveBeenCalledTimes(1);
+    pairing.close();
 });
 it('removes host-pairing.json once completed credentials are adopted and stops terminal status polling/writes', async () => {
     const f = await setup();
@@ -173,6 +217,27 @@ it('persists Host-only policy and authorization metadata through refresh and leg
     expect(restored.pairingHostOnly()).toBe(false);
     api.close();
     restored.close();
+});
+
+it('adopts replacement pairing tokens while the previous credentials are still unexpired', async () => {
+    const f = await setup();
+    const store = new ServerCredentialStore(f.directory);
+    const api = new HostServerApi('http://127.0.0.1:8081', store);
+    api.bindIdentity(f.identity);
+    await api.adoptPairing(f.credentials);
+    const replacement = {
+        ...f.credentials,
+        tokens: {
+            ...f.credentials.tokens,
+            accessToken: 'replacement-access-token-0123456789',
+            refreshToken: 'replacement-refresh-token-0123456789',
+        },
+    };
+    await api.adoptPairing(replacement);
+    expect(await store.load(api.baseUrl, f.identity.deviceId)).toMatchObject({
+        refreshToken: replacement.tokens.refreshToken,
+    });
+    api.close();
 });
 it('fails closed on old servers and expires vanished sessions without allowing a new code attempt', async () => {
     const f = await setup();

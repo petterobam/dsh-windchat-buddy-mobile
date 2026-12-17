@@ -7,7 +7,7 @@ import { DetachedApprovalBudget } from './detached-approval-budget.js'
 import { SessionTransferHost, type TransferServices } from './session-transfer.js'
 import { LanUploadHost } from './lan-upload.js'
 import { HostPairing } from './host-pairing.js'
-import type { HostPairingView } from './pairing-contract.js'
+import type { HostPairingView, PairingDevice } from './pairing-contract.js'
 import type { HostShareCreateInput, HostShareUpdateInput, HostShareView } from './host-share-contract.js'
 import { shareViewerPrincipal } from './share-viewer-principal.js'
 import { installShareViewerAccess, type RemoteAccessControlLike } from './share-viewer-access.js'
@@ -496,12 +496,23 @@ export class HostPluginRuntime {
   private initializePairing(): void {
     this.pairing?.close()
     if (!this.serverApi || !this.identity || !this.config.serverUrl) { this.pairing = undefined; return }
+    const completeOwnerBinding = async (mobile: PairingDevice): Promise<void> => {
+      await this.identities.clearPeerRevocation(mobile.deviceId)
+      this.bumpDeviceRevision()
+    }
     this.pairing = new HostPairing(this.config.serverUrl!, this.identities.directory, this.identity, {
       deviceId: this.identity.deviceId, name: this.identity.name, role: 'host', platform: process.platform,
       identityKey: this.identity.publicKey,
       ...(this.harnessVersion === undefined ? {} : { harnessVersion: this.harnessVersion }),
-    }, async (result, authorization) => { await this.serverApi!.adoptPairing(result, authorization); if (!this.closed) this.serverConnection?.reconnect() }, fetch, this.config.httpServerAllowlist,
-    (path, body) => this.serverApi!.authorizedJsonRequest(path, { method: 'POST', body }))
+    }, async (result, authorization) => {
+      const wasOnline = this.serverConnection?.isOnline() === true
+      await this.serverApi!.adoptPairing(result, authorization)
+      // Keep an established Host control link (and its multi-client tunnels)
+      // intact when an already-authorized Host adds another phone. Only start
+      // or recover the link when it was not online before pairing completed.
+      if (!this.closed && !wasOnline) this.serverConnection?.reconnect()
+    }, fetch, this.config.httpServerAllowlist,
+    (path, body) => this.serverApi!.authorizedJsonRequest(path, { method: 'POST', body }), completeOwnerBinding)
   }
 
   async pairingControl(action: 'start' | 'status' | 'confirm' | 'cancel', input: { sessionId?: string; verificationCode?: string; shareId?: string }): Promise<HostPairingView | undefined> {
@@ -510,12 +521,7 @@ export class HostPluginRuntime {
     if (action === 'status') return this.pairing.status()
     if (typeof input.sessionId !== 'string') throw new ServerApiError('INVALID_MESSAGE', 'A specific pairing session is required.', false)
     if (action !== 'confirm') return this.pairing.cancel(input.sessionId)
-    const confirmed = await this.pairing.confirm(input.sessionId, input.verificationCode)
-    if (confirmed.state === 'completed' && confirmed.mobile !== undefined) {
-      await this.identities.clearPeerRevocation(confirmed.mobile.deviceId)
-      if (!this.closed) this.serverConnection?.reconnect()
-    }
-    return confirmed
+    return this.pairing.confirm(input.sessionId, input.verificationCode)
   }
 
   async hostSharesControl(action: 'list' | 'create' | 'update' | 'revoke', input: Record<string, unknown>): Promise<HostShareView[]> {
@@ -734,12 +740,14 @@ export class HostPluginRuntime {
     if (this.serverApi === undefined) throw new ServerApiError('SERVER_NOT_CONFIGURED', 'Configure the Server URL before renaming devices.', false)
     const updated = await this.serverApi.renameDevice(deviceId, name, expectedNameVersion)
     await this.identities.renamePeer(deviceId, updated.name)
+    this.bumpDeviceRevision()
     return updated
   }
 
   async revokePeer(deviceId: string): Promise<boolean> {
     const revoked = await this.identities.revokePeer(deviceId)
     if (revoked) await this.connections.revoke(deviceId)
+    this.bumpDeviceRevision()
     return revoked
   }
 
@@ -750,11 +758,14 @@ export class HostPluginRuntime {
   async suspendManagedDevice(deviceId: string, suspendedUntil?: number): Promise<{ suspended: true }> {
     await this.identities.suspendPeer(deviceId, { suspendedUntil })
     await this.connections.disconnectDevice(deviceId, 'DEVICE_SUSPENDED')
+    this.bumpDeviceRevision()
     return { suspended: true }
   }
 
   async resumeManagedDevice(deviceId: string): Promise<{ resumed: boolean }> {
-    return { resumed: await this.identities.resumePeer(deviceId) }
+    const resumed = await this.identities.resumePeer(deviceId)
+    this.bumpDeviceRevision()
+    return { resumed }
   }
 
   async forgetManagedDevice(deviceId: string, membershipId: string): Promise<{ forgotten: boolean }> {
@@ -762,6 +773,7 @@ export class HostPluginRuntime {
     await this.serverApi.revokeHostClient(deviceId)
     await this.identities.revokePeer(deviceId)
     await this.connections.revoke(deviceId)
+    this.bumpDeviceRevision()
     return { forgotten: true }
   }
 
@@ -875,8 +887,12 @@ export class HostPluginRuntime {
       () => this.hostCapabilities(),
       this.harnessVersion,
       () => this.attention.publishCurrentDigestIfActive(),
-      () => { this.deviceRevision++ },
+      () => { this.bumpDeviceRevision() },
     )
+  }
+
+  private bumpDeviceRevision(): void {
+    this.deviceRevision++
   }
 
   private async readHarnessVersion(): Promise<string | undefined> {

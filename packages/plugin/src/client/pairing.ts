@@ -7,7 +7,9 @@ import { messageOf } from './presentation.js'
 export function createHostPairingPanel(React: ClientReact) {
   return function HostPairingPanel(props: {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
-    serverUrl: string; disabled: boolean; t: Translate; shareId?: string; autoStart?: boolean; onComplete(): void | Promise<void>
+    serverUrl: string; disabled: boolean; t: Translate; shareId?: string; autoStart?: boolean
+    onComplete(view?: HostPairingView): void | Promise<void>
+    onDismiss?(): void | Promise<void>
   }): unknown {
     const { t } = props
     const [view, setView] = React.useState<HostPairingView | undefined>(undefined)
@@ -27,10 +29,12 @@ export function createHostPairingPanel(React: ClientReact) {
     const completed = React.useRef<string | undefined>(undefined)
     const completing = React.useRef<Promise<void> | undefined>(undefined)
     const completion = React.useRef(props.onComplete)
+    const dismissal = React.useRef(props.onDismiss)
     const autoStarted = React.useRef(false)
     completion.current = props.onComplete
-    const runComplete = async (): Promise<void> => {
-      const pending = completing.current ?? (async () => completion.current())()
+    dismissal.current = props.onDismiss
+    const runComplete = async (completedView?: HostPairingView): Promise<void> => {
+      const pending = completing.current ?? (async () => completion.current(completedView))()
       completing.current = pending
       try {
         await pending
@@ -38,12 +42,12 @@ export function createHostPairingPanel(React: ClientReact) {
         if (completing.current === pending) completing.current = undefined
       }
     }
-    const triggerComplete = async (sessionId: string): Promise<void> => {
+    const triggerComplete = async (sessionId: string, completedView?: HostPairingView): Promise<void> => {
       if (completed.current === sessionId) return
       completed.current = sessionId
       const currentEpoch = epoch.current
       try {
-        await runComplete()
+        await runComplete(completedView)
       } catch (reason) {
         if (completed.current === sessionId) completed.current = undefined
         if (mounted.current && currentEpoch === epoch.current) setError(messageOf(reason, t))
@@ -54,7 +58,7 @@ export function createHostPairingPanel(React: ClientReact) {
       if (props.shareId !== undefined && next !== undefined && next.shareId !== props.shareId) return
       if (next && !['created', 'claimed', 'approved'].includes(next.state)) attempts.current.delete(next.sessionId)
       setView(next); setLocked(next?.canRetry === true || next !== undefined && attempts.current.has(next.sessionId))
-      if (next?.localSaved) void triggerComplete(next.sessionId)
+      if (next?.localSaved) void triggerComplete(next.sessionId, next)
     }
     React.useEffect(() => {
       mounted.current = true
@@ -156,7 +160,19 @@ export function createHostPairingPanel(React: ClientReact) {
       const currentEpoch = ++epoch.current
       setBusy(true); setError(undefined)
       try {
-        await runComplete()
+        const completedView = view
+        if (completedView?.state === 'completed') {
+          if (completed.current !== completedView.sessionId) {
+            await triggerComplete(completedView.sessionId, completedView)
+            // triggerComplete reports its own error and clears the guard. Keep
+            // the success card visible so the person can retry instead of
+            // dismissing an unapplied authorization.
+            if (completed.current !== completedView.sessionId) return
+          } else if (completing.current !== undefined) {
+            await completing.current
+          }
+        }
+        await dismissal.current?.()
         if (!mounted.current || currentEpoch !== epoch.current) return
         completed.current = undefined
         setView(undefined)

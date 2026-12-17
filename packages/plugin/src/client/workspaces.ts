@@ -2,7 +2,6 @@ import { useAccountVerification } from './account-verification.js'
 import { isNonRetryableControlError } from './control-result.js'
 import { mountAccountEntry } from './account-entry.js'
 import { watchFooterLane, type FooterForm } from './footer-lane.js'
-import { createHostPairingPanel } from './pairing.js'
 import { createServerNotice } from './server-notice.js'
 import { renderBodyPortal } from './portal.js'
 import QRCode from 'qrcode'
@@ -38,7 +37,6 @@ const hostedServerUrl = 'https://chat.huacemedia.com/remote'
 
 export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalRenderer) {
   const ServerNotice = createServerNotice(React)
-  const HostPairingPanel = createHostPairingPanel(React)
   const RemoteProgressView = createRemoteProgressView(React)
 
   /**
@@ -1547,9 +1545,15 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
                       }, t('retryLoginProviders')))
                       : pairingAvailable && status?.hostAuthorizationAvailable
                         ? React.createElement('div', { role: 'tabpanel', id: 'dsh-remote-pairing-panel', 'aria-labelledby': 'dsh-remote-pairing-tab', className: 'dshRemotePanelPairing' },
-                          React.createElement(HostPairingPanel, { key: status.serverUrl ?? '', control: props.control,
-                            serverUrl: status.serverUrl ?? '', disabled: busy || savingServer || serverDirty, t,
-                            onComplete: () => refreshRemote() }))
+                          React.createElement('p', null, t('pairingWorkspaceHint')),
+                          props.openSettings === undefined ? null : React.createElement('button', {
+                            type: 'button',
+                            disabled: busy || savingServer || serverDirty,
+                            onClick: () => {
+                              setOpen(false)
+                              props.openSettings?.()
+                            },
+                          }, t('openPluginSettings')))
                         : React.createElement('p', { role: 'status' }, t('pairingUnsupported'))),
               React.createElement('div', { className: 'dshRemoteServiceAddress' },
                 React.createElement('span', null, t('currentServiceAddress')),

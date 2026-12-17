@@ -372,6 +372,86 @@ describe('HostPairingPanel completion and polling lifecycle', () => {
     }
   })
 
+  it('dismisses a completed pairing without running the completion side effect twice', async () => {
+    vi.useFakeTimers()
+    const { React, resetRender, unmount } = createTestHarness()
+    const session = {
+      sessionId: '019a0000-0000-7000-8000-000000000102',
+      expiresAt: Date.now() + 180_000,
+      serverUrl: 'https://dsh.r2049.cn',
+      hostFingerprint: 'host-fp',
+      canRetry: false,
+      localSaved: false,
+    }
+    let state: 'idle' | 'created' | 'claimed' | 'completed' = 'idle'
+    const control = vi.fn(async (endpoint: string) => {
+      if (endpoint === 'host.pairing.status') {
+        if (state === 'idle' || state === 'completed') return undefined
+        if (state === 'created') return { ...session, state: 'created', qrPayload: 'https://dsh.r2049.cn/pair#v1.abc' }
+        return { ...session, state: 'claimed', mobile: { deviceId: 'phone-1', name: 'Pixel', fingerprint: 'phone-fp' } }
+      }
+      if (endpoint === 'host.pairing.start') {
+        state = 'created'
+        return { ...session, state: 'created', qrPayload: 'https://dsh.r2049.cn/pair#v1.abc' }
+      }
+      if (endpoint === 'host.pairing.confirm') {
+        state = 'completed'
+        return {
+          ...session,
+          state: 'completed',
+          localSaved: true,
+          mobile: { deviceId: 'phone-1', name: 'Pixel', fingerprint: 'phone-fp' },
+        }
+      }
+      return undefined
+    })
+    const onComplete = vi.fn()
+    const onDismiss = vi.fn()
+    const Panel = createHostPairingPanel(React) as any
+    const render = () => {
+      resetRender()
+      return Panel({
+        control,
+        serverUrl: 'https://dsh.r2049.cn',
+        disabled: false,
+        t: (k: string) => k,
+        onComplete,
+        onDismiss,
+      })
+    }
+    try {
+      let tree = render()
+      await vi.advanceTimersByTimeAsync(0)
+      tree = render()
+      const startButton = findElement(tree, (n: any) => n.type === 'button' && n.children?.includes('pairingStart'))
+      expect(startButton).not.toBeNull()
+      startButton.props.onClick()
+      await vi.advanceTimersByTimeAsync(0)
+      tree = render()
+      state = 'claimed'
+      await vi.advanceTimersByTimeAsync(2500)
+      tree = render()
+      const codeInput = findElement(tree, (n: any) => n.type === 'input' && n.props?.maxLength === 8)
+      codeInput.props.onChange({ target: { value: '12345678' } })
+      tree = render()
+      findElement(tree, (n: any) => n.type === 'form' && n.props?.className === 'dshRemotePairingCodeForm').props.onSubmit({
+        preventDefault() {}, nativeEvent: { isTrusted: true },
+      })
+      await vi.advanceTimersByTimeAsync(0)
+      tree = render()
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete.mock.calls[0]![0]).toMatchObject({ state: 'completed', localSaved: true })
+      findElement(tree, (n: any) => n.type === 'button' && n.children?.includes('pairingDone')).props.onClick()
+      await vi.advanceTimersByTimeAsync(0)
+      tree = render()
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onDismiss).toHaveBeenCalledTimes(1)
+      expect(findElement(tree, (n: any) => n.props?.className === 'dshRemotePairingInstructionPrimary')?.children).toContain('pairingHint')
+    } finally {
+      unmount()
+    }
+  })
+
   it('passes a Host Share id only when starting a share invitation', async () => {
     vi.useFakeTimers()
     const { React, resetRender, unmount } = createTestHarness()
