@@ -4,6 +4,19 @@ import type { Translate } from '../client-locale.js'
 import type { HostPairingView } from '../pairing-contract.js'
 import { messageOf } from './presentation.js'
 
+const SAFE_REMOTE_CODE = /^[A-Z][A-Z0-9_]{2,79}$/
+
+export function pairingFailureMessage(reason: unknown, t: Translate): string {
+  const value = typeof reason === 'object' && reason !== null ? reason as { code?: unknown; details?: { remoteCode?: unknown } } : undefined
+  const code = typeof value?.code === 'string' ? value.code : undefined
+  const remoteCode = typeof value?.details?.remoteCode === 'string' ? value.details.remoteCode : undefined
+  if (code === 'PAIRING_UNSUPPORTED' || remoteCode === 'PAIRING_UNSUPPORTED') return t('pairingUnsupported')
+  if (remoteCode === 'DEVICE_OWNERSHIP_REQUIRED') return t('pairingOwnershipRequired')
+  if (remoteCode !== undefined && SAFE_REMOTE_CODE.test(remoteCode)) return `${t('pairingError')}\n${remoteCode}`
+  if (code !== undefined && SAFE_REMOTE_CODE.test(code)) return `${t('pairingError')}\n${code}`
+  return messageOf(reason, t)
+}
+
 export function createHostPairingPanel(React: ClientReact) {
   return function HostPairingPanel(props: {
     control: <T>(endpoint: string, payload?: unknown) => Promise<T>
@@ -145,8 +158,7 @@ export function createHostPairingPanel(React: ClientReact) {
         hydratedServer.current = props.serverUrl
         apply(next)
       } catch (reason) {
-        if (mounted.current && currentEpoch === epoch.current) { const e = reason as { code?: string; details?: { remoteCode?: string } }
-          setError(t(e.code === 'PAIRING_UNSUPPORTED' || e.details?.remoteCode === 'PAIRING_UNSUPPORTED' ? 'pairingUnsupported' : 'pairingError')) }
+        if (mounted.current && currentEpoch === epoch.current) setError(pairingFailureMessage(reason, t))
       } finally { flight.current = false; if (mounted.current) setBusy(false) }
     }
     React.useEffect(() => {

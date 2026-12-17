@@ -1809,6 +1809,7 @@ You can keep adding more devices, and a removed device can scan again to be re-a
     pairingUnsupported: "This Server does not support device pairing.",
     pairingError: `Could not finish pairing. Check the connection.
 If a code was sent, recover the original submission without changing it.`,
+    pairingOwnershipRequired: "This phone is already linked to a different \u6709\u98CE Buddy account. Sign in to that same account on the phone, then scan a new QR code.",
     hostSharesTitle: "Collaborative access",
     hostSharesHint: "Invite another \u6709\u98CE Buddy account to one workspace. Guest runtime stays limited to the M4 allowlist.",
     hostSharesEmpty: "No host shares yet.",
@@ -2284,6 +2285,7 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u5F53\u524D\u670D\u52A1\u5668\u4E0D\u652F\u6301\u8BBE\u5907\u626B\u7801\u914D\u5BF9\u3002",
     pairingError: `\u6682\u65F6\u65E0\u6CD5\u5B8C\u6210\u914D\u5BF9\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u3002
 \u82E5\u5DF2\u63D0\u4EA4\u9A8C\u8BC1\u7801\uFF0C\u8BF7\u6062\u590D\u539F\u63D0\u4EA4\uFF0C\u4E0D\u8981\u66F4\u6362\u9A8C\u8BC1\u7801\u3002`,
+    pairingOwnershipRequired: "\u8FD9\u53F0\u624B\u673A\u5DF2\u5173\u8054\u5230\u53E6\u4E00\u4E2A\u6709\u98CE Buddy \u8D26\u53F7\u3002\u8BF7\u5148\u5728\u624B\u673A\u4E0A\u767B\u5F55\u539F\u8D26\u53F7\uFF0C\u518D\u91CD\u65B0\u626B\u7801\u914D\u5BF9\u3002",
     hostSharesTitle: "\u534F\u4F5C\u8BBF\u95EE",
     hostSharesHint: "\u9080\u8BF7\u53E6\u4E00\u4E2A\u6709\u98CE Buddy \u8D26\u53F7\u8BBF\u95EE\u4E00\u4E2A Workspace\uFF1BM4 \u767D\u540D\u5355\u5B8C\u6210\u524D\uFF0C\u4E0D\u4F1A\u5F00\u653E guest runtime\u3002",
     hostSharesEmpty: "\u8FD8\u6CA1\u6709\u5206\u4EAB\u3002",
@@ -2759,6 +2761,7 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u042D\u0442\u043E\u0442 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432.",
     pairingError: `\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u043E\u043F\u0440\u044F\u0436\u0435\u043D\u0438\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435.
 \u0415\u0441\u043B\u0438 \u043A\u043E\u0434 \u0443\u0436\u0435 \u0431\u044B\u043B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D, \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u043D\u0435 \u043C\u0435\u043D\u044F\u044F \u0435\u0433\u043E.`,
+    pairingOwnershipRequired: "\u042D\u0442\u043E\u0442 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0443\u0436\u0435 \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u043D \u043A \u0434\u0440\u0443\u0433\u043E\u0439 \u0443\u0447\u0451\u0442\u043D\u043E\u0439 \u0437\u0430\u043F\u0438\u0441\u0438 \u6709\u98CE Buddy. \u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435 \u0432 \u0442\u0443 \u0436\u0435 \u0443\u0447\u0451\u0442\u043D\u0443\u044E \u0437\u0430\u043F\u0438\u0441\u044C \u0438 \u043E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 QR-\u043A\u043E\u0434.",
     hostSharesTitle: "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u044B\u0439 \u0434\u043E\u0441\u0442\u0443\u043F",
     hostSharesHint: "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u6709\u98CE Buddy \u043A \u043E\u0434\u043D\u043E\u043C\u0443 workspace. Runtime \u0433\u043E\u0441\u0442\u044F \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u043D\u044B\u043C \u0434\u043E M4.",
     hostSharesEmpty: "\u041E\u0431\u0449\u0438\u0445 \u0434\u043E\u0441\u0442\u0443\u043F\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.",
@@ -3234,6 +3237,7 @@ If a code was sent, recover the original submission without changing it.`,
     pairingUnsupported: "\u0426\u0435\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u0443\u0454 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457\u0432.",
     pairingError: `\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438 \u0441\u043F\u0430\u0440\u044E\u0432\u0430\u043D\u043D\u044F. \u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0437\u02BC\u0454\u0434\u043D\u0430\u043D\u043D\u044F.
 \u042F\u043A\u0449\u043E \u043A\u043E\u0434 \u0443\u0436\u0435 \u043D\u0430\u0434\u0456\u0441\u043B\u0430\u043D\u043E, \u0432\u0456\u0434\u043D\u043E\u0432\u0456\u0442\u044C \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0435 \u043D\u0430\u0434\u0441\u0438\u043B\u0430\u043D\u043D\u044F, \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0447\u0438 \u0439\u043E\u0433\u043E.`,
+    pairingOwnershipRequired: "\u0426\u0435\u0439 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0443\u0436\u0435 \u043F\u0440\u0438\u0432\u2019\u044F\u0437\u0430\u043D\u0438\u0439 \u0434\u043E \u0456\u043D\u0448\u043E\u0433\u043E \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u043E\u0433\u043E \u0437\u0430\u043F\u0438\u0441\u0443 \u6709\u98CE Buddy. \u0423\u0432\u0456\u0439\u0434\u0456\u0442\u044C \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0456 \u0432 \u0442\u043E\u0439 \u0441\u0430\u043C\u0438\u0439 \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u0438\u0439 \u0437\u0430\u043F\u0438\u0441 \u0456 \u0432\u0456\u0434\u0441\u043A\u0430\u043D\u0443\u0439\u0442\u0435 \u043D\u043E\u0432\u0438\u0439 QR-\u043A\u043E\u0434.",
     hostSharesTitle: "\u0421\u043F\u0456\u043B\u044C\u043D\u0438\u0439 \u0434\u043E\u0441\u0442\u0443\u043F",
     hostSharesHint: "\u0417\u0430\u043F\u0440\u043E\u0441\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431\u043B\u0456\u043A\u043E\u0432\u0438\u0439 \u0437\u0430\u043F\u0438\u0441 \u6709\u98CE Buddy \u0434\u043E \u043E\u0434\u043D\u043E\u0433\u043E workspace. Runtime \u0433\u043E\u0441\u0442\u044F \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u0438\u0439 \u0434\u043E M4.",
     hostSharesEmpty: "\u0421\u043F\u0456\u043B\u044C\u043D\u0438\u0445 \u0434\u043E\u0441\u0442\u0443\u043F\u0456\u0432 \u0449\u0435 \u043D\u0435\u043C\u0430\u0454.",
@@ -4276,6 +4280,13 @@ If a code was sent, recover the original submission without changing it.`,
   // packages/plugin/src/client/pairing.ts
   init_page_globals();
   var import_qrcode = __toESM(require_browser(), 1);
+  var SAFE_REMOTE_CODE = /^[A-Z][A-Z0-9_]{2,79}$/;
+  function pairingFailureMessage(reason, t) {
+    let value = typeof reason == "object" && reason !== null ? reason : void 0, code = typeof value?.code == "string" ? value.code : void 0, remoteCode = typeof value?.details?.remoteCode == "string" ? value.details.remoteCode : void 0;
+    return code === "PAIRING_UNSUPPORTED" || remoteCode === "PAIRING_UNSUPPORTED" ? t("pairingUnsupported") : remoteCode === "DEVICE_OWNERSHIP_REQUIRED" ? t("pairingOwnershipRequired") : remoteCode !== void 0 && SAFE_REMOTE_CODE.test(remoteCode) ? `${t("pairingError")}
+${remoteCode}` : code !== void 0 && SAFE_REMOTE_CODE.test(code) ? `${t("pairingError")}
+${code}` : messageOf(reason, t);
+  }
   function createHostPairingPanel(React) {
     return function(props) {
       let { t } = props, [view, setView] = React.useState(void 0), [image, setImage] = React.useState(void 0), [now, setNow] = React.useState(Date.now()), [code, setCode] = React.useState(""), [busy, setBusy] = React.useState(!1), [locked, setLocked] = React.useState(!1), [error, setError] = React.useState(void 0), [hydrated, setHydrated] = React.useState(!1), mounted = React.useRef(!1), flight = React.useRef(!1), epoch = React.useRef(0), hydratedServer = React.useRef(void 0), prevServerUrl = React.useRef(props.serverUrl), attempts = React.useRef(/* @__PURE__ */ new Set()), completed = React.useRef(void 0), completing = React.useRef(void 0), completion = React.useRef(props.onComplete), dismissal = React.useRef(props.onDismiss), autoStarted = React.useRef(!1);
@@ -4369,10 +4380,7 @@ If a code was sent, recover the original submission without changing it.`,
           if (!mounted.current || currentEpoch !== epoch.current) return;
           hydratedServer.current = props.serverUrl, apply(next);
         } catch (reason) {
-          if (mounted.current && currentEpoch === epoch.current) {
-            let e = reason;
-            setError(t(e.code === "PAIRING_UNSUPPORTED" || e.details?.remoteCode === "PAIRING_UNSUPPORTED" ? "pairingUnsupported" : "pairingError"));
-          }
+          mounted.current && currentEpoch === epoch.current && setError(pairingFailureMessage(reason, t));
         } finally {
           flight.current = !1, mounted.current && setBusy(!1);
         }

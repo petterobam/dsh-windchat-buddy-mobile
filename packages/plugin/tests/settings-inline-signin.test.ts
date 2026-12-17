@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ControlRouteUnavailableError } from '../src/client/control-result.js'
 import { createRemotePluginOptions } from '../src/client/settings.js'
-import { createHostPairingPanel } from '../src/client/pairing.js'
+import { createHostPairingPanel, pairingFailureMessage } from '../src/client/pairing.js'
 import type { ClientReact, PluginSettingsView } from '../src/client/types.js'
 
 function createTestHarness() {
@@ -88,6 +88,21 @@ const waitForElement = async (renderFn: () => any, predicate: (n: any) => boolea
   const tree = renderFn()
   return { tree, el: findElement(tree, predicate) }
 }
+
+describe('pairing failure diagnostics', () => {
+  it('maps ownership conflicts and retains safe server codes', () => {
+    const t = (key: string) => key
+    expect(pairingFailureMessage({
+      code: 'CONTROL_FAILED',
+      details: { remoteCode: 'DEVICE_OWNERSHIP_REQUIRED' },
+    }, t)).toBe('pairingOwnershipRequired')
+    expect(pairingFailureMessage({
+      code: 'CONTROL_FAILED',
+      details: { remoteCode: 'PAIRING_ATTEMPT_USED' },
+    }, t)).toBe('pairingError\nPAIRING_ATTEMPT_USED')
+    expect(pairingFailureMessage(new Error('pairing result unknown'), t)).toBe('pairing result unknown')
+  })
+})
 
 describe('pairing-only settings UI', () => {
   it('shows only the 有风 Buddy Mobile tab even when other login providers are advertised', async () => {
