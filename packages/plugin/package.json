@@ -1,6 +1,6 @@
 {
   "name": "dsh-windchat-buddy-mobile",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "有风 Buddy Mobile 客户端配套的远程连接插件。",
   "keywords": [
     "deepseek",
@@ -92,7 +92,8 @@
     "zod": "^4.6.7",
     "ws": "^8.21.3",
     "@xterm/headless": "6.0.0",
-    "@xterm/addon-serialize": "0.14.0"
+    "@xterm/addon-serialize": "0.14.0",
+    "fflate": "^0.8.3"
   },
   "optionalDependencies": {
     "@roamhq/wrtc": "0.10.0"

@@ -2251,8 +2251,17 @@ and native saved/runtime/restart outcomes. The Host checks the current official
 inventory before mutation; unknown/read-only entries, Remote itself and bundles
 containing Remote are rejected. These endpoints cannot be opened as streams.
 Plugin configuration continues through the existing official `settings` endpoints;
-Remote access namespaces remain local-only. Third-party bundle updates use the official manager; Remote itself and any bundle containing it remain protected. Arbitrary install/remove and unlisted plugin-manager methods remain disallowed; local self-update has a separate control path.
-This adds no new wire format or capability and requires an updated Host plugin.
+Remote access namespaces remain local-only. Third-party bundle updates use the official manager; Remote itself and any bundle containing it remain protected.
+
+The fixed `remotePlugins/install` endpoint is the only remote install path added for
+the mobile Chat plaza. It accepts a catalog ZIP URL, package identity and SHA-256;
+the Host downloads the bounded archive, verifies it, extracts it into
+`$DSH_HOME/mobile-plugin-imports/`, and delegates the resulting directory to the
+official `pluginManager/installBundle`. It rejects non-catalog hosts, path escapes,
+oversized archives, identity mismatches and the Remote plugin itself. Generic
+`pluginManager/installBundle` / `removeBundle` calls remain unavailable to peers.
+Local self-update has a separate control path. This adds no new wire format or
+capability and requires an updated Host plugin.
 
 
 ## Optional WebRTC control recovery

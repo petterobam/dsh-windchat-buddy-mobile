@@ -34,6 +34,7 @@ import { RpcError } from './rpc-router.js'
 import { workspaceFileFailure, workspaceFileFailureReason } from './safe-error.js'
 import type { LocalTypertGateway, TypertRpcResult } from './typert-gateway-contract.js'
 import { isMessageFilePath, MessageFileAttachments, type MessageFileAttachment } from './message-file-attachment.js'
+import { installRemotePlugin, REMOTE_PLUGIN_INSTALL_ENDPOINT } from './remote-plugin-install.js'
 import { RemoteMarkdownImages } from './remote-markdown-image.js'
 import { CodexWorkspaceBridge } from './codex-workspace-bridge.js'
 import { BOT_REMOTE_OPERATION_SET, sanitizeBotRequestBody, sanitizeBotResponseJson } from './plugin-route-bridge.js'
@@ -185,6 +186,7 @@ export const HARNESS_REMOTE_ALLOWLIST = [
   'pluginManager/setBundleEnabled',
   'pluginManager/setPluginEnabled',
   'pluginManager/updateBundle',
+  REMOTE_PLUGIN_INSTALL_ENDPOINT,
   'permissionPresets/catalog',
   'schedule/list',
   'schedule/catalog',
@@ -458,6 +460,15 @@ export class HarnessRemoteBridge {
       }
     }
     await this.checkPluginManagement(params.endpoint, params.payload)
+    if (params.endpoint === REMOTE_PLUGIN_INSTALL_ENDPOINT) {
+      return {
+        ok: true,
+        value: await installRemotePlugin(requestArgs(params.payload), {
+          gateway: this.gateway,
+          signal: this.lifetime.signal,
+        }),
+      }
+    }
     const reservation = params.endpoint.startsWith('terminal/') ? this.terminal.check(params.endpoint, params.payload) : undefined
     let codexResult: TypertRpcResult | undefined
     if (this.codexWorkspace !== undefined) {
