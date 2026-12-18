@@ -237,6 +237,11 @@ assert.ok(
   'browser client must expose the Chinese remote collaboration plugin name',
 )
 assert.doesNotMatch(clientBundle, /settings\.plugins\.tab/, 'browser client must not create a separate plugin settings tab')
+assert.match(
+  clientBundle,
+  /dshRemoteManagedAdd/,
+  'browser client must expose the add-device action even when the managed-device list is empty',
+)
 assert.doesNotMatch(clientBundle, /require\(["']qrcode["']\)/, 'browser client must inline its QR encoder')
 
 let githubClient
